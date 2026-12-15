@@ -1,0 +1,194 @@
+/* 3D board design tokens and z-index layer system.
+   All 3D board chrome sits below Foundry's native #ui-right / #sidebar (z: 30)
+   so players and GMs can always open chat, combat tracker, sheets and dialogs. */
+:root {
+  --fvtt3d-z-panel: 15;
+  --fvtt3d-z-dice: 22;
+  --fvtt3d-z-bg3: 24;
+  --fvtt3d-z-token-hud: 25;
+  --fvtt3d-z-tah: 26;
+  --fvtt3d-z-loading: 28;
+  --fvtt3d-z-modal: 110;
+
+  --fvtt3d-safe-right: 0px;
+  --fvtt3d-safe-left: 0px;
+  --fvtt3d-safe-bottom: 14px;
+
+  --fvtt3d-bg-void: #120f0c;
+  --fvtt3d-bg-obsidian: rgba(20, 16, 13, 0.92);
+  --fvtt3d-bg-panel: linear-gradient(180deg, rgba(38, 29, 22, 0.94), rgba(19, 15, 12, 0.96));
+  --fvtt3d-bg-wood: repeating-linear-gradient(3deg, rgba(255, 255, 255, 0.015) 0 1px, rgba(0, 0, 0, 0.08) 2px 5px),
+    linear-gradient(125deg, #2f231a, #1d1713 52%, #2c2118);
+  --fvtt3d-bg-button: linear-gradient(180deg, #4b3929, #2e2219 65%, #231912);
+  --fvtt3d-bg-button-hover: linear-gradient(180deg, #624a34, #3d2d20 65%, #2c2017);
+  --fvtt3d-bg-crimson: linear-gradient(180deg, #6f2222, #471414 62%, #310d0d);
+  --fvtt3d-bg-crimson-hover: linear-gradient(180deg, #8b2b2b, #5b1a1a 62%, #3f1010);
+
+  --fvtt3d-gold: #ae8950;
+  --fvtt3d-gold-bright: #ebc87d;
+  --fvtt3d-gold-dim: rgba(174, 137, 80, 0.45);
+  --fvtt3d-gold-glow: rgba(235, 198, 120, 0.38);
+  --fvtt3d-bronze: #7f6239;
+
+  --fvtt3d-ink: #f2e5cd;
+  --fvtt3d-ink-strong: #fff2d4;
+  --fvtt3d-muted: #c2b092;
+  --fvtt3d-hp: #c4362c;
+  --fvtt3d-hp-dark: #7e1d19;
+  --fvtt3d-temp-hp: #5ea8d6;
+  --fvtt3d-move-normal: #e8a740;
+  --fvtt3d-move-double: #f5ca5c;
+  --fvtt3d-move-triple: #e05246;
+  --fvtt3d-emerald: #63c486;
+
+  --fvtt3d-font-display: "Modesto Condensed", "Cinzel", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --fvtt3d-font-body: "Signika", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  --fvtt3d-shadow-deep: 0 10px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(246, 217, 154, 0.16);
+  --fvtt3d-shadow-badge: 0 4px 14px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(246, 217, 154, 0.22);
+}
+
+/* Keep native Foundry v13 theme variables local to the UI that renders them.
+   Third-party hotbars and native character sheets keep their own theme. */
+.fvtt3d-panel {
+  --fvtt3d-bg-void: var(--color-cool-5, #0b0a13);
+  --fvtt3d-bg-obsidian: var(--color-cool-5-75, rgb(11 10 19 / 75%));
+  --fvtt3d-bg-panel: color-mix(in srgb, var(--fvtt3d-bg-void) 94%, transparent);
+  --fvtt3d-bg-wood: var(--fvtt3d-bg-void);
+  --fvtt3d-bg-button: var(--color-cool-5-75, rgb(11 10 19 / 75%));
+  --fvtt3d-bg-button-hover: var(--color-cool-4, #302831);
+  --fvtt3d-gold: var(--color-cool-3, #584a75);
+  --fvtt3d-gold-bright: var(--color-warm-1, #ee9b3a);
+  --fvtt3d-gold-dim: rgb(255 255 255 / 18%);
+  --fvtt3d-ink: var(--color-light-2, #efe6d8);
+  --fvtt3d-ink-strong: var(--color-light-1, #f7f3e8);
+  --fvtt3d-muted: #bdbac4;
+  --fvtt3d-font-body: var(--font-body, "Signika", sans-serif);
+  --fvtt3d-font-display: var(--fvtt3d-font-body);
+  --fvtt3d-shadow-deep: 0 4px 16px rgb(0 0 0 / 45%);
+  --fvtt3d-shadow-badge: 0 1px 4px rgb(0 0 0 / 35%);
+}
+
+/* Only the fallback lives outside the native scene controls. */
+#fvtt3d-toggle.fvtt3d-launcher-fallback {
+  position: fixed;
+  left: 12px;
+  top: calc(50% - var(--control-size, 32px) / 2);
+  z-index: var(--fvtt3d-z-token-hud, 25);
+  font-size: 0;
+}
+#fvtt3d-toggle.fvtt3d-launcher-fallback::before { font-size: var(--font-size-16, 16px); }
+
+.fvtt3d-panel .ui-control i { margin: 0; }
+.fvtt3d-panel .fvtt3d-tool {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-size, 32px);
+  height: var(--control-size, 32px);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.fvtt3d-panel .fvtt3d-tool[hidden] { display: none !important; }
+#fvtt3d-toggle[aria-expanded="true"],
+.fvtt3d-panel .fvtt3d-tool:not([data-board-tool=collapse]):is([aria-pressed="true"], [aria-expanded="true"]),
+.fvtt3d-panel .fvtt3d-input-settings[open] > summary {
+  background: var(--control-active-bg-color, #0b0a13);
+  border-color: var(--control-active-border-color, #c9593f);
+  color: var(--control-active-icon-color, #f7f3e8);
+}
+#fvtt3d-toggle:focus-visible, .fvtt3d-panel .ui-control:focus-visible {
+  outline: 2px solid var(--color-warm-1, #ee9b3a);
+  outline-offset: 1px;
+}
+
+/* Shared dark-fantasy floating notices (replaces 4 legacy inline cold-blue dialogs) */
+.fvtt3d-native-point-notice,
+.fvtt3d-misty-step-notice,
+.fvtt3d-dimension-door-options,
+.fvtt3d-dimension-door-review {
+  position: fixed;
+  z-index: var(--fvtt3d-z-modal);
+  max-width: min(460px, calc(100vw - var(--fvtt3d-safe-right, 0px) - 28px));
+  padding: 13px 16px;
+  border: 1px solid var(--fvtt3d-gold);
+  border-radius: 8px;
+  background: var(--fvtt3d-bg-panel);
+  color: var(--fvtt3d-ink);
+  font: 13px/1.5 var(--fvtt3d-font-body);
+  box-shadow: var(--fvtt3d-shadow-deep), inset 0 0 0 1px rgba(174, 137, 80, 0.24);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+.fvtt3d-native-point-notice,
+.fvtt3d-misty-step-notice {
+  left: 16px;
+  bottom: calc(16px + var(--fvtt3d-bg3-clearance, 0px));
+}
+.fvtt3d-dimension-door-options {
+  left: 16px;
+  top: 86px;
+}
+.fvtt3d-dimension-door-review {
+  right: calc(var(--fvtt3d-safe-right, 0px) + 18px);
+  top: 86px;
+}
+.fvtt3d-native-point-notice strong,
+.fvtt3d-misty-step-notice strong,
+.fvtt3d-dimension-door-options strong,
+.fvtt3d-dimension-door-review strong {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--fvtt3d-font-display);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  color: var(--fvtt3d-ink-strong);
+}
+.fvtt3d-native-point-notice button,
+.fvtt3d-misty-step-notice button,
+.fvtt3d-dimension-door-options button,
+.fvtt3d-dimension-door-review button {
+  width: auto;
+  min-height: 30px;
+  margin: 8px 8px 0 0;
+  padding: 5px 12px;
+  border: 1px solid var(--fvtt3d-gold);
+  border-radius: 5px;
+  background: var(--fvtt3d-bg-button);
+  color: var(--fvtt3d-ink-strong);
+  font: 500 12.5px/1.2 var(--fvtt3d-font-body);
+  cursor: pointer;
+}
+.fvtt3d-native-point-notice button:hover:not(:disabled),
+.fvtt3d-misty-step-notice button:hover:not(:disabled),
+.fvtt3d-dimension-door-options button:hover:not(:disabled),
+.fvtt3d-dimension-door-review button:hover:not(:disabled) {
+  border-color: var(--fvtt3d-gold-bright);
+  background: var(--fvtt3d-bg-button-hover);
+}
+.fvtt3d-dimension-door-options label,
+.fvtt3d-dimension-door-review label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  color: var(--fvtt3d-ink);
+}
+.fvtt3d-dimension-door-options input[type="number"],
+.fvtt3d-dimension-door-options select,
+.fvtt3d-dimension-door-review select {
+  padding: 4px 8px;
+  border: 1px solid var(--fvtt3d-gold-dim);
+  border-radius: 4px;
+  background: rgba(18, 14, 11, 0.92);
+  color: var(--fvtt3d-ink-strong);
+}
+.fvtt3d-dimension-door-options p,
+.fvtt3d-dimension-door-review p,
+.fvtt3d-misty-step-notice > div:nth-child(2),
+.fvtt3d-native-point-notice > div:nth-child(2) {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--fvtt3d-muted);
+}

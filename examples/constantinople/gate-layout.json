@@ -1,0 +1,3729 @@
+{
+  "schema": "fvtt-browser-3d.scene/1",
+  "id": "gate-study",
+  "name": "君士坦丁堡 · 南门练习",
+  "revision": "r1",
+  "grid": {
+    "size": 50,
+    "distance": 5,
+    "units": "ft",
+    "cellCm": 152.4
+  },
+  "bounds": {
+    "originCm": [
+      0,
+      0,
+      0
+    ],
+    "widthCells": 40,
+    "depthCells": 44
+  },
+  "walls": [
+    {
+      "id": "rear-west-edge--1-0",
+      "aCm": [
+        0,
+        914.4
+      ],
+      "bCm": [
+        2743.2,
+        914.4
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-west-edge-1-0",
+      "aCm": [
+        0,
+        1219.2
+      ],
+      "bCm": [
+        914.4,
+        1219.2
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-west-edge-1-2",
+      "aCm": [
+        1066.8,
+        1219.2
+      ],
+      "bCm": [
+        2743.2,
+        1219.2
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-west-end",
+      "aCm": [
+        2743.2,
+        914.4
+      ],
+      "bCm": [
+        2743.2,
+        1219.2
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-east-edge--1-0",
+      "aCm": [
+        3352.8,
+        914.4
+      ],
+      "bCm": [
+        6096,
+        914.4
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-east-edge-1-0",
+      "aCm": [
+        3352.8,
+        1219.2
+      ],
+      "bCm": [
+        5029.2,
+        1219.2
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-east-edge-1-2",
+      "aCm": [
+        5181.6,
+        1219.2
+      ],
+      "bCm": [
+        6096,
+        1219.2
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-east-end",
+      "aCm": [
+        3352.8,
+        914.4
+      ],
+      "bCm": [
+        3352.8,
+        1219.2
+      ],
+      "heightCm": 1117.092,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rear-gate",
+      "aCm": [
+        2743.2,
+        1066.8
+      ],
+      "bCm": [
+        3352.8,
+        1066.8
+      ],
+      "heightCm": 411.48,
+      "door": 1,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-west-edge--1-0",
+      "aCm": [
+        0,
+        5486.4
+      ],
+      "bCm": [
+        914.4,
+        5486.4
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-west-edge--1-2",
+      "aCm": [
+        1066.8,
+        5486.4
+      ],
+      "bCm": [
+        2743.2,
+        5486.4
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-west-edge-1-0",
+      "aCm": [
+        0,
+        5791.2
+      ],
+      "bCm": [
+        2743.2,
+        5791.2
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-west-end",
+      "aCm": [
+        2743.2,
+        5486.4
+      ],
+      "bCm": [
+        2743.2,
+        5791.2
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-east-edge--1-0",
+      "aCm": [
+        3352.8,
+        5486.4
+      ],
+      "bCm": [
+        5029.2,
+        5486.4
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-east-edge--1-2",
+      "aCm": [
+        5181.6,
+        5486.4
+      ],
+      "bCm": [
+        6096,
+        5486.4
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-east-edge-1-0",
+      "aCm": [
+        3352.8,
+        5791.2
+      ],
+      "bCm": [
+        6096,
+        5791.2
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "front-east-end",
+      "aCm": [
+        3352.8,
+        5486.4
+      ],
+      "bCm": [
+        3352.8,
+        5791.2
+      ],
+      "heightCm": 964.692,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "main-gate",
+      "aCm": [
+        2743.2,
+        5638.8
+      ],
+      "bCm": [
+        3352.8,
+        5638.8
+      ],
+      "heightCm": 411.48,
+      "door": 1,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-0",
+      "aCm": [
+        2703.576,
+        6105.144
+      ],
+      "bCm": [
+        2685.288,
+        6193.536
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-1",
+      "aCm": [
+        2685.288,
+        6193.536
+      ],
+      "bCm": [
+        2648.712,
+        6248.4
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-2",
+      "aCm": [
+        2648.712,
+        6248.4
+      ],
+      "bCm": [
+        2289.048,
+        6248.4
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-3",
+      "aCm": [
+        2289.048,
+        6248.4
+      ],
+      "bCm": [
+        2252.472,
+        6193.536
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-4",
+      "aCm": [
+        2252.472,
+        6193.536
+      ],
+      "bCm": [
+        2234.184,
+        6105.144
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-5",
+      "aCm": [
+        2234.184,
+        6105.144
+      ],
+      "bCm": [
+        2252.472,
+        6013.704
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-6",
+      "aCm": [
+        2252.472,
+        6013.704
+      ],
+      "bCm": [
+        2304.288,
+        5937.504
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-7",
+      "aCm": [
+        2304.288,
+        5937.504
+      ],
+      "bCm": [
+        2380.488,
+        5885.688
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-8",
+      "aCm": [
+        2380.488,
+        5885.688
+      ],
+      "bCm": [
+        2468.88,
+        5870.448
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-9",
+      "aCm": [
+        2468.88,
+        5870.448
+      ],
+      "bCm": [
+        2557.272,
+        5885.688
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-10",
+      "aCm": [
+        2557.272,
+        5885.688
+      ],
+      "bCm": [
+        2633.472,
+        5937.504
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-11",
+      "aCm": [
+        2633.472,
+        5937.504
+      ],
+      "bCm": [
+        2685.288,
+        6013.704
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-left-12",
+      "aCm": [
+        2685.288,
+        6013.704
+      ],
+      "bCm": [
+        2703.576,
+        6105.144
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-0",
+      "aCm": [
+        3861.816,
+        6105.144
+      ],
+      "bCm": [
+        3843.528,
+        6193.536
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-1",
+      "aCm": [
+        3843.528,
+        6193.536
+      ],
+      "bCm": [
+        3806.952,
+        6248.4
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-2",
+      "aCm": [
+        3806.952,
+        6248.4
+      ],
+      "bCm": [
+        3447.288,
+        6248.4
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-3",
+      "aCm": [
+        3447.288,
+        6248.4
+      ],
+      "bCm": [
+        3410.712,
+        6193.536
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-4",
+      "aCm": [
+        3410.712,
+        6193.536
+      ],
+      "bCm": [
+        3392.424,
+        6105.144
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-5",
+      "aCm": [
+        3392.424,
+        6105.144
+      ],
+      "bCm": [
+        3410.712,
+        6013.704
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-6",
+      "aCm": [
+        3410.712,
+        6013.704
+      ],
+      "bCm": [
+        3462.528,
+        5937.504
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-7",
+      "aCm": [
+        3462.528,
+        5937.504
+      ],
+      "bCm": [
+        3538.728,
+        5885.688
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-8",
+      "aCm": [
+        3538.728,
+        5885.688
+      ],
+      "bCm": [
+        3627.12,
+        5870.448
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-9",
+      "aCm": [
+        3627.12,
+        5870.448
+      ],
+      "bCm": [
+        3715.512,
+        5885.688
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-10",
+      "aCm": [
+        3715.512,
+        5885.688
+      ],
+      "bCm": [
+        3791.712,
+        5937.504
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-11",
+      "aCm": [
+        3791.712,
+        5937.504
+      ],
+      "bCm": [
+        3843.528,
+        6013.704
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "gatehouse-right-12",
+      "aCm": [
+        3843.528,
+        6013.704
+      ],
+      "bCm": [
+        3861.816,
+        6105.144
+      ],
+      "heightCm": 1190.244,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "west-store-north",
+      "aCm": [
+        457.2,
+        1828.8
+      ],
+      "bCm": [
+        1371.6,
+        1828.8
+      ],
+      "heightCm": 327.66,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "west-store-south",
+      "aCm": [
+        457.2,
+        2895.6
+      ],
+      "bCm": [
+        1371.6,
+        2895.6
+      ],
+      "heightCm": 327.66,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "west-store-west",
+      "aCm": [
+        457.2,
+        1828.8
+      ],
+      "bCm": [
+        457.2,
+        2895.6
+      ],
+      "heightCm": 327.66,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "west-store-east-a",
+      "aCm": [
+        1371.6,
+        1828.8
+      ],
+      "bCm": [
+        1371.6,
+        2286
+      ],
+      "heightCm": 327.66,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "west-store-east-b",
+      "aCm": [
+        1371.6,
+        2529.84
+      ],
+      "bCm": [
+        1371.6,
+        2895.6
+      ],
+      "heightCm": 327.66,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "west-store-door",
+      "aCm": [
+        1371.6,
+        2286
+      ],
+      "bCm": [
+        1371.6,
+        2529.84
+      ],
+      "heightCm": 289.56,
+      "door": 1,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "east-chapel-north",
+      "aCm": [
+        4876.8,
+        1676.4
+      ],
+      "bCm": [
+        5638.8,
+        1676.4
+      ],
+      "heightCm": 388.62,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "east-chapel-south",
+      "aCm": [
+        4876.8,
+        2895.6
+      ],
+      "bCm": [
+        5638.8,
+        2895.6
+      ],
+      "heightCm": 388.62,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "east-chapel-east",
+      "aCm": [
+        5638.8,
+        1676.4
+      ],
+      "bCm": [
+        5638.8,
+        2895.6
+      ],
+      "heightCm": 388.62,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "east-chapel-west-a",
+      "aCm": [
+        4876.8,
+        1676.4
+      ],
+      "bCm": [
+        4876.8,
+        2133.6
+      ],
+      "heightCm": 388.62,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "east-chapel-west-b",
+      "aCm": [
+        4876.8,
+        2392.68
+      ],
+      "bCm": [
+        4876.8,
+        2895.6
+      ],
+      "heightCm": 388.62,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "east-chapel-door",
+      "aCm": [
+        4876.8,
+        2133.6
+      ],
+      "bCm": [
+        4876.8,
+        2392.68
+      ],
+      "heightCm": 289.56,
+      "door": 1,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "chapel-monument-0",
+      "aCm": [
+        5096.256,
+        1853.184
+      ],
+      "bCm": [
+        5422.392,
+        1853.184
+      ],
+      "heightCm": 152.4,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "chapel-monument-1",
+      "aCm": [
+        5422.392,
+        1853.184
+      ],
+      "bCm": [
+        5422.392,
+        2048.256
+      ],
+      "heightCm": 152.4,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "chapel-monument-2",
+      "aCm": [
+        5422.392,
+        2048.256
+      ],
+      "bCm": [
+        5096.256,
+        2048.256
+      ],
+      "heightCm": 152.4,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "chapel-monument-3",
+      "aCm": [
+        5096.256,
+        2048.256
+      ],
+      "bCm": [
+        5096.256,
+        1853.184
+      ],
+      "heightCm": 152.4,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-4_5-0",
+      "aCm": [
+        627.888,
+        4209.288
+      ],
+      "bCm": [
+        743.712,
+        4209.288
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-4_5-1",
+      "aCm": [
+        743.712,
+        4209.288
+      ],
+      "bCm": [
+        743.712,
+        4325.112
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-4_5-2",
+      "aCm": [
+        743.712,
+        4325.112
+      ],
+      "bCm": [
+        627.888,
+        4325.112
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-4_5-3",
+      "aCm": [
+        627.888,
+        4325.112
+      ],
+      "bCm": [
+        627.888,
+        4209.288
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-7_5-0",
+      "aCm": [
+        1085.088,
+        4209.288
+      ],
+      "bCm": [
+        1200.912,
+        4209.288
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-7_5-1",
+      "aCm": [
+        1200.912,
+        4209.288
+      ],
+      "bCm": [
+        1200.912,
+        4325.112
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-7_5-2",
+      "aCm": [
+        1200.912,
+        4325.112
+      ],
+      "bCm": [
+        1085.088,
+        4325.112
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-7_5-3",
+      "aCm": [
+        1085.088,
+        4325.112
+      ],
+      "bCm": [
+        1085.088,
+        4209.288
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-10_5-0",
+      "aCm": [
+        1542.288,
+        4209.288
+      ],
+      "bCm": [
+        1658.112,
+        4209.288
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-10_5-1",
+      "aCm": [
+        1658.112,
+        4209.288
+      ],
+      "bCm": [
+        1658.112,
+        4325.112
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-10_5-2",
+      "aCm": [
+        1658.112,
+        4325.112
+      ],
+      "bCm": [
+        1542.288,
+        4325.112
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "column-10_5-3",
+      "aCm": [
+        1542.288,
+        4325.112
+      ],
+      "bCm": [
+        1542.288,
+        4209.288
+      ],
+      "heightCm": 335.28,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "ruin-back",
+      "aCm": [
+        457.2,
+        4572
+      ],
+      "bCm": [
+        1676.4,
+        4572
+      ],
+      "heightCm": 198.12,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "supply-west-0",
+      "aCm": [
+        1563.624,
+        1929.384
+      ],
+      "bCm": [
+        1944.624,
+        1929.384
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-west-1",
+      "aCm": [
+        1944.624,
+        1929.384
+      ],
+      "bCm": [
+        1944.624,
+        2188.464
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-west-2",
+      "aCm": [
+        1944.624,
+        2188.464
+      ],
+      "bCm": [
+        1563.624,
+        2188.464
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-west-3",
+      "aCm": [
+        1563.624,
+        2188.464
+      ],
+      "bCm": [
+        1563.624,
+        1929.384
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-east-0",
+      "aCm": [
+        4215.384,
+        3749.04
+      ],
+      "bCm": [
+        4626.864,
+        3749.04
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-east-1",
+      "aCm": [
+        4626.864,
+        3749.04
+      ],
+      "bCm": [
+        4626.864,
+        4023.36
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-east-2",
+      "aCm": [
+        4626.864,
+        4023.36
+      ],
+      "bCm": [
+        4215.384,
+        4023.36
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-east-3",
+      "aCm": [
+        4215.384,
+        4023.36
+      ],
+      "bCm": [
+        4215.384,
+        3749.04
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-south-0",
+      "aCm": [
+        1426.464,
+        4922.52
+      ],
+      "bCm": [
+        1776.984,
+        4922.52
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-south-1",
+      "aCm": [
+        1776.984,
+        4922.52
+      ],
+      "bCm": [
+        1776.984,
+        5135.88
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-south-2",
+      "aCm": [
+        1776.984,
+        5135.88
+      ],
+      "bCm": [
+        1426.464,
+        5135.88
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "supply-south-3",
+      "aCm": [
+        1426.464,
+        5135.88
+      ],
+      "bCm": [
+        1426.464,
+        4922.52
+      ],
+      "heightCm": 312.42,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "well-0",
+      "aCm": [
+        4126.992,
+        3048
+      ],
+      "bCm": [
+        4078.224,
+        3163.824
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "well-1",
+      "aCm": [
+        4078.224,
+        3163.824
+      ],
+      "bCm": [
+        3962.4,
+        3212.592
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "well-2",
+      "aCm": [
+        3962.4,
+        3212.592
+      ],
+      "bCm": [
+        3846.576,
+        3163.824
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "well-3",
+      "aCm": [
+        3846.576,
+        3163.824
+      ],
+      "bCm": [
+        3797.808,
+        3048
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "well-4",
+      "aCm": [
+        3797.808,
+        3048
+      ],
+      "bCm": [
+        3846.576,
+        2932.176
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "well-5",
+      "aCm": [
+        3846.576,
+        2932.176
+      ],
+      "bCm": [
+        3962.4,
+        2883.408
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "well-6",
+      "aCm": [
+        3962.4,
+        2883.408
+      ],
+      "bCm": [
+        4078.224,
+        2932.176
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "well-7",
+      "aCm": [
+        4078.224,
+        2932.176
+      ],
+      "bCm": [
+        4126.992,
+        3048
+      ],
+      "heightCm": 155.448,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "barricade-29-0",
+      "aCm": [
+        4172.712,
+        4815.84
+      ],
+      "bCm": [
+        4666.488,
+        4815.84
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "barricade-29-1",
+      "aCm": [
+        4666.488,
+        4815.84
+      ],
+      "bCm": [
+        4666.488,
+        4937.76
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "barricade-29-2",
+      "aCm": [
+        4666.488,
+        4937.76
+      ],
+      "bCm": [
+        4172.712,
+        4937.76
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "barricade-29-3",
+      "aCm": [
+        4172.712,
+        4937.76
+      ],
+      "bCm": [
+        4172.712,
+        4815.84
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "barricade-14-0",
+      "aCm": [
+        1886.712,
+        1615.44
+      ],
+      "bCm": [
+        2380.488,
+        1615.44
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "barricade-14-1",
+      "aCm": [
+        2380.488,
+        1615.44
+      ],
+      "bCm": [
+        2380.488,
+        1737.36
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "barricade-14-2",
+      "aCm": [
+        2380.488,
+        1737.36
+      ],
+      "bCm": [
+        1886.712,
+        1737.36
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "barricade-14-3",
+      "aCm": [
+        1886.712,
+        1737.36
+      ],
+      "bCm": [
+        1886.712,
+        1615.44
+      ],
+      "heightCm": 292.608,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-rear-west--1-0",
+      "aCm": [
+        0,
+        859.536
+      ],
+      "bCm": [
+        2743.2,
+        859.536
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-0",
+      "aCm": [
+        9.144,
+        859.536
+      ],
+      "bCm": [
+        143.256,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-2",
+      "aCm": [
+        313.944,
+        859.536
+      ],
+      "bCm": [
+        448.056,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-4",
+      "aCm": [
+        618.744,
+        859.536
+      ],
+      "bCm": [
+        752.856,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-6",
+      "aCm": [
+        923.544,
+        859.536
+      ],
+      "bCm": [
+        1057.656,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-8",
+      "aCm": [
+        1228.344,
+        859.536
+      ],
+      "bCm": [
+        1362.456,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-10",
+      "aCm": [
+        1533.144,
+        859.536
+      ],
+      "bCm": [
+        1667.256,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-12",
+      "aCm": [
+        1837.944,
+        859.536
+      ],
+      "bCm": [
+        1972.056,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-14",
+      "aCm": [
+        2142.744,
+        859.536
+      ],
+      "bCm": [
+        2276.856,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west--1-16",
+      "aCm": [
+        2447.544,
+        859.536
+      ],
+      "bCm": [
+        2581.656,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-rear-west-1-0",
+      "aCm": [
+        0,
+        1274.064
+      ],
+      "bCm": [
+        914.4,
+        1274.064
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-rear-west-1-2",
+      "aCm": [
+        1066.8,
+        1274.064
+      ],
+      "bCm": [
+        2743.2,
+        1274.064
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-0",
+      "aCm": [
+        9.144,
+        1274.064
+      ],
+      "bCm": [
+        143.256,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-2",
+      "aCm": [
+        313.944,
+        1274.064
+      ],
+      "bCm": [
+        448.056,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-4",
+      "aCm": [
+        618.744,
+        1274.064
+      ],
+      "bCm": [
+        752.856,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-8",
+      "aCm": [
+        1228.344,
+        1274.064
+      ],
+      "bCm": [
+        1362.456,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-10",
+      "aCm": [
+        1533.144,
+        1274.064
+      ],
+      "bCm": [
+        1667.256,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-12",
+      "aCm": [
+        1837.944,
+        1274.064
+      ],
+      "bCm": [
+        1972.056,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-14",
+      "aCm": [
+        2142.744,
+        1274.064
+      ],
+      "bCm": [
+        2276.856,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-west-1-16",
+      "aCm": [
+        2447.544,
+        1274.064
+      ],
+      "bCm": [
+        2581.656,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-rear-east--1-0",
+      "aCm": [
+        3352.8,
+        859.536
+      ],
+      "bCm": [
+        6096,
+        859.536
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-22",
+      "aCm": [
+        3361.944,
+        859.536
+      ],
+      "bCm": [
+        3496.056,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-24",
+      "aCm": [
+        3666.744,
+        859.536
+      ],
+      "bCm": [
+        3800.856,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-26",
+      "aCm": [
+        3971.544,
+        859.536
+      ],
+      "bCm": [
+        4105.656,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-28",
+      "aCm": [
+        4276.344,
+        859.536
+      ],
+      "bCm": [
+        4410.456,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-30",
+      "aCm": [
+        4581.144,
+        859.536
+      ],
+      "bCm": [
+        4715.256,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-32",
+      "aCm": [
+        4885.944,
+        859.536
+      ],
+      "bCm": [
+        5020.056,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-34",
+      "aCm": [
+        5190.744,
+        859.536
+      ],
+      "bCm": [
+        5324.856,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-36",
+      "aCm": [
+        5495.544,
+        859.536
+      ],
+      "bCm": [
+        5629.656,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east--1-38",
+      "aCm": [
+        5800.344,
+        859.536
+      ],
+      "bCm": [
+        5934.456,
+        859.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-rear-east-1-0",
+      "aCm": [
+        3352.8,
+        1274.064
+      ],
+      "bCm": [
+        5029.2,
+        1274.064
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-rear-east-1-2",
+      "aCm": [
+        5181.6,
+        1274.064
+      ],
+      "bCm": [
+        6096,
+        1274.064
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-22",
+      "aCm": [
+        3361.944,
+        1274.064
+      ],
+      "bCm": [
+        3496.056,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-24",
+      "aCm": [
+        3666.744,
+        1274.064
+      ],
+      "bCm": [
+        3800.856,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-26",
+      "aCm": [
+        3971.544,
+        1274.064
+      ],
+      "bCm": [
+        4105.656,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-28",
+      "aCm": [
+        4276.344,
+        1274.064
+      ],
+      "bCm": [
+        4410.456,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-30",
+      "aCm": [
+        4581.144,
+        1274.064
+      ],
+      "bCm": [
+        4715.256,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-32",
+      "aCm": [
+        4885.944,
+        1274.064
+      ],
+      "bCm": [
+        5020.056,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-34",
+      "aCm": [
+        5190.744,
+        1274.064
+      ],
+      "bCm": [
+        5324.856,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-36",
+      "aCm": [
+        5495.544,
+        1274.064
+      ],
+      "bCm": [
+        5629.656,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-rear-east-1-38",
+      "aCm": [
+        5800.344,
+        1274.064
+      ],
+      "bCm": [
+        5934.456,
+        1274.064
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-front-west--1-0",
+      "aCm": [
+        0,
+        5431.536
+      ],
+      "bCm": [
+        914.4,
+        5431.536
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-front-west--1-2",
+      "aCm": [
+        1066.8,
+        5431.536
+      ],
+      "bCm": [
+        2743.2,
+        5431.536
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-0",
+      "aCm": [
+        9.144,
+        5431.536
+      ],
+      "bCm": [
+        143.256,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-2",
+      "aCm": [
+        313.944,
+        5431.536
+      ],
+      "bCm": [
+        448.056,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-4",
+      "aCm": [
+        618.744,
+        5431.536
+      ],
+      "bCm": [
+        752.856,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-8",
+      "aCm": [
+        1228.344,
+        5431.536
+      ],
+      "bCm": [
+        1362.456,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-10",
+      "aCm": [
+        1533.144,
+        5431.536
+      ],
+      "bCm": [
+        1667.256,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-12",
+      "aCm": [
+        1837.944,
+        5431.536
+      ],
+      "bCm": [
+        1972.056,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-14",
+      "aCm": [
+        2142.744,
+        5431.536
+      ],
+      "bCm": [
+        2276.856,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west--1-16",
+      "aCm": [
+        2447.544,
+        5431.536
+      ],
+      "bCm": [
+        2581.656,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-front-west-1-0",
+      "aCm": [
+        0,
+        5843.016
+      ],
+      "bCm": [
+        2743.2,
+        5843.016
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-0",
+      "aCm": [
+        9.144,
+        5843.016
+      ],
+      "bCm": [
+        143.256,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-2",
+      "aCm": [
+        313.944,
+        5843.016
+      ],
+      "bCm": [
+        448.056,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-4",
+      "aCm": [
+        618.744,
+        5843.016
+      ],
+      "bCm": [
+        752.856,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-6",
+      "aCm": [
+        923.544,
+        5843.016
+      ],
+      "bCm": [
+        1057.656,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-8",
+      "aCm": [
+        1228.344,
+        5843.016
+      ],
+      "bCm": [
+        1362.456,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-10",
+      "aCm": [
+        1533.144,
+        5843.016
+      ],
+      "bCm": [
+        1667.256,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-12",
+      "aCm": [
+        1837.944,
+        5843.016
+      ],
+      "bCm": [
+        1972.056,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-14",
+      "aCm": [
+        2142.744,
+        5843.016
+      ],
+      "bCm": [
+        2276.856,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-west-1-16",
+      "aCm": [
+        2447.544,
+        5843.016
+      ],
+      "bCm": [
+        2581.656,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-front-east--1-0",
+      "aCm": [
+        3352.8,
+        5431.536
+      ],
+      "bCm": [
+        5029.2,
+        5431.536
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-front-east--1-2",
+      "aCm": [
+        5181.6,
+        5431.536
+      ],
+      "bCm": [
+        6096,
+        5431.536
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-22",
+      "aCm": [
+        3361.944,
+        5431.536
+      ],
+      "bCm": [
+        3496.056,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-24",
+      "aCm": [
+        3666.744,
+        5431.536
+      ],
+      "bCm": [
+        3800.856,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-26",
+      "aCm": [
+        3971.544,
+        5431.536
+      ],
+      "bCm": [
+        4105.656,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-28",
+      "aCm": [
+        4276.344,
+        5431.536
+      ],
+      "bCm": [
+        4410.456,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-30",
+      "aCm": [
+        4581.144,
+        5431.536
+      ],
+      "bCm": [
+        4715.256,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-32",
+      "aCm": [
+        4885.944,
+        5431.536
+      ],
+      "bCm": [
+        5020.056,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-34",
+      "aCm": [
+        5190.744,
+        5431.536
+      ],
+      "bCm": [
+        5324.856,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-36",
+      "aCm": [
+        5495.544,
+        5431.536
+      ],
+      "bCm": [
+        5629.656,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east--1-38",
+      "aCm": [
+        5800.344,
+        5431.536
+      ],
+      "bCm": [
+        5934.456,
+        5431.536
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-parapet-front-east-1-0",
+      "aCm": [
+        3352.8,
+        5843.016
+      ],
+      "bCm": [
+        6096,
+        5843.016
+      ],
+      "heightCm": 99.06,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-22",
+      "aCm": [
+        3361.944,
+        5843.016
+      ],
+      "bCm": [
+        3496.056,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-24",
+      "aCm": [
+        3666.744,
+        5843.016
+      ],
+      "bCm": [
+        3800.856,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-26",
+      "aCm": [
+        3971.544,
+        5843.016
+      ],
+      "bCm": [
+        4105.656,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-28",
+      "aCm": [
+        4276.344,
+        5843.016
+      ],
+      "bCm": [
+        4410.456,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-30",
+      "aCm": [
+        4581.144,
+        5843.016
+      ],
+      "bCm": [
+        4715.256,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-32",
+      "aCm": [
+        4885.944,
+        5843.016
+      ],
+      "bCm": [
+        5020.056,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-34",
+      "aCm": [
+        5190.744,
+        5843.016
+      ],
+      "bCm": [
+        5324.856,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-36",
+      "aCm": [
+        5495.544,
+        5843.016
+      ],
+      "bCm": [
+        5629.656,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "height-band-merlon-front-east-1-38",
+      "aCm": [
+        5800.344,
+        5843.016
+      ],
+      "bCm": [
+        5934.456,
+        5843.016
+      ],
+      "heightCm": 103.63199999999996,
+      "door": 0,
+      "blocksMovement": false,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-tent-3-0",
+      "aCm": [
+        1548.384,
+        3575.304
+      ],
+      "bCm": [
+        1380.744,
+        3745.992
+      ],
+      "heightCm": 240,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-tent-3-1",
+      "aCm": [
+        1380.744,
+        3745.992
+      ],
+      "bCm": [
+        1139.952,
+        3745.992
+      ],
+      "heightCm": 240,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-tent-3-2",
+      "aCm": [
+        1139.952,
+        3745.992
+      ],
+      "bCm": [
+        972.312,
+        3575.304
+      ],
+      "heightCm": 240,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-tent-3-3",
+      "aCm": [
+        972.312,
+        3575.304
+      ],
+      "bCm": [
+        972.312,
+        3337.56
+      ],
+      "heightCm": 240,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-tent-3-4",
+      "aCm": [
+        972.312,
+        3337.56
+      ],
+      "bCm": [
+        1139.952,
+        3169.92
+      ],
+      "heightCm": 240,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-tent-3-5",
+      "aCm": [
+        1139.952,
+        3169.92
+      ],
+      "bCm": [
+        1380.744,
+        3169.92
+      ],
+      "heightCm": 240,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-tent-3-6",
+      "aCm": [
+        1380.744,
+        3169.92
+      ],
+      "bCm": [
+        1548.384,
+        3337.56
+      ],
+      "heightCm": 240,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "camp-casks-0-0",
+      "aCm": [
+        5111.496,
+        4465.32
+      ],
+      "bCm": [
+        5315.712,
+        4465.32
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-casks-0-1",
+      "aCm": [
+        5315.712,
+        4465.32
+      ],
+      "bCm": [
+        5315.712,
+        4654.296
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-casks-0-2",
+      "aCm": [
+        5315.712,
+        4654.296
+      ],
+      "bCm": [
+        5111.496,
+        4654.296
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-casks-0-3",
+      "aCm": [
+        5111.496,
+        4654.296
+      ],
+      "bCm": [
+        5111.496,
+        4465.32
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-0-0",
+      "aCm": [
+        5434.584,
+        4547.616
+      ],
+      "bCm": [
+        5605.272,
+        4547.616
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-0-1",
+      "aCm": [
+        5605.272,
+        4547.616
+      ],
+      "bCm": [
+        5605.272,
+        4663.44
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-0-2",
+      "aCm": [
+        5605.272,
+        4663.44
+      ],
+      "bCm": [
+        5434.584,
+        4663.44
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-0-3",
+      "aCm": [
+        5434.584,
+        4663.44
+      ],
+      "bCm": [
+        5434.584,
+        4547.616
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-casks-1-0",
+      "aCm": [
+        207.264,
+        4748.784
+      ],
+      "bCm": [
+        411.48,
+        4748.784
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-casks-1-1",
+      "aCm": [
+        411.48,
+        4748.784
+      ],
+      "bCm": [
+        411.48,
+        4934.712
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-casks-1-2",
+      "aCm": [
+        411.48,
+        4934.712
+      ],
+      "bCm": [
+        207.264,
+        4934.712
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-casks-1-3",
+      "aCm": [
+        207.264,
+        4934.712
+      ],
+      "bCm": [
+        207.264,
+        4748.784
+      ],
+      "heightCm": 106,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-1-0",
+      "aCm": [
+        429.768,
+        4809.744
+      ],
+      "bCm": [
+        600.456,
+        4809.744
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-1-1",
+      "aCm": [
+        600.456,
+        4809.744
+      ],
+      "bCm": [
+        600.456,
+        4925.568
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-1-2",
+      "aCm": [
+        600.456,
+        4925.568
+      ],
+      "bCm": [
+        429.768,
+        4925.568
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-crate-1-3",
+      "aCm": [
+        429.768,
+        4925.568
+      ],
+      "bCm": [
+        429.768,
+        4809.744
+      ],
+      "heightCm": 114.99999999999999,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-wagon-0",
+      "aCm": [
+        5358.384,
+        3465.576
+      ],
+      "bCm": [
+        5562.6,
+        3465.576
+      ],
+      "heightCm": 152,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-wagon-1",
+      "aCm": [
+        5562.6,
+        3465.576
+      ],
+      "bCm": [
+        5562.6,
+        3767.328
+      ],
+      "heightCm": 152,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-wagon-2",
+      "aCm": [
+        5562.6,
+        3767.328
+      ],
+      "bCm": [
+        5358.384,
+        3767.328
+      ],
+      "heightCm": 152,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-wagon-3",
+      "aCm": [
+        5358.384,
+        3767.328
+      ],
+      "bCm": [
+        5358.384,
+        3465.576
+      ],
+      "heightCm": 152,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-shield-rack-0",
+      "aCm": [
+        1862.328,
+        3489.96
+      ],
+      "bCm": [
+        2157.984,
+        3489.96
+      ],
+      "heightCm": 139,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-shield-rack-1",
+      "aCm": [
+        2157.984,
+        3489.96
+      ],
+      "bCm": [
+        2157.984,
+        3584.448
+      ],
+      "heightCm": 139,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-shield-rack-2",
+      "aCm": [
+        2157.984,
+        3584.448
+      ],
+      "bCm": [
+        1862.328,
+        3584.448
+      ],
+      "heightCm": 139,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-shield-rack-3",
+      "aCm": [
+        1862.328,
+        3584.448
+      ],
+      "bCm": [
+        1862.328,
+        3489.96
+      ],
+      "heightCm": 139,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-table-0",
+      "aCm": [
+        1603.248,
+        3148.584
+      ],
+      "bCm": [
+        1776.984,
+        3148.584
+      ],
+      "heightCm": 94,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-table-1",
+      "aCm": [
+        1776.984,
+        3148.584
+      ],
+      "bCm": [
+        1776.984,
+        3246.12
+      ],
+      "heightCm": 94,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-table-2",
+      "aCm": [
+        1776.984,
+        3246.12
+      ],
+      "bCm": [
+        1603.248,
+        3246.12
+      ],
+      "heightCm": 94,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "camp-table-3",
+      "aCm": [
+        1603.248,
+        3246.12
+      ],
+      "bCm": [
+        1603.248,
+        3148.584
+      ],
+      "heightCm": 94,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    }
+  ]
+}

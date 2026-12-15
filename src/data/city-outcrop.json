@@ -1,0 +1,54 @@
+{
+  "sha256": "81729b2b4339cfa44ceaad96201c4ba6f0f89ec96c2fbd14527a1796a32cb77a",
+  "bytes": 3312972,
+  "license": "CC0 1.0",
+  "cliffAuthors": [
+    "Dario Barresi",
+    "James Ray Cock",
+    "Jenelle van Heerden"
+  ],
+  "layers": [
+    {
+      "name": "cliff",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_diff_1k.jpg",
+      "bytes": 859756,
+      "sha256": "5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5",
+      "source": "https://polyhaven.com/a/cliff_side"
+    },
+    {
+      "name": "relief",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_nor_gl_1k.jpg",
+      "bytes": 1007837,
+      "sha256": "28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3",
+      "source": "https://polyhaven.com/a/cliff_side"
+    },
+    {
+      "name": "arm",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_arm_1k.jpg",
+      "bytes": 551350,
+      "sha256": "6ec77eadb99d00a0a0e68ae40b09e4cc4931941ada1114e5a4d9dd94e8a046dd",
+      "source": "https://polyhaven.com/a/cliff_side"
+    },
+    {
+      "name": "scree",
+      "url": "https://polyhaven.com/a/rocky_trail_02",
+      "bytes": 323483,
+      "sha256": "29b2a469380616d2e7ac07d45bd7b632de7575f952ef44f7afa8554ff6d8d4e3",
+      "source": "https://polyhaven.com/a/rocky_trail_02"
+    },
+    {
+      "name": "soil",
+      "url": "https://polyhaven.com/a/farm_soil",
+      "bytes": 258359,
+      "sha256": "04612dab49c4c330876187a7abe6a86dac7c08892f7838fead17b74f8770bb6d",
+      "source": "https://polyhaven.com/a/farm_soil"
+    },
+    {
+      "name": "litter",
+      "url": "https://polyhaven.com/a/forest_ground_06",
+      "bytes": 312187,
+      "sha256": "fb88c125fdddc71eae85e366ffb27f471904676717c2a628e0ff55c65152cd1d",
+      "source": "https://polyhaven.com/a/forest_ground_06"
+    }
+  ]
+}

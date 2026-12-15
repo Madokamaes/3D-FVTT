@@ -1,0 +1,132 @@
+[
+  {
+    "file": "steel-tension.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactMetal_medium_000",
+      "swish-7"
+    ]
+  },
+  {
+    "file": "steel-shear.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-7",
+      "kenney-impactMetal_medium_000",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "kinetic-fold.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-impactMining_000"
+    ]
+  },
+  {
+    "file": "kinetic-release.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-impactMining_000"
+    ]
+  },
+  {
+    "file": "blade-fold.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-1",
+      "kenney-impactMetal_medium_004"
+    ]
+  },
+  {
+    "file": "blade-crown.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-1",
+      "kenney-impactMetal_medium_004",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "inward-breath.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-impactMining_002"
+    ]
+  },
+  {
+    "file": "gravity-pinch.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-impactMining_002"
+    ]
+  },
+  {
+    "file": "sliver-fold.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip3",
+      "kenney-impactBell_heavy_004"
+    ]
+  },
+  {
+    "file": "sliver-edge.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip3",
+      "kenney-impactBell_heavy_004"
+    ]
+  },
+  {
+    "file": "lance-tension.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactBell_heavy_002",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "lance-release.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-impactBell_heavy_002"
+    ]
+  },
+  {
+    "file": "static-gather.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "fire-crackling",
+      "kenney-bookFlip2"
+    ]
+  },
+  {
+    "file": "static-fray.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "fire-crackling",
+      "kenney-bookFlip2"
+    ]
+  },
+  {
+    "file": "whip-tension.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip1",
+      "swish-7"
+    ]
+  },
+  {
+    "file": "whip-return.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-7",
+      "kenney-bookFlip1"
+    ]
+  }
+]

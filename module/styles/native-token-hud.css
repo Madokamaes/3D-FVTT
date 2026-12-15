@@ -1,0 +1,15 @@
+/* The actual FVTT TokenHUD keeps its native controls, styles and handlers.
+   Only its temporary presentation escapes the 2D canvas transform. */
+.fvtt3d-token-hud-portal { position: fixed; inset: 0; z-index: var(--fvtt3d-z-token-hud, 25); pointer-events: none; }
+.fvtt3d-token-hud-portal[hidden] { display: none !important; }
+#token-hud.fvtt3d-native-token-hud {
+  position: fixed !important;
+  left: var(--fvtt3d-token-hud-left) !important;
+  top: var(--fvtt3d-token-hud-top) !important;
+  width: var(--fvtt3d-token-hud-width) !important;
+  height: var(--fvtt3d-token-hud-height) !important;
+  transform: none !important;
+  transform-origin: top left;
+  text-align: center;
+  pointer-events: none;
+}

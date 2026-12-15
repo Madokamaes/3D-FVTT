@@ -1,0 +1,85 @@
+[
+  {
+    "file": "grasp-charge.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "arcane-electric"
+    ]
+  },
+  {
+    "file": "grasp-snap.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "arcane-electric",
+      "kenney-impactMetal_medium_000"
+    ]
+  },
+  {
+    "file": "witch-gather.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "arcane-electric",
+      "swish-7"
+    ]
+  },
+  {
+    "file": "witch-thread.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "arcane-electric",
+      "swish-7"
+    ]
+  },
+  {
+    "file": "bolt-inhale.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "arcane-electric"
+    ]
+  },
+  {
+    "file": "bolt-fracture.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "arcane-electric",
+      "kenney-impactMetal_heavy_001",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "chill-grip.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip3",
+      "ice-shatter-2",
+      "kenney-impactMetal_medium_004"
+    ]
+  },
+  {
+    "file": "wounds-press.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactMining_002",
+      "kenney-bookFlip1"
+    ]
+  },
+  {
+    "file": "toll-knell.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactBell_heavy_004",
+      "kenney-impactBell_heavy_001",
+      "kenney-impactMetal_medium_004"
+    ]
+  },
+  {
+    "file": "vampiric-fold.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-1",
+      "kenney-bookFlip2",
+      "kenney-impactMetal_medium_004"
+    ]
+  }
+]

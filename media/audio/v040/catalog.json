@@ -1,0 +1,36 @@
+[
+  {
+    "file": "movement.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "swish-1"
+    ]
+  },
+  {
+    "file": "spacefold.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-7",
+      "kenney-impactBell_heavy_002"
+    ]
+  },
+  {
+    "file": "texture.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "sand-spell",
+      "kenney-impactMining_000",
+      "kenney-impactMining_002"
+    ]
+  },
+  {
+    "file": "communication.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip3",
+      "kenney-bookFlip1",
+      "short-wind"
+    ]
+  }
+]

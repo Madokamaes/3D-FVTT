@@ -1,0 +1,54 @@
+{
+  "sha256": "b1b9de87d93d660a6c7bc073793559c13e2bcd307ffa96ccbd88b17d21eff96c",
+  "bytes": 3135101,
+  "raw": 4071276,
+  "grids": [
+    {
+      "name": "Pera",
+      "cols": 378,
+      "rows": 679,
+      "origin": [
+        -2412,
+        -8,
+        -33
+      ]
+    },
+    {
+      "name": "Bithynia",
+      "cols": 495,
+      "rows": 237,
+      "origin": [
+        -1365,
+        -6,
+        -1566
+      ],
+      "villages": [
+        103,
+        123,
+        162,
+        180,
+        205,
+        239,
+        296,
+        329,
+        347
+      ]
+    },
+    {
+      "name": "Thrace",
+      "cols": 217,
+      "rows": 270,
+      "origin": [
+        -265,
+        -3,
+        685
+      ]
+    }
+  ],
+  "trees": 26695,
+  "farms": 57,
+  "stream": 691,
+  "homes": 288,
+  "quay": 166,
+  "crags": 2236
+}

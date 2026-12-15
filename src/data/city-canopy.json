@@ -1,0 +1,42 @@
+[
+  {
+    "file": "italian-cypress-mature.glb",
+    "source": "https://tevy.dev/models/italian-cypress-mature",
+    "author": "Tevy",
+    "license": "CC0 1.0",
+    "label": "LOD0 · 26,578 三角面",
+    "url": "https://tevy.dev/models/italian-cypress-mature/v1/lod0.glb",
+    "bytes": 3716344,
+    "sha256": "f5ae45200909beb774d19f74acdf2453ab8ff74acff766eae54b559929192e7d"
+  },
+  {
+    "file": "olive-tree.glb",
+    "source": "https://tevy.dev/models/olive-tree",
+    "author": "Tevy",
+    "license": "CC0 1.0",
+    "label": "LOD0 · 22,368 三角面",
+    "url": "https://tevy.dev/models/olive-tree/v1/lod0.glb",
+    "bytes": 3725136,
+    "sha256": "349798b201f5754e2028b7eed7020a51e7fc75ac84bb8691907b899047366eba"
+  },
+  {
+    "file": "plane-tree.glb",
+    "source": "https://tevy.dev/models/plane-tree",
+    "author": "Tevy",
+    "license": "CC0 1.0",
+    "label": "LOD0 · 35,238 三角面",
+    "url": "https://tevy.dev/models/plane-tree/v1/lod0.glb",
+    "bytes": 4209764,
+    "sha256": "c32b9fe0ec875a7adaca31fb5e0b5a7a7afb042d5518515c6de5813c7459f2cc"
+  },
+  {
+    "file": "juniper-shrub.glb",
+    "source": "https://tevy.dev/models/juniper-shrub",
+    "author": "Tevy",
+    "license": "CC0 1.0",
+    "label": "LOD0 · 14,460 三角面",
+    "url": "https://tevy.dev/models/juniper-shrub/v1/lod0.glb",
+    "bytes": 1111112,
+    "sha256": "03ad06d536ea3d36d9e320d7f104f335b46ac81a489b0145e51965b0b99bd8c9"
+  }
+]

@@ -1,0 +1,321 @@
+{
+  "schema": "fvtt-browser-3d.scene/1",
+  "id": "ue-waystation-v1",
+  "revision": "e57cc5130b23a4e2",
+  "name": "旧驿站 · UE 规则标注小地图",
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "cellCm": 152.4
+  },
+  "bounds": {
+    "originCm": [
+      0,
+      0,
+      0
+    ],
+    "widthCells": 12,
+    "depthCells": 10
+  },
+  "visual": {
+    "glb": "scene.glb",
+    "topdown": "topdown.png",
+    "coordinates": "ue-gltf-meters",
+    "sha256": "41519ddf7717c180b9b783798bb8c16dec7fc3ec3cdf2af4ccaa349997bda8c6",
+    "staticWallIds": [
+      "north",
+      "west",
+      "east",
+      "south-west",
+      "south-east",
+      "rooms-west",
+      "rooms-middle",
+      "rooms-east",
+      "room-divider",
+      "low-cover-0",
+      "low-cover-1",
+      "low-cover-2",
+      "low-cover-3"
+    ]
+  },
+  "walls": [
+    {
+      "id": "north",
+      "aCm": [
+        0,
+        0
+      ],
+      "bCm": [
+        1828.8000000000002,
+        0
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "west",
+      "aCm": [
+        0,
+        0
+      ],
+      "bCm": [
+        0,
+        1524
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "east",
+      "aCm": [
+        1828.8000000000002,
+        0
+      ],
+      "bCm": [
+        1828.8000000000002,
+        1524
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "south-west",
+      "aCm": [
+        0,
+        1524
+      ],
+      "bCm": [
+        762,
+        1524
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "entrance",
+      "aCm": [
+        762,
+        1524
+      ],
+      "bCm": [
+        1066.8,
+        1524
+      ],
+      "heightCm": 220.00000000000003,
+      "door": 1,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "south-east",
+      "aCm": [
+        1066.8,
+        1524
+      ],
+      "bCm": [
+        1828.8000000000002,
+        1524
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rooms-west",
+      "aCm": [
+        0,
+        609.6
+      ],
+      "bCm": [
+        304.8,
+        609.6
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "room-a-door",
+      "aCm": [
+        304.8,
+        609.6
+      ],
+      "bCm": [
+        457.20000000000005,
+        609.6
+      ],
+      "heightCm": 220.00000000000003,
+      "door": 1,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rooms-middle",
+      "aCm": [
+        457.20000000000005,
+        609.6
+      ],
+      "bCm": [
+        1219.2,
+        609.6
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "room-b-door",
+      "aCm": [
+        1219.2,
+        609.6
+      ],
+      "bCm": [
+        1371.6000000000001,
+        609.6
+      ],
+      "heightCm": 220.00000000000003,
+      "door": 1,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "rooms-east",
+      "aCm": [
+        1371.6000000000001,
+        609.6
+      ],
+      "bCm": [
+        1828.8000000000002,
+        609.6
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "room-divider",
+      "aCm": [
+        914.4000000000001,
+        0
+      ],
+      "bCm": [
+        914.4000000000001,
+        609.6
+      ],
+      "heightCm": 220,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": true,
+      "blocksLight": true,
+      "blocksSound": true
+    },
+    {
+      "id": "low-cover-0",
+      "aCm": [
+        457.20000000000005,
+        914.4000000000001
+      ],
+      "bCm": [
+        609.6,
+        914.4000000000001
+      ],
+      "heightCm": 90,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "low-cover-1",
+      "aCm": [
+        609.6,
+        914.4000000000001
+      ],
+      "bCm": [
+        609.6,
+        1066.8
+      ],
+      "heightCm": 90,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "low-cover-2",
+      "aCm": [
+        609.6,
+        1066.8
+      ],
+      "bCm": [
+        457.20000000000005,
+        1066.8
+      ],
+      "heightCm": 90,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    },
+    {
+      "id": "low-cover-3",
+      "aCm": [
+        457.20000000000005,
+        1066.8
+      ],
+      "bCm": [
+        457.20000000000005,
+        914.4000000000001
+      ],
+      "heightCm": 90,
+      "door": 0,
+      "blocksMovement": true,
+      "blocksSight": false,
+      "blocksLight": false,
+      "blocksSound": false
+    }
+  ],
+  "provenance": {
+    "authoring": "Saved UE level Actor annotations",
+    "materialRecipe": "kenney-palette",
+    "canonicalMap": false
+  }
+}

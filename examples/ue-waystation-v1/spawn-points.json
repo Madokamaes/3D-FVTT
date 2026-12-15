@@ -1,0 +1,26 @@
+[
+  {
+    "id": "entry",
+    "cell": [
+      6,
+      8
+    ],
+    "elevation": 0
+  },
+  {
+    "id": "room-a",
+    "cell": [
+      2,
+      2
+    ],
+    "elevation": 0
+  },
+  {
+    "id": "room-b",
+    "cell": [
+      9,
+      2
+    ],
+    "elevation": 0
+  }
+]

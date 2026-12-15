@@ -1,0 +1,49 @@
+All included sound recordings are licensed CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+score/ contains original generated effects mixed with excerpts of the existing
+CC0 recordings in this directory. See tools/author-highlight-audio.py.
+fireball uses fireball.wav. shield uses vfx-shield.wav. mage-armor and
+sneak-attack use vfx-knife-hit.wav. missile uses vfx-arcane-cast.wav.
+divine-smite uses vfx-holy-cast.wav and vfx-smite-hit.wav. dash uses
+vfx-wind-cast.wav. The remaining four cues are synthesized from scratch.
+
+sword.ogg: Kenney, RPG Audio, knifeSlice.ogg (unmodified).
+https://kenney.nl/assets/rpg-audio
+
+step-1.ogg through step-4.ogg: HaelDB, Footsteps (Leather, Cloth, Armor),
+metal footsteps (renamed, unmodified). CC0 selected from the offered licenses.
+https://opengameart.org/content/footsteps-leather-cloth-armor
+
+fireball.wav: Julien Matthey, JM FX Fireball 01 (unmodified).
+https://opengameart.org/content/fireball-1
+https://opengameart.org/sites/default/files/105016__julien-matthey__jm-fx-fireball-01.wav
+
+magic.ogg: JaggedStone, Magic Spell SFX, magical_1_0.ogg (unmodified).
+https://opengameart.org/content/magic-spell-sfx
+
+Source archives and SHA-256 provenance are retained in the authoring workspace.
+These credits are retained for provenance even though CC0 does not require attribution.
+
+frost.wav, frost-hit.wav: bart / Stephan (pdsounds), Ice Spells, ice.wav and coldsnap.wav.
+https://opengameart.org/content/ice-spells
+heal.wav, holy.wav: Someoneman, Cure Magic, Cure4.wav and Cure2.wav.
+https://opengameart.org/content/cure-magic
+arcane.wav: Augmentality (Brandon Morris), submitted by HaelDB, Spell sounds (electricspell.ogg).
+https://opengameart.org/content/spell-sounds
+These five files are excerpts, converted to mono 22050 Hz PCM with level normalization
+and short edge fades; frost clips also use amplitude compression. CC0 selected from
+the licenses offered by the authors. Reproduction script: tools/prepare-spell-audio.py.
+
+VFX redesign procedural sound design (v0.14):
+vfx-*.wav: original deterministic DSP sound design by the FVTT project.
+Released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+These are designed effects, not microphone/field recordings. Selected fire, ice, holy, heal and aether effects additionally layer excerpts from the CC0 recordings credited above; per-file source IDs and SHA-256 are in catalog.json.
+Reproduce with tools/build-vfx-audio.py (Python + NumPy); no download is needed.
+
+VFX polish v0.15:
+vfx-lightning-cast.wav, vfx-lightning-hit.wav, vfx-ice-cast.wav, vfx-ice-hit.wav, vfx-holy-cast.wav, vfx-smite-hit.wav, vfx-portal-cast.wav, vfx-portal-hit.wav, vfx-heal.wav, vfx-twilight.wav
+Layered existing CC0 sources with original DSP and stereo reflections. See catalog.json for original source IDs and hashes; reproduce with tools/polish-vfx-audio.py.
+
+Spell and action scores (score/):
+Original synthesized mono effects and short musical gestures. The first set layers the project's previously credited CC0 fireball, vfx-shield, vfx-knife-hit, vfx-arcane-cast, vfx-holy-cast, vfx-smite-hit and vfx-wind-cast. Sets two through eight and shadow-arrow use synthesis alone. Rebuild the WAV sources locally with tools/author-highlight-audio.py (Python, NumPy and Node.js). Sets four through six use tools/spell_ensemble.py and the score in tools/reel-library.mjs. Sets seven and eight, including Eldritch Blast and the alternate class gestures, use tools/class_ensemble.py and tools/reel-classes.mjs.

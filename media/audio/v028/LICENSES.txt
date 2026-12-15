@@ -1,0 +1,44 @@
+FVTT v0.28 defensive and ground spell audio
+
+Eight derivative audio files, individually licensed in catalog.json. These are
+new offline arrangements of archived v0.27 inputs; no new source downloads.
+No endorsement by a source author is implied. Never label this whole set CC0:
+tidal-crash.wav and earth-burst.wav contain CC BY 3.0 material.
+
+CC0 sources (voluntary credit retained):
+- Impact Sounds and RPG Audio, Kenney.
+  https://kenney.nl/assets/impact-sounds
+  https://kenney.nl/assets/rpg-audio
+- Swishes Sound Pack, artisticdude.
+  https://opengameart.org/content/swishes-sound-pack
+- Short wind sound, remaxim.
+  https://opengameart.org/content/short-wind-sound
+- Sand spell, qubodup.
+  https://opengameart.org/content/sand-spell
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Required CC BY 3.0 attribution:
+- Water Splash (Yo Frankie!), Blender Foundation (submitted by Lamoot).
+  https://opengameart.org/content/water-splash-yo-frankie
+  Used in tidal-crash.wav.
+- Rumble/explosion, Michel Baradari (submitted by qubodup).
+  https://opengameart.org/content/rumbleexplosion
+  Used in earth-burst.wav.
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+Changes: excerpt selection, reversal in selected air/bell layers, mono decoding,
+resampling to 44.1 kHz, DC removal, high/low-pass filtering, layer RMS matching,
+look-ahead transient control on selected metal/mining/paper, envelope shaping,
+short source-derived reflections, layering, peak-constrained normalization and
+PCM16 WAV encoding. Every source URL, archival SHA256, processing parameter
+and finished-file SHA256 is in catalog.json. Runtime playback rate is 1.
+Source licenses continue to apply to their contributions. The six CC0-only
+mixes are released CC0; tidal-crash and earth-burst are released CC BY 3.0.
+
+Sand spell is mouth-produced foley as described by its author, not a field
+recording of sand. Some pack capture methods are undocumented: do not claim
+all inputs are natural recordings. No synthetic or recorded speech is included.
+These are spell-invocation designs, not proof of a block, capture, damage,
+resistance, push, or any other native game-rule outcome.
+Objective waveform, provenance and reproduction checks are not a listening
+review. Subjective listening and real-browser playback remain unperformed.

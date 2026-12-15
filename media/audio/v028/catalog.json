@@ -1,0 +1,79 @@
+[
+  {
+    "file": "shield-flash.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-1",
+      "kenney-impactMetal_medium_000",
+      "kenney-impactBell_heavy_004"
+    ]
+  },
+  {
+    "file": "armor-weave.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip1",
+      "kenney-impactMetal_medium_004",
+      "kenney-impactMetal_heavy_001",
+      "kenney-impactMetal_medium_000",
+      "kenney-impactBell_heavy_001"
+    ]
+  },
+  {
+    "file": "sphere-close.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-impactBell_heavy_000",
+      "kenney-impactBell_heavy_002"
+    ]
+  },
+  {
+    "file": "faith-answer.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactBell_heavy_003",
+      "kenney-impactBell_heavy_000",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "blade-parry.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-7",
+      "kenney-impactMetal_heavy_003",
+      "swish-1",
+      "kenney-impactMetal_medium_004"
+    ]
+  },
+  {
+    "file": "stone-grain.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactMining_002",
+      "kenney-impactMining_004",
+      "kenney-impactMining_000",
+      "sand-spell"
+    ]
+  },
+  {
+    "file": "tidal-crash.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "water-splash",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "earth-burst.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "rumble",
+      "kenney-impactMining_004",
+      "kenney-impactMining_000",
+      "kenney-impactMining_002",
+      "sand-spell"
+    ]
+  }
+]

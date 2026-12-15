@@ -1,0 +1,23 @@
+{
+  "seed": 1531,
+  "groups": [
+    {"id":"m-slim","role":"citizen","sex":"m","face":37,"build":"slim","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-regular","role":"citizen","sex":"m","face":37,"build":"regular","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-broad","role":"citizen","sex":"m","face":37,"build":"broad","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-lanky","role":"citizen","sex":"m","face":37,"build":"lanky","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-athletic","role":"citizen","sex":"m","face":37,"build":"athletic","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-stocky","role":"citizen","sex":"m","face":37,"build":"stocky","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-round","role":"citizen","sex":"m","face":37,"build":"round","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-flared","role":"citizen","sex":"m","face":37,"build":"flared","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"m-stooped","role":"citizen","sex":"m","face":37,"build":"stooped","seed":7,"hair":"crop","color":"ink","height":1.78,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-slim","role":"citizen","sex":"f","face":18,"build":"slim","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-regular","role":"citizen","sex":"f","face":18,"build":"regular","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-broad","role":"citizen","sex":"f","face":18,"build":"broad","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-lanky","role":"citizen","sex":"f","face":18,"build":"lanky","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-athletic","role":"citizen","sex":"f","face":18,"build":"athletic","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-stocky","role":"citizen","sex":"f","face":18,"build":"stocky","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-round","role":"citizen","sex":"f","face":18,"build":"round","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-flared","role":"citizen","sex":"f","face":18,"build":"flared","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"},
+    {"id":"f-stooped","role":"citizen","sex":"f","face":18,"build":"stooped","seed":7,"hair":"bun","color":"chestnut","height":1.67,"sleeves":"long","cut":"jerkin","panel":13,"dye":"435d75"}
+  ]
+}

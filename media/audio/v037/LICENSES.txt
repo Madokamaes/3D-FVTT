@@ -1,0 +1,34 @@
+FVTT v0.37 mental family source audio
+
+Four family-shared source invocations. No template releases. Existing licensed authored samples / foley and offline DSP; not new field recordings. No downloads.
+No endorsement by source authors is implied. All sources used by these designs are CC0 1.0; previous mixed-license audio remains unchanged.
+
+Changes: independent source excerpt selection; mono 44.1kHz decoding/resampling; DC removal; fourth-order high/low-pass filtering; wind 1012/495 Hz and metal/bell 1012/495/840/323 Hz Q=2 notches; layer RMS reference matching; transient control; short envelopes; selected reversal; mixing; peak-constrained mastering; 8ms/80ms edge fades; PCM16 encoding.
+Every layer speed is 1. No generic oscillator, human voice, teleportation, bodily impact, success, conditions, painful pure tones, forced movement or destruction is represented.
+
+Source attribution:
+kenney-bookFlip1: RPG Audio - Kenney Vleugels / Kenney
+https://kenney.nl/assets/rpg-audio
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactBell_heavy_001: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactMetal_medium_000: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+short-wind: Short wind sound - remaxim
+https://opengameart.org/content/short-wind-sound
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Derived file attribution and Changes:
+convergent-nodes.wav: RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+offset-cells.wav: Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+open-construction.wav: Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+field-impulse.wav: Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+
+Catalog preserves original source metadata / license evidence hashes, source bytes, exact clips, transformations, output hashes and measurements.
+Four source cues only; no aliases, template, per-target, restored, sustain or ending audio.
+Waveform, reproduction and mix checks are not human listening or browser-playback approval. Persistent opening plays once; sustain/restored/ending routes are silent.

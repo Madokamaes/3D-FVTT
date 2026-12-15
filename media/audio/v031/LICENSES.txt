@@ -1,0 +1,33 @@
+FVTT v0.31 offensive spell audio
+
+Ten CC0-1.0 finite designs for seven spell identities. Existing licensed
+authored electric samples/foley excerpts and offline DSP; not new field recordings. No downloads.
+No endorsement by the source authors is implied.
+
+Voluntary attribution retained:
+- RPG Audio, Kenney Vleugels / Kenney. https://kenney.nl/assets/rpg-audio
+- Impact Sounds, Kenney. https://kenney.nl/assets/impact-sounds
+- Swishes Sound Pack, artisticdude.
+  https://opengameart.org/content/swishes-sound-pack
+- Short wind sound, remaxim. https://opengameart.org/content/short-wind-sound
+- Ice breaking/shattering, IgnasD.
+  https://opengameart.org/content/ice-breakingshattering
+- Spell Sounds (electricspell.ogg), Augmentality (Brandon Morris), submitted by HaelDB.
+  https://opengameart.org/content/spell-sounds
+  Reused ONLY the existing arcane.wav excerpt whose bytes match the previous
+  electric source-excerpt catalog. The original archive was not downloaded.
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: independent excerpt selection, mono 44.1kHz decoding/resampling,
+DC removal, high/low-pass filtering, finite layer RMS reference matching,
+transient control, distinct temporal envelopes, selected reversal, layer mixing,
+peak-constrained mastering, 8ms/80ms edge fades and PCM16 encoding.
+Every layer speed is exactly 1; no generic oscillator, voice, pain, victory,
+heartbeat or healing/life-drain result cue. No automatic repeated damage audio.
+No CC BY source is used in these ten designs; older BY sounds remain unchanged.
+
+catalog.json preserves source IDs, authors, URLs, metadata/excerpt hashes,
+all segment/DSP recipes, output hashes and measurements. The electric provenance
+is an existing project metadata chain and byte equality, not new capture proof.
+Numerical waveform distinction, reproducibility and mix checks are not a human
+listening or browser-playback approval. Sustained/restored/ending sounds are silent.

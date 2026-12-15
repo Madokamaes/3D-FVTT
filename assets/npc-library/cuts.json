@@ -1,0 +1,10 @@
+{
+  "seed": 1531,
+  "groups": [
+    {"id":"market-short","role":"citizen","sex":"f","height":1.67,"build":"regular","face":3,"hair":"bun","color":"chestnut","seed":3,"cut":"jerkin","sleeves":"rolled","panel":13,"dye":"394d83"},
+    {"id":"market-coat","samePerson":"market-short","role":"citizen","cut":"coat","sleeves":"long","panel":13,"dye":"394d83"},
+    {"id":"market-gown","samePerson":"market-short","role":"citizen","cut":"gown","sleeves":"long","panel":13,"dye":"394d83"},
+    {"id":"work","samePerson":"market-short","role":"artisan","cut":"gown","sleeves":"rolled","panel":12,"dye":"557564"},
+    {"id":"winter","samePerson":"market-short","role":"noble","cut":"gown","panel":8,"dye":"3a3866"}
+  ]
+}

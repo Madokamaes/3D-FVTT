@@ -1,0 +1,34 @@
+[
+  {
+    "file": "convergent-nodes.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip1",
+      "kenney-impactBell_heavy_001"
+    ]
+  },
+  {
+    "file": "offset-cells.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactMetal_medium_000",
+      "kenney-bookFlip1"
+    ]
+  },
+  {
+    "file": "open-construction.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-bookFlip1"
+    ]
+  },
+  {
+    "file": "field-impulse.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactBell_heavy_001",
+      "kenney-impactMetal_medium_000"
+    ]
+  }
+]

@@ -1,0 +1,185 @@
+/* Compact combat actions, fullscreen controls and expression picker. */
+.fvtt3d-turn-medallion {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--fvtt3d-safe-right, 0px) + 14px);
+  bottom: calc(var(--fvtt3d-bg3-clearance, 0px) + 14px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px;
+  width: clamp(116px, calc(100% - var(--fvtt3d-safe-right, 0px) - var(--fvtt3d-safe-left, 0px) - 20px), 132px);
+  color: var(--fvtt3d-ink-strong);
+  font: var(--font-size-13, 13px)/1.25 var(--fvtt3d-font-body, sans-serif);
+  pointer-events: none;
+  user-select: none;
+}
+.fvtt3d-turn-medallion[hidden], .fvtt3d-turn-medallion [hidden] { display: none !important; }
+.fvtt3d-turn-medallion button.ui-control {
+  margin: 0;
+  padding: 0;
+  pointer-events: auto;
+}
+.fvtt3d-turn-medallion button.fvtt3d-medallion-end-turn {
+  width: 100%;
+  padding-inline: 0;
+  gap: 4px;
+  font-size: var(--font-size-13, 13px);
+}
+.fvtt3d-turn-medallion button.fvtt3d-medallion-end-turn:disabled {
+  opacity: 1;
+  color: var(--fvtt3d-muted);
+  cursor: default;
+}
+.fvtt3d-turn-medallion button.fvtt3d-medallion-end-turn:enabled {
+  border-color: var(--control-active-border-color, var(--color-warm-2, #c9593f));
+}
+.fvtt3d-medallion-caption {
+  display: grid;
+  min-width: 0;
+  text-align: center;
+}
+.fvtt3d-medallion-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 var(--font-size-11, 11px)/1.1 var(--fvtt3d-font-body, sans-serif);
+}
+.fvtt3d-turn-medallion .fvtt3d-medallion-label {
+  font: 500 var(--font-size-13, 13px)/1.2 var(--fvtt3d-font-body, sans-serif);
+  white-space: nowrap;
+}
+.fvtt3d-medallion-readout {
+  --movement-color: var(--fvtt3d-move-normal, #e8a740);
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 4px 4px 7px;
+  position: relative;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+  background: var(--fvtt3d-bg-obsidian);
+  box-shadow: var(--fvtt3d-shadow-badge);
+}
+.fvtt3d-turn-medallion[data-tier="double"] .fvtt3d-medallion-readout { --movement-color: var(--fvtt3d-move-double, #f5ca5c); }
+.fvtt3d-turn-medallion[data-tier="triple"] .fvtt3d-medallion-readout { --movement-color: var(--fvtt3d-move-triple, #e05246); }
+.fvtt3d-medallion-readout::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(to right,
+    var(--movement-color) 0 var(--after-move),
+    color-mix(in srgb, var(--movement-color) 40%, transparent) var(--after-move) var(--remaining),
+    var(--color-cool-4, #302831) var(--remaining) 100%);
+}
+
+/* Hide fallback glyphs when Font Awesome glyphs are present */
+.fvtt3d-icon-fallback { display: none; }
+:is(button, .fvtt3d-model-card-badge):not(:has(> i[class*="fa-"])) > .fvtt3d-icon-fallback { display: inline; }
+
+/* Fullscreen controls inherit Foundry v13's ui-control theme and sizing. */
+.fvtt3d-floating-tools {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: calc(var(--fvtt3d-safe-right, 0px) + 12px);
+  max-width: calc(100% - var(--fvtt3d-safe-right, 0px) - 24px);
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+.fvtt3d-panel.fvtt3d-maximized .fvtt3d-floating-tools { display: flex; }
+.fvtt3d-panel button.fvtt3d-float-btn {
+  display: grid;
+  place-items: center;
+  width: var(--control-size, 32px);
+  height: var(--control-size, 32px);
+  margin: 0;
+  padding: 0;
+  pointer-events: auto;
+}
+.fvtt3d-panel button.fvtt3d-float-btn[hidden] { display: none; }
+.fvtt3d-panel button.fvtt3d-float-btn:not(:disabled) { cursor: pointer; }
+.fvtt3d-floating-tools .fvtt3d-float-btn:nth-last-child(2) { margin-inline-start: 4px; }
+
+/* === 3. Expression picker === */
+.fvtt3d-model-picker {
+  position: absolute;
+  z-index: 8;
+  top: 52px;
+  right: calc(var(--fvtt3d-safe-right, 0px) + 14px);
+  width: min(460px, calc(100% - var(--fvtt3d-safe-right, 0px) - 28px));
+  max-height: min(74vh, 620px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--fvtt3d-gold);
+  border-radius: 10px;
+  background: var(--fvtt3d-bg-panel);
+  color: var(--fvtt3d-ink);
+  box-shadow: var(--fvtt3d-shadow-deep);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+.fvtt3d-model-picker[hidden] { display: none !important; }
+.fvtt3d-model-picker-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--fvtt3d-gold-dim);
+}
+.fvtt3d-model-picker-head h3 {
+  margin: 0; font: 700 16px/1.2 var(--fvtt3d-font-display); letter-spacing: 0.06em; color: var(--fvtt3d-ink-strong); border: 0;
+}
+.fvtt3d-panel button.fvtt3d-model-picker-close {
+  width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; border-radius: 4px;
+  display: grid; place-items: center; font-size: 13px;
+}
+.fvtt3d-model-picker-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fvtt3d-model-picker-search {
+  flex: 1 1 160px; padding: 6px 10px; border: 1px solid var(--fvtt3d-gold-dim); border-radius: 6px;
+  background: var(--fvtt3d-bg-void); color: var(--fvtt3d-ink-strong); font: 12.5px/1.3 var(--fvtt3d-font-body);
+}
+.fvtt3d-model-picker-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.fvtt3d-panel button.fvtt3d-model-chip {
+  min-height: 24px; padding: 2px 9px; border-radius: 4px; font-size: 12px;
+}
+.fvtt3d-panel button.fvtt3d-model-chip[aria-pressed="true"] {
+  border-color: var(--fvtt3d-gold-bright);
+  background: var(--fvtt3d-bg-button-hover);
+  color: var(--fvtt3d-ink-strong);
+}
+.fvtt3d-model-picker-grid {
+  flex: 1 1 auto; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 8px; padding: 2px; scrollbar-width: thin; scrollbar-color: var(--fvtt3d-gold-dim) transparent;
+}
+.fvtt3d-panel button.fvtt3d-model-card {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 9px 7px; border: 1px solid var(--fvtt3d-gold-dim); border-radius: 4px;
+  background: var(--fvtt3d-bg-button);
+  color: var(--fvtt3d-ink); text-align: center; white-space: normal;
+}
+.fvtt3d-panel button.fvtt3d-model-card.selected {
+  border-color: var(--fvtt3d-gold-bright);
+  background: var(--fvtt3d-bg-button-hover);
+}
+.fvtt3d-model-card-badge {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--fvtt3d-gold-dim); background: var(--fvtt3d-bg-void);
+  color: var(--fvtt3d-gold-bright); font-size: 18px;
+}
+.fvtt3d-model-card-title { font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--fvtt3d-ink-strong); }
+.fvtt3d-model-card-meta { font-size: 10.5px; color: var(--fvtt3d-muted); }
+.fvtt3d-model-picker-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  padding-top: 8px; border-top: 1px solid var(--fvtt3d-gold-dim); font-size: 12px; color: var(--fvtt3d-muted);
+}
+.fvtt3d-model-picker-foot label {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--fvtt3d-ink);
+}
+.fvtt3d-model-picker-foot input[type="checkbox"] { accent-color: var(--fvtt3d-gold-bright, #ebc87d); }

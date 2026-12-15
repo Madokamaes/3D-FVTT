@@ -1,0 +1,788 @@
+[
+  {
+    "id": "town-luc-caravan",
+    "label": "信使 · luc-caravan",
+    "file": "luc-caravan.glb",
+    "height": 1.4732,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-pupil",
+    "label": "信使 · pupil",
+    "file": "pupil.glb",
+    "height": 1.5958,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-assessor",
+    "label": "商贩 · assessor",
+    "file": "assessor.glb",
+    "height": 1.4863,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-astrologer",
+    "label": "商贩 · astrologer",
+    "file": "astrologer.glb",
+    "height": 1.4526,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-astronomer",
+    "label": "商贩 · astronomer",
+    "file": "astronomer.glb",
+    "height": 1.4444,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-bookseller",
+    "label": "商贩 · bookseller",
+    "file": "bookseller.glb",
+    "height": 1.3473,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-cartographer",
+    "label": "商贩 · cartographer",
+    "file": "cartographer.glb",
+    "height": 1.4691,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-clerk-caravan",
+    "label": "商贩 · clerk-caravan",
+    "file": "clerk-caravan.glb",
+    "height": 1.5349,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-clothier",
+    "label": "商贩 · clothier",
+    "file": "clothier.glb",
+    "height": 1.3275,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-customs",
+    "label": "商贩 · customs",
+    "file": "customs.glb",
+    "height": 1.4263,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-florist-caravan",
+    "label": "商贩 · florist-caravan",
+    "file": "florist-caravan.glb",
+    "height": 1.4114,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-healer",
+    "label": "商贩 · healer",
+    "file": "healer.glb",
+    "height": 1.3464,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-herbalist-entari",
+    "label": "商贩 · herbalist-entari",
+    "file": "herbalist-entari.glb",
+    "height": 1.2979,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-host-caravan",
+    "label": "商贩 · host-caravan",
+    "file": "host-caravan.glb",
+    "height": 1.3892,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-interpreter",
+    "label": "商贩 · interpreter",
+    "file": "interpreter.glb",
+    "height": 1.3201,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-legate",
+    "label": "商贩 · legate",
+    "file": "legate.glb",
+    "height": 1.4806,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-lockmaster",
+    "label": "商贩 · lockmaster",
+    "file": "lockmaster.glb",
+    "height": 1.2872,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-mara-kaftan",
+    "label": "商贩 · mara-kaftan",
+    "file": "mara-kaftan.glb",
+    "height": 1.3744,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-mariner",
+    "label": "商贩 · mariner",
+    "file": "mariner.glb",
+    "height": 1.3884,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-notary-kaftan",
+    "label": "商贩 · notary-kaftan",
+    "file": "notary-kaftan.glb",
+    "height": 1.5785,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-physician",
+    "label": "商贩 · physician",
+    "file": "physician.glb",
+    "height": 1.2822,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-pilgrim",
+    "label": "商贩 · pilgrim",
+    "file": "pilgrim.glb",
+    "height": 1.3045,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-tailor",
+    "label": "商贩 · tailor",
+    "file": "tailor.glb",
+    "height": 1.3588,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-captain-watch",
+    "label": "守卫 · captain-watch",
+    "file": "captain-watch.glb",
+    "height": 1.4765,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-red-watch-01-watch",
+    "label": "守卫 · red-watch-01-watch",
+    "file": "red-watch-01-watch.glb",
+    "height": 1.3538,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-red-watch-02-watch",
+    "label": "守卫 · red-watch-02-watch",
+    "file": "red-watch-02-watch.glb",
+    "height": 1.4691,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-red-watch-03-watch",
+    "label": "守卫 · red-watch-03-watch",
+    "file": "red-watch-03-watch.glb",
+    "height": 1.474,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-baker",
+    "label": "工匠 · baker",
+    "file": "baker.glb",
+    "height": 1.4888,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-binder",
+    "label": "工匠 · binder",
+    "file": "binder.glb",
+    "height": 1.4263,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-carver-workshop",
+    "label": "工匠 · carver-workshop",
+    "file": "carver-workshop.glb",
+    "height": 1.2929,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-clockmaker",
+    "label": "工匠 · clockmaker",
+    "file": "clockmaker.glb",
+    "height": 1.5843,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-dyer",
+    "label": "工匠 · dyer",
+    "file": "dyer.glb",
+    "height": 1.4674,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-fletcher-workshop",
+    "label": "工匠 · fletcher-workshop",
+    "file": "fletcher-workshop.glb",
+    "height": 1.4164,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-goldsmith",
+    "label": "工匠 · goldsmith",
+    "file": "goldsmith.glb",
+    "height": 1.4287,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-lampman",
+    "label": "工匠 · lampman",
+    "file": "lampman.glb",
+    "height": 1.46,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-miller",
+    "label": "工匠 · miller",
+    "file": "miller.glb",
+    "height": 1.3234,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-mosaicist",
+    "label": "工匠 · mosaicist",
+    "file": "mosaicist.glb",
+    "height": 1.2929,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-plumber",
+    "label": "工匠 · plumber",
+    "file": "plumber.glb",
+    "height": 1.516,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-potter-workshop",
+    "label": "工匠 · potter-workshop",
+    "file": "potter-workshop.glb",
+    "height": 1.2954,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-smith-yelek",
+    "label": "工匠 · smith-yelek",
+    "file": "smith-yelek.glb",
+    "height": 1.4468,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-alumna",
+    "label": "市民 · alumna",
+    "file": "alumna.glb",
+    "height": 1.3242,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-apprentice-yelek",
+    "label": "市民 · apprentice-yelek",
+    "file": "apprentice-yelek.glb",
+    "height": 1.3045,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-believer",
+    "label": "市民 · believer",
+    "file": "believer.glb",
+    "height": 1.3176,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-boy-yelek",
+    "label": "市民 · boy-yelek",
+    "file": "boy-yelek.glb",
+    "height": 1.0288,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-cantor",
+    "label": "市民 · cantor",
+    "file": "cantor.glb",
+    "height": 1.4402,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-girl-entari",
+    "label": "市民 · girl-entari",
+    "file": "girl-entari.glb",
+    "height": 1.0864,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-herald",
+    "label": "市民 · herald",
+    "file": "herald.glb",
+    "height": 1.4254,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-junior",
+    "label": "市民 · junior",
+    "file": "junior.glb",
+    "height": 0.9802,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-keeper",
+    "label": "市民 · keeper",
+    "file": "keeper.glb",
+    "height": 1.5423,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-linenkeeper",
+    "label": "市民 · linenkeeper",
+    "file": "linenkeeper.glb",
+    "height": 1.3045,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-midwife-entari",
+    "label": "市民 · midwife-entari",
+    "file": "midwife-entari.glb",
+    "height": 1.33,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-novice",
+    "label": "市民 · novice",
+    "file": "novice.glb",
+    "height": 1.0074,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-pilot",
+    "label": "市民 · pilot",
+    "file": "pilot.glb",
+    "height": 1.4756,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-porter-yelek",
+    "label": "市民 · porter-yelek",
+    "file": "porter-yelek.glb",
+    "height": 1.5357,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-scholar",
+    "label": "市民 · scholar",
+    "file": "scholar.glb",
+    "height": 1.4106,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-street-01-yelek",
+    "label": "市民 · street-01-yelek",
+    "file": "street-01-yelek.glb",
+    "height": 1.4789,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-street-02-yelek",
+    "label": "市民 · street-02-yelek",
+    "file": "street-02-yelek.glb",
+    "height": 1.4345,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-street-03-entari",
+    "label": "市民 · street-03-entari",
+    "file": "street-03-entari.glb",
+    "height": 1.3201,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-tinker",
+    "label": "市民 · tinker",
+    "file": "tinker.glb",
+    "height": 1.3571,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-weaver-workshop",
+    "label": "市民 · weaver-workshop",
+    "file": "weaver-workshop.glb",
+    "height": 1.3143,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-abbess",
+    "label": "教士 · abbess",
+    "file": "abbess.glb",
+    "height": 1.2715,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "cast": "cast",
+      "heal": "heal"
+    }
+  },
+  {
+    "id": "town-deacon",
+    "label": "教士 · deacon",
+    "file": "deacon.glb",
+    "height": 1.3966,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "cast": "cast",
+      "heal": "heal"
+    }
+  },
+  {
+    "id": "town-diocese",
+    "label": "教士 · diocese",
+    "file": "diocese.glb",
+    "height": 1.4896,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "cast": "cast",
+      "heal": "heal"
+    }
+  },
+  {
+    "id": "town-prior",
+    "label": "教士 · prior",
+    "file": "prior.glb",
+    "height": 1.502,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "cast": "cast",
+      "heal": "heal"
+    }
+  },
+  {
+    "id": "town-bosun-watch",
+    "label": "民兵 · bosun-watch",
+    "file": "bosun-watch.glb",
+    "height": 1.5472,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-docker",
+    "label": "民兵 · docker",
+    "file": "docker.glb",
+    "height": 1.3143,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-militia",
+    "label": "民兵 · militia",
+    "file": "militia.glb",
+    "height": 1.4608,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-informant-street",
+    "label": "盗贼 · informant-street",
+    "file": "informant-street.glb",
+    "height": 1.3975,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "melee": "melee"
+    }
+  },
+  {
+    "id": "town-court-reader",
+    "label": "贵族 · court-reader",
+    "file": "court-reader.glb",
+    "height": 1.3761,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-divan",
+    "label": "贵族 · divan",
+    "file": "divan.glb",
+    "height": 1.5966,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-envoy",
+    "label": "贵族 · envoy",
+    "file": "envoy.glb",
+    "height": 1.3835,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-lecturer",
+    "label": "贵族 · lecturer",
+    "file": "lecturer.glb",
+    "height": 1.3859,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-patron-court",
+    "label": "贵族 · patron-court",
+    "file": "patron-court.glb",
+    "height": 1.3859,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-reader",
+    "label": "贵族 · reader",
+    "file": "reader.glb",
+    "height": 1.4271,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-rector",
+    "label": "贵族 · rector",
+    "file": "rector.glb",
+    "height": 1.539,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-salon",
+    "label": "贵族 · salon",
+    "file": "salon.glb",
+    "height": 1.4567,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  },
+  {
+    "id": "town-scribe-court",
+    "label": "贵族 · scribe-court",
+    "file": "scribe-court.glb",
+    "height": 1.4658,
+    "clips": {
+      "idle": "idle",
+      "walk": "walk"
+    }
+  }
+]

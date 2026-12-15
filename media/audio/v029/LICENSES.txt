@@ -1,0 +1,45 @@
+FVTT v0.29 area and nature spell audio
+
+Eight derivative audio files, individually licensed in catalog.json. These are
+new offline arrangements of archived v0.27 inputs; no new source downloads.
+No endorsement by a source author is implied. Never label this whole set CC0:
+grease-slick.wav, tentacle-pull.wav and stinking-bubbles.wav contain CC BY 3.0.
+
+CC0 sources (voluntary credit retained):
+- RPG Audio, Kenney. https://kenney.nl/assets/rpg-audio
+- Swishes Sound Pack, artisticdude.
+  https://opengameart.org/content/swishes-sound-pack
+- Short wind sound, remaxim.
+  https://opengameart.org/content/short-wind-sound
+- Sand spell, qubodup.
+  https://opengameart.org/content/sand-spell
+- Ice breaking/shattering, IgnasD.
+  https://opengameart.org/content/ice-breakingshattering
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Required CC BY 3.0 attribution:
+- Water Splash (Yo Frankie!), Blender Foundation (submitted by Lamoot).
+  https://opengameart.org/content/water-splash-yo-frankie
+  Used in grease-slick.wav, tentacle-pull.wav and stinking-bubbles.wav.
+- Rumble/explosion, Michel Baradari (submitted by qubodup).
+  https://opengameart.org/content/rumbleexplosion
+  Used in tentacle-pull.wav.
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+Changes: excerpt selection, reversal of selected fibre/liquid/air layers,
+mono decoding, resampling to 44.1 kHz, DC removal, high/low-pass filtering,
+layer RMS matching, look-ahead transient control on paper/ice/water,
+envelope shaping, event arrangement, layering, peak-constrained normalization
+and PCM16 WAV encoding. Every source URL, archived SHA256, processing parameter
+and finished-file SHA256 is in catalog.json. All playback speeds remain 1.
+Source licenses continue to apply to their contributions. The five CC0-only
+mixes are released CC0; the three named BY derivatives are released CC BY 3.0.
+
+Insect flutter is deliberately designed paper/swish foley, not an insect field
+recording. Spider silk is also designed fibre foley. Sand spell is mouth-made
+foley as described by its author. Some source capture methods are undocumented;
+never claim all inputs are natural recordings. No speech or cough is included.
+These finite area-arrival sounds indicate no successful restraint, poisoning,
+knockdown, damage, capture or other rule result. Sustains and restores are silent.
+Objective waveform, provenance, similarity and reproduction measurements are
+not a listening review. Subjective listening and browser playback are untested.

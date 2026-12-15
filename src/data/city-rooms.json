@@ -1,0 +1,15 @@
+{
+  "revision": "city-rooms-1",
+  "halls": {
+    "bytes": 12652464,
+    "sha256": "acb4eca1f45af7986f84c5bc112fe671b681fb756d060081a46ae50af5979d59"
+  },
+  "people": {
+    "bytes": 21352500,
+    "sha256": "2c34b49f5fd95e7a2bd05023325975ea7f2104b025c0c9d2e0bca2df23247e97"
+  },
+  "layout": {
+    "bytes": 248510,
+    "sha256": "b8fd5f050db48c7651c06db971babb989159eb76678045662b96d13f4d8d7d2f"
+  }
+}

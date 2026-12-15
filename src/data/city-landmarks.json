@@ -1,0 +1,55 @@
+{
+  "revision": "city-landmarks-1",
+  "root": "fvtt3d-maps/city-landmarks-1/",
+  "sophiaRevision": "sophia-landmark-1",
+  "halls": {
+    "bytes": 33671992,
+    "sha256": "a4f69add96ee98c77d553ad2e066d453e433f9a464c15a73481750218c306466"
+  },
+  "icons": {
+    "bytes": 5415892,
+    "sha256": "3c105a99b0d5db1c007239e1686b3d9675b3a04fa267353fdd129a0e55110713"
+  },
+  "people": {
+    "bytes": 31733184,
+    "sha256": "a066a3bdfb96ccb97a3f1a9e5ca11637c1d9011c4df23fe8f4be3b398e7abfcc"
+  },
+  "visitors": {
+    "bytes": 14061888,
+    "sha256": "02be647fb052745a4ef2c67d503828fbf29766cb3e5e3eebc26d54b76270b5c8"
+  },
+  "layout": {
+    "bytes": 282888,
+    "sha256": "cce22abdf64ca6118ccbd3c6adc35d343bb467a28b9d59bf2418baa91edf4a69"
+  },
+  "sites": [
+    {
+      "key": "archive",
+      "bytes": 7667932,
+      "sha256": "d1d5d59aefa6958d6847615a3dcbc0d3cb6820e76fc704f14c217295a258e5eb"
+    },
+    {
+      "key": "cistern",
+      "bytes": 7378620,
+      "sha256": "2355999b96393caac7915ea0c2ab32676c8cf5e889e6dc5f912a9d8e77b7ca28"
+    },
+    {
+      "key": "clock",
+      "bytes": 5287812,
+      "sha256": "1aab41a8a3b40e6c72cf97b369ca79d30d5ac8ba27c27854a1e28a74e70a97dc"
+    },
+    {
+      "key": "crypt",
+      "bytes": 8726912,
+      "sha256": "761500f97bc86aed092ee6276aba1c524ed9f8f6b9cfabe0957e2c7bdaab6cb8"
+    }
+  ],
+  "ids": [
+    "MirrorCity000001",
+    "MirrorCity000002",
+    "MirrorCity000003",
+    "MirrorCity000004",
+    "MirrorCity000005",
+    "MirrorCity000006"
+  ]
+}

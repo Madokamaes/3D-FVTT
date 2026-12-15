@@ -1,0 +1,69 @@
+[
+  {
+    "file": "wet-crown.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "water-splash",
+      "fire-crackling"
+    ]
+  },
+  {
+    "file": "liquid-thread.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "water-splash"
+    ]
+  },
+  {
+    "file": "vapor-pulse.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-bookFlip2"
+    ]
+  },
+  {
+    "file": "sickness-fray.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-1",
+      "kenney-impactMetal_medium_004",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "pressure-front.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "rumble",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "resonant-crack.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "ice-shatter-2",
+      "kenney-impactMetal_medium_000",
+      "kenney-impactMetal_medium_004",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "arrow-whip.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "swish-7",
+      "water-splash"
+    ]
+  },
+  {
+    "file": "ray-wisp.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-1",
+      "short-wind",
+      "kenney-impactMetal_medium_004"
+    ]
+  }
+]

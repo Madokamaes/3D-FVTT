@@ -1,0 +1,34 @@
+[
+  {
+    "file": "sensing-sweep.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "swish-1"
+    ]
+  },
+  {
+    "file": "locate-search.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "sand-spell"
+    ]
+  },
+  {
+    "file": "language-knowledge.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip1",
+      "kenney-bookFlip3"
+    ]
+  },
+  {
+    "file": "oracle-invocation.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactBell_heavy_002",
+      "sand-spell",
+      "kenney-impactBell_heavy_004"
+    ]
+  }
+]

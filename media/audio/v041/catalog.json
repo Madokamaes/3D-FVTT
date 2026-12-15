@@ -1,0 +1,47 @@
+[
+  {
+    "file": "air.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-7",
+      "short-wind",
+      "swish-1"
+    ]
+  },
+  {
+    "file": "frost.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "ice-shatter-2",
+      "ice-shatter-1",
+      "kenney-bookFlip2"
+    ]
+  },
+  {
+    "file": "impulse.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-impactMining_004",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "metalpaper.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip1",
+      "kenney-impactMetal_medium_004",
+      "kenney-bookFlip2"
+    ]
+  },
+  {
+    "file": "fiber.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "sand-spell",
+      "kenney-bookFlip1",
+      "kenney-impactMining_004",
+      "kenney-bookFlip2"
+    ]
+  }
+]

@@ -1,0 +1,79 @@
+FVTT v0.35 control casting and public-area audio
+
+Eight source cast attempts and five public-template opening releases. Existing licensed authored samples / foley and offline DSP; not new field recordings. No downloads.
+No endorsement by source authors is implied. All sources used by these designs are CC0 1.0; previous mixed-license audio remains unchanged.
+
+Changes: independent source excerpt selection; mono 44.1kHz decoding/resampling; DC removal; fourth-order high/low-pass filtering; wind 1012/495 Hz and metal/bell 1012/495/840/323 Hz Q=2 notches; layer RMS reference matching; transient control; short envelopes; selected reversal; mixing; peak-constrained mastering; 8ms/80ms edge fades; PCM16 encoding.
+Every layer speed is 1. No generic oscillator, human voice, teleportation, bodily impact, success, conditions, painful pure tones, forced movement or destruction is represented.
+
+Source attribution:
+kenney-bookFlip1: RPG Audio - Kenney Vleugels / Kenney
+https://kenney.nl/assets/rpg-audio
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-bookFlip2: RPG Audio - Kenney Vleugels / Kenney
+https://kenney.nl/assets/rpg-audio
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-bookFlip3: RPG Audio - Kenney Vleugels / Kenney
+https://kenney.nl/assets/rpg-audio
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactBell_heavy_000: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactBell_heavy_001: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactBell_heavy_002: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactBell_heavy_003: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactMetal_heavy_001: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactMetal_heavy_003: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactMetal_medium_000: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+sand-spell: Sand spell - qubodup
+https://opengameart.org/content/sand-spell
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+short-wind: Short wind sound - remaxim
+https://opengameart.org/content/short-wind-sound
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+swish-1: Swishes Sound Pack - artisticdude
+https://opengameart.org/content/swishes-sound-pack
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Derived file attribution and Changes:
+sleep-fold.wav: Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+sleep-area.wav: Sand spell / qubodup / https://opengameart.org/content/sand-spell / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+slow-ticks.wav: Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+slow-area.wav: RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+charm-person-cross.wav: Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Swishes Sound Pack / artisticdude / https://opengameart.org/content/swishes-sound-pack / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+charm-monster-fold.wav: Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+confusion-offset.wav: RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+confusion-area.wav: Sand spell / qubodup / https://opengameart.org/content/sand-spell / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+calm-emotions-flow.wav: Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+calm-emotions-area.wav: Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+fear-shear.wav: Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+fear-area.wav: Sand spell / qubodup / https://opengameart.org/content/sand-spell / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+cause-fear-kink.wav: RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+
+Catalog preserves original source metadata / license evidence hashes, source bytes, exact clips, transformations, output hashes and measurements.
+Eight separate short source cues and only five public-template releases; no cut aliases and no release without a public endpoint or template.
+Waveform, reproduction and mix checks are not human listening or browser-playback approval. Persistent opening plays once; sustain/restored/ending routes are silent.

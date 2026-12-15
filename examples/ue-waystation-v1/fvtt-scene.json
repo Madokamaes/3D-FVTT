@@ -1,0 +1,1124 @@
+{
+  "name": "旧驿站 · UE 规则标注小地图",
+  "width": 1200,
+  "height": 1000,
+  "padding": 0,
+  "grid": {
+    "type": 1,
+    "size": 100,
+    "distance": 5,
+    "units": "ft"
+  },
+  "tokenVision": true,
+  "background": {
+    "src": "fvtt3d-imports/ue-waystation-v1/topdown.png"
+  },
+  "walls": [
+    {
+      "c": [
+        0,
+        0,
+        1200,
+        0
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "north",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                0,
+                0,
+                1200,
+                0
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        0,
+        0,
+        0,
+        1000
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "west",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                0,
+                0,
+                0,
+                1000
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        1200,
+        0,
+        1200,
+        1000
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "east",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                1200,
+                0,
+                1200,
+                1000
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        0,
+        1000,
+        500,
+        1000
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "south-west",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                0,
+                1000,
+                500,
+                1000
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        500,
+        1000,
+        700,
+        1000
+      ],
+      "door": 1,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "entrance",
+            "heightCm": 220.00000000000003,
+            "baseline": {
+              "c": [
+                500,
+                1000,
+                700,
+                1000
+              ],
+              "door": 1,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        700,
+        1000,
+        1200,
+        1000
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "south-east",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                700,
+                1000,
+                1200,
+                1000
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        0,
+        400,
+        200,
+        400
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "rooms-west",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                0,
+                400,
+                200,
+                400
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        200,
+        400,
+        300,
+        400
+      ],
+      "door": 1,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "room-a-door",
+            "heightCm": 220.00000000000003,
+            "baseline": {
+              "c": [
+                200,
+                400,
+                300,
+                400
+              ],
+              "door": 1,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        300,
+        400,
+        800,
+        400
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "rooms-middle",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                300,
+                400,
+                800,
+                400
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        800,
+        400,
+        900,
+        400
+      ],
+      "door": 1,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "room-b-door",
+            "heightCm": 220.00000000000003,
+            "baseline": {
+              "c": [
+                800,
+                400,
+                900,
+                400
+              ],
+              "door": 1,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        900,
+        400,
+        1200,
+        400
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "rooms-east",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                900,
+                400,
+                1200,
+                400
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        600,
+        0,
+        600,
+        400
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "room-divider",
+            "heightCm": 220,
+            "baseline": {
+              "c": [
+                600,
+                0,
+                600,
+                400
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 20,
+              "light": 20,
+              "sound": 20,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        300,
+        600,
+        400,
+        600
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "low-cover-0",
+            "heightCm": 90,
+            "baseline": {
+              "c": [
+                300,
+                600,
+                400,
+                600
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 0,
+              "light": 0,
+              "sound": 0,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        400,
+        600,
+        400,
+        700
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "low-cover-1",
+            "heightCm": 90,
+            "baseline": {
+              "c": [
+                400,
+                600,
+                400,
+                700
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 0,
+              "light": 0,
+              "sound": 0,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        400,
+        700,
+        300,
+        700
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "low-cover-2",
+            "heightCm": 90,
+            "baseline": {
+              "c": [
+                400,
+                700,
+                300,
+                700
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 0,
+              "light": 0,
+              "sound": 0,
+              "dir": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "c": [
+        300,
+        700,
+        300,
+        600
+      ],
+      "door": 0,
+      "ds": 0,
+      "move": 20,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "dir": 0,
+      "flags": {
+        "fvtt-browser-3d": {
+          "layout": {
+            "packageId": "ue-waystation-v1",
+            "id": "low-cover-3",
+            "heightCm": 90,
+            "baseline": {
+              "c": [
+                300,
+                700,
+                300,
+                600
+              ],
+              "door": 0,
+              "move": 20,
+              "sight": 0,
+              "light": 0,
+              "sound": 0,
+              "dir": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "flags": {
+    "fvtt-browser-3d": {
+      "publicGeometry": false,
+      "scenePackage": {
+        "id": "ue-waystation-v1",
+        "revision": "e57cc5130b23a4e2",
+        "grid": {
+          "size": 100,
+          "distance": 5,
+          "units": "ft",
+          "cellCm": 152.4
+        },
+        "bounds": {
+          "originCm": [
+            0,
+            0,
+            0
+          ],
+          "widthCells": 12,
+          "depthCells": 10
+        },
+        "src": "fvtt3d-imports/ue-waystation-v1/scene.glb",
+        "sha256": "41519ddf7717c180b9b783798bb8c16dec7fc3ec3cdf2af4ccaa349997bda8c6",
+        "staticWallIds": [
+          "north",
+          "west",
+          "east",
+          "south-west",
+          "south-east",
+          "rooms-west",
+          "rooms-middle",
+          "rooms-east",
+          "room-divider",
+          "low-cover-0",
+          "low-cover-1",
+          "low-cover-2",
+          "low-cover-3"
+        ],
+        "walls": [
+          {
+            "id": "north",
+            "heightCm": 220,
+            "c": [
+              0,
+              0,
+              1200,
+              0
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "west",
+            "heightCm": 220,
+            "c": [
+              0,
+              0,
+              0,
+              1000
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "east",
+            "heightCm": 220,
+            "c": [
+              1200,
+              0,
+              1200,
+              1000
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "south-west",
+            "heightCm": 220,
+            "c": [
+              0,
+              1000,
+              500,
+              1000
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "entrance",
+            "heightCm": 220.00000000000003,
+            "c": [
+              500,
+              1000,
+              700,
+              1000
+            ],
+            "door": 1,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "south-east",
+            "heightCm": 220,
+            "c": [
+              700,
+              1000,
+              1200,
+              1000
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "rooms-west",
+            "heightCm": 220,
+            "c": [
+              0,
+              400,
+              200,
+              400
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "room-a-door",
+            "heightCm": 220.00000000000003,
+            "c": [
+              200,
+              400,
+              300,
+              400
+            ],
+            "door": 1,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "rooms-middle",
+            "heightCm": 220,
+            "c": [
+              300,
+              400,
+              800,
+              400
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "room-b-door",
+            "heightCm": 220.00000000000003,
+            "c": [
+              800,
+              400,
+              900,
+              400
+            ],
+            "door": 1,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "rooms-east",
+            "heightCm": 220,
+            "c": [
+              900,
+              400,
+              1200,
+              400
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "room-divider",
+            "heightCm": 220,
+            "c": [
+              600,
+              0,
+              600,
+              400
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 20,
+            "light": 20,
+            "sound": 20,
+            "dir": 0
+          },
+          {
+            "id": "low-cover-0",
+            "heightCm": 90,
+            "c": [
+              300,
+              600,
+              400,
+              600
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 0,
+            "light": 0,
+            "sound": 0,
+            "dir": 0
+          },
+          {
+            "id": "low-cover-1",
+            "heightCm": 90,
+            "c": [
+              400,
+              600,
+              400,
+              700
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 0,
+            "light": 0,
+            "sound": 0,
+            "dir": 0
+          },
+          {
+            "id": "low-cover-2",
+            "heightCm": 90,
+            "c": [
+              400,
+              700,
+              300,
+              700
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 0,
+            "light": 0,
+            "sound": 0,
+            "dir": 0
+          },
+          {
+            "id": "low-cover-3",
+            "heightCm": 90,
+            "c": [
+              300,
+              700,
+              300,
+              600
+            ],
+            "door": 0,
+            "move": 20,
+            "sight": 0,
+            "light": 0,
+            "sound": 0,
+            "dir": 0
+          }
+        ]
+      },
+      "surfaceNavigation": {
+        "version": 1,
+        "enabled": true,
+        "grid": {
+          "size": 100,
+          "distance": 5,
+          "units": "ft",
+          "columns": 12,
+          "rows": 10
+        },
+        "heights": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            null,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "links": []
+      },
+      "authoring": {
+        "schema": 1,
+        "sourceId": "ue-waystation-v1",
+        "spawns": [
+          {
+            "id": "entry",
+            "cell": [
+              6,
+              8
+            ],
+            "elevation": 0
+          },
+          {
+            "id": "room-a",
+            "cell": [
+              2,
+              2
+            ],
+            "elevation": 0
+          },
+          {
+            "id": "room-b",
+            "cell": [
+              9,
+              2
+            ],
+            "elevation": 0
+          }
+        ]
+      }
+    }
+  },
+  "active": false,
+  "navigation": true,
+  "navName": "旧驿站 · UE 规则标注小地图",
+  "fog": {
+    "exploration": true
+  },
+  "environment": {
+    "globalLight": {
+      "enabled": true
+    }
+  },
+  "_stats": {
+    "coreVersion": "13.351"
+  },
+  "tokens": []
+}

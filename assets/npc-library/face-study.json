@@ -1,0 +1,17 @@
+{
+  "seed": 1531,
+  "groups": [
+    {"id":"face-12","role":"citizen","sex":"m","hair":"close","color":"umber","seed":24,"face":12,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-13","role":"citizen","sex":"m","hair":"close","color":"umber","seed":24,"face":13,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-14","role":"citizen","sex":"m","hair":"close","color":"umber","seed":24,"face":14,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-15","role":"citizen","sex":"m","hair":"close","color":"umber","seed":24,"face":15,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-16","role":"citizen","sex":"m","hair":"close","color":"umber","seed":24,"face":16,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-17","role":"citizen","sex":"m","hair":"close","color":"umber","seed":24,"face":17,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-18","role":"citizen","sex":"f","hair":"close","color":"umber","seed":24,"face":18,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-19","role":"citizen","sex":"f","hair":"close","color":"umber","seed":24,"face":19,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-20","role":"citizen","sex":"f","hair":"close","color":"umber","seed":24,"face":20,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-21","role":"citizen","sex":"f","hair":"close","color":"umber","seed":24,"face":21,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-22","role":"citizen","sex":"f","hair":"close","color":"umber","seed":24,"face":22,"build":"regular","height":1.73,"dye":"3f5f52","panel":3},
+    {"id":"face-23","role":"citizen","sex":"f","hair":"close","color":"umber","seed":24,"face":23,"build":"regular","height":1.73,"dye":"3f5f52","panel":3}
+  ]
+}

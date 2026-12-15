@@ -1,0 +1,25 @@
+{
+  "seed": 1531,
+  "groups": [
+    {"id":"luc","role":"courier","sex":"m","build":"slim","face":0,"height":1.79,"color":"ink","hair":"waves","dye":"a33a2b","seed":0},
+    {"id":"mara","role":"merchant","sex":"f","build":"regular","face":3,"height":1.67,"color":"chestnut","hair":"bun","dye":"394d83","panel":2,"seed":3},
+    {"id":"boy","role":"citizen","sex":"m","build":"regular","age":"child","hair":"waves","color":"honey","height":1.25,"panel":3,"dye":"756147","seed":5,"face":5},
+    {"id":"girl","role":"citizen","sex":"f","build":"regular","age":"child","hair":"braid","color":"umber","height":1.32,"panel":13,"dye":"526f88","face":11},
+    {"id":"luc-watch","samePerson":"luc","role":"guard","hat":true},
+    {"id":"mara-watch","samePerson":"mara","role":"guard"},
+    {"id":"priest","role":"priest","sex":"m","face":2,"build":"regular","hair":"sweep","color":"silver","height":1.73},
+    {"id":"lady","role":"noble","sex":"f","face":4,"hair":"bun","hat":true,"panel":8,"dye":"3a3866","build":"broad"},
+    {"id":"shade","role":"thief","sex":"m","face":6,"build":"slim","color":"ink","hair":"crop"},
+    {"id":"militia","role":"militia","sex":"m","face":1,"build":"broad","hair":"crop","color":"umber","panel":5},
+    {"id":"artificer","role":"artisan","sex":"f","face":9,"build":"broad","hair":"braid","panel":12,"dye":"557564","color":"ink"},
+    {"id":"lord","role":"noble","sex":"m","face":7,"panel":9,"hat":true,"hair":"sweep","dye":"476251"},
+    {"id":"deacon","role":"priest","sex":"f","face":10,"hair":"bun","color":"ash","dye":"343345","panel":11},
+    {"id":"baker","role":"artisan","sex":"m","face":8,"hair":"crop","build":"broad","panel":14,"hat":true,"dye":"745640"},
+    {"id":"elder","role":"merchant","sex":"m","hair":"crop","face":2,"color":"silver","build":"broad","panel":1,"dye":"396c6f"},
+    {"id":"runner","role":"courier","sex":"f","age":"child","hair":"bob","height":1.37,"dye":"983f33","face":5,"build":"slim"},
+    {"id":"street","role":"citizen","count":3},
+    {"id":"red-watch","role":"guard","count":3,"dye":"922e2c","hat":true},
+    {"id":"ranger","role":"militia","sex":"f","face":3,"hair":"sweep","dye":"486344","panel":7},
+    {"id":"informant","role":"thief","sex":"f","hair":"crop","color":"ink","dye":"372e46","face":9}
+  ]
+}

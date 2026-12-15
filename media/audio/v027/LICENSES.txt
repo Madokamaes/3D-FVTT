@@ -1,0 +1,44 @@
+FVTT v0.27 recording-led spell audio
+
+These 15 files are derivatives of the licensed audio listed below. Individual
+file and input licenses are recorded in catalog.json. Never relabel the entire
+set CC0: flame-impact.wav, earth-rise.wav and water-rise.wav include CC BY 3.0
+material. No endorsement by a source author is implied.
+
+CC0 sources (credit retained voluntarily):
+- Impact Sounds / RPG Audio, Kenney Vleugels (Kenney).
+  https://kenney.nl/assets/impact-sounds
+  https://kenney.nl/assets/rpg-audio
+- Fire Crackling, AntumDeluge.
+  https://opengameart.org/content/fire-crackling
+- Ice breaking/shattering, IgnasD.
+  https://opengameart.org/content/ice-breakingshattering
+- Short wind sound, remaxim.
+  https://opengameart.org/content/short-wind-sound
+- Swishes Sound Pack, artisticdude.
+  https://opengameart.org/content/swishes-sound-pack
+- Sand spell, qubodup.
+  https://opengameart.org/content/sand-spell
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Required CC BY 3.0 attribution:
+- Rumble/explosion, Michel Baradari (submitted by qubodup).
+  https://opengameart.org/content/rumbleexplosion
+  Used in flame-impact.wav and earth-rise.wav.
+- Water Splash (Yo Frankie!), Blender Foundation (submitted by Lamoot).
+  https://opengameart.org/content/water-splash-yo-frankie
+  Used in water-rise.wav.
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+Changes: excerpts selected; decoded/resampled to 44.1 kHz mono; DC removal;
+high/low-pass filters; gain matching; look-ahead transient control on crackles, ice and pages;
+fade envelopes; selected reversal; short
+source-derived reflections; layered mixing; peak-limited gain normalization;
+encoded to PCM16 WAV. Each file's exact sources and parameters are in catalog.
+Source sound licenses continue to apply to their contributions. The project's
+new CC0-only mixes are released CC0; mixes with BY inputs are CC BY 3.0.
+
+Sand is mouth-produced foley per its author, not recorded physical sand.
+Healing, restoration, revival and holy cues are abstract bell/air designs;
+none contains a fabricated spoken word. All inputs are audio data only.
+Objective waveform/decode checks passed; subjective listening was not performed.

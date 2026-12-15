@@ -1,0 +1,34 @@
+[
+  {
+    "file": "summon-invocation.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "sand-spell"
+    ]
+  },
+  {
+    "file": "object-shaping.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "sand-spell",
+      "kenney-impactMetal_medium_000"
+    ]
+  },
+  {
+    "file": "service-invocation.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip3",
+      "kenney-bookFlip1"
+    ]
+  },
+  {
+    "file": "spiritual-guard-invocation.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "kenney-impactBell_heavy_001"
+    ]
+  }
+]

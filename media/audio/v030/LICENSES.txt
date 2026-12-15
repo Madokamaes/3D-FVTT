@@ -1,0 +1,30 @@
+FVTT v0.30 support spell audio
+
+Eight CC0-1.0 derivative arrangements of already archived v0.27 source files.
+No new downloads; no source author endorsement is implied.
+
+CC0 sources (voluntary credit retained):
+- RPG Audio, Kenney Vleugels / Kenney. https://kenney.nl/assets/rpg-audio
+- Impact Sounds, Kenney. https://kenney.nl/assets/impact-sounds
+- Swishes Sound Pack, artisticdude.
+  https://opengameart.org/content/swishes-sound-pack
+- Short wind sound, remaxim. https://opengameart.org/content/short-wind-sound
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: excerpt selection, mono decoding and 44.1kHz resampling, DC removal,
+high/low-pass filters, finite layer RMS matching, transient control on paper,
+mining and metal layers, distinct envelopes and event arrangements, selected
+reversal, quiet fixed reflections on heroism, layered mixing, peak-constrained
+RMS mastering and PCM16 encoding. All source playback speeds are exactly 1.
+Source assets, archived hashes, attribution and full segment/DSP recipes are
+recorded in catalog.json. No rumble or water-splash CC BY source is used here.
+
+These are designed recording/foley and DSP gestures, not new field recordings.
+Some individual source capture methods are undocumented. There are no voices,
+heartbeat, pain, cheers or fanfares. The cues identify only a visible caster's
+invocation attempt, never successful blessing/healing, failed saves, damage,
+protection, immunity, extra actions or detected magic. No target sounds, loops,
+sustain, restoration or ending sounds are added.
+
+Objective measurements and waveform distinction are not subjective approval.
+No human listening review or browser playback validation is claimed.

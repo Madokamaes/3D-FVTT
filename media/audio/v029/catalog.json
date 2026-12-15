@@ -1,0 +1,65 @@
+[
+  {
+    "file": "web-tension.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "kenney-bookFlip1",
+      "swish-1"
+    ]
+  },
+  {
+    "file": "fog-drift.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind"
+    ]
+  },
+  {
+    "file": "insect-flutter.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "swish-7",
+      "kenney-bookFlip1"
+    ]
+  },
+  {
+    "file": "grease-slick.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "water-splash"
+    ]
+  },
+  {
+    "file": "tentacle-pull.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "water-splash",
+      "rumble"
+    ]
+  },
+  {
+    "file": "stinking-bubbles.wav",
+    "license": "CC-BY-3.0",
+    "sources": [
+      "water-splash",
+      "sand-spell"
+    ]
+  },
+  {
+    "file": "toxic-rush.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "sand-spell",
+      "short-wind"
+    ]
+  },
+  {
+    "file": "sleet-rain.wav",
+    "license": "CC0-1.0",
+    "sources": [
+      "short-wind",
+      "ice-shatter-2",
+      "ice-shatter-1"
+    ]
+  }
+]

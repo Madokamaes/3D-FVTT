@@ -1,0 +1,123 @@
+{
+  "sha256": "71bf94fc8e892a1626ada9452580758d9530ddf03dbb12b12341289e4fbde0a6",
+  "bytes": 1869068,
+  "raw": 5903036,
+  "outlets": 156,
+  "gardens": 2204,
+  "plants": [
+    [
+      "fern_02/547",
+      705
+    ],
+    [
+      "nettle_plant/4739",
+      1413
+    ],
+    [
+      "pine_tree_01_twig/35798",
+      7755
+    ],
+    [
+      "rock_moss_set_01/6078",
+      2640
+    ],
+    [
+      "rock_moss_set_01/6215",
+      2622
+    ],
+    [
+      "rock_moss_set_01/2741",
+      1458
+    ],
+    [
+      "rock_moss_set_01/5691",
+      2538
+    ],
+    [
+      "rock_moss_set_01/8538",
+      3966
+    ],
+    [
+      "rock_moss_set_01/4748",
+      2154
+    ],
+    [
+      "tree_small_02_leaves/86535",
+      24936
+    ],
+    [
+      "tree_stump_01/22472",
+      9843
+    ]
+  ],
+  "stone": [
+    "Acanthus",
+    "Anthemion",
+    "Archivolt",
+    "Baluster",
+    "Finial",
+    "Lancet",
+    "Rose",
+    "Spillway"
+  ],
+  "streets": [
+    "Kit_ArchDoor",
+    "Kit_BoardDoor",
+    "Kit_ByzantineCrown",
+    "Kit_ByzantineFrieze",
+    "Kit_ByzantineLight",
+    "Kit_CedarLight",
+    "Kit_Cumba",
+    "Kit_Eaves",
+    "Kit_GuildBeam",
+    "Kit_GuildLight",
+    "Kit_GuildLoft",
+    "Kit_GuildRoof",
+    "Kit_GuildSign",
+    "Kit_GuildStack",
+    "Kit_Lantern",
+    "Kit_MirrorScreen",
+    "Kit_Planter",
+    "Kit_Portal",
+    "Kit_QuillPier",
+    "Kit_QuillPinnacle",
+    "Kit_RivieraBalcony",
+    "Kit_RivieraLight",
+    "Kit_RomanCrown",
+    "Kit_RomanLight",
+    "Kit_RomanPier",
+    "Kit_SeaDoor",
+    "Kit_SophiaFrame",
+    "Kit_StarTurret",
+    "Kit_Trellis",
+    "Kit_Valance",
+    "Kit_Amalfi",
+    "Kit_Carillon",
+    "Kit_Domus",
+    "Kit_Ephemeris",
+    "Kit_Katholikon",
+    "Kit_Konak",
+    "Kit_Carpets",
+    "Kit_Dray",
+    "Kit_Dyehouse",
+    "Kit_Festoon",
+    "Kit_Glaze",
+    "Kit_Halyard",
+    "Kit_Harvest",
+    "Kit_Herbs",
+    "Kit_Jardin",
+    "Kit_Quayside",
+    "Kit_Quoin",
+    "Kit_Rainpipe",
+    "Kit_Rosebriar",
+    "Kit_Scar",
+    "Kit_Sill",
+    "Kit_Spice",
+    "Kit_Spolia",
+    "Kit_Stitch",
+    "Kit_Taproom",
+    "Kit_Washline",
+    "Kit_Windlass"
+  ],
+  "tileSize": 96
+}

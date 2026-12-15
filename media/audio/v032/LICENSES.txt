@@ -1,0 +1,62 @@
+FVTT v0.32 elemental spell audio
+
+Eight finite designs for six spell identities. Existing licensed authored samples / foley and offline DSP; not new field recordings. No downloads.
+No endorsement by source authors is implied. Sources retain their listed licenses; BY derivatives are CC BY 3.0, remaining designs CC0 1.0.
+
+Changes: independent source excerpt selection; mono 44.1kHz decoding/resampling; DC removal; high/low-pass filtering; layer RMS reference matching; transient control; short envelopes; selected reversal; mixing; peak-constrained mastering; 8ms/80ms edge fades; PCM16 encoding.
+Every layer speed is 1. No generic oscillator, human voice, successful poisoning, HP loss, forced movement, destruction or repeated damage is represented.
+
+Source attribution:
+fire-crackling: Fire Crackling - AntumDeluge
+https://opengameart.org/content/fire-crackling
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+ice-shatter-2: Ice breaking/shattering - IgnasD
+https://opengameart.org/content/ice-breakingshattering
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-bookFlip2: RPG Audio - Kenney Vleugels / Kenney
+https://kenney.nl/assets/rpg-audio
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactMetal_medium_000: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+kenney-impactMetal_medium_004: Impact Sounds - Kenney
+https://kenney.nl/assets/impact-sounds
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+rumble: Rumble/explosion - Michel Baradari (submitted by qubodup)
+https://opengameart.org/content/rumbleexplosion
+CC-BY-3.0: https://creativecommons.org/licenses/by/3.0/
+
+short-wind: Short wind sound - remaxim
+https://opengameart.org/content/short-wind-sound
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+swish-1: Swishes Sound Pack - artisticdude
+https://opengameart.org/content/swishes-sound-pack
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+swish-7: Swishes Sound Pack - artisticdude
+https://opengameart.org/content/swishes-sound-pack
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+water-splash: Water Splash (Yo Frankie!) - Blender Foundation (submitted by Lamoot)
+https://opengameart.org/content/water-splash-yo-frankie
+CC-BY-3.0: https://creativecommons.org/licenses/by/3.0/
+
+Derived file attribution and Changes:
+wet-crown.wav: Water Splash (Yo Frankie!) / Blender Foundation (submitted by Lamoot) / https://opengameart.org/content/water-splash-yo-frankie / CC-BY-3.0 / https://creativecommons.org/licenses/by/3.0/; Fire Crackling / AntumDeluge / https://opengameart.org/content/fire-crackling / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+liquid-thread.wav: Water Splash (Yo Frankie!) / Blender Foundation (submitted by Lamoot) / https://opengameart.org/content/water-splash-yo-frankie / CC-BY-3.0 / https://creativecommons.org/licenses/by/3.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+vapor-pulse.wav: Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; RPG Audio / Kenney Vleugels / Kenney / https://kenney.nl/assets/rpg-audio / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+sickness-fray.wav: Swishes Sound Pack / artisticdude / https://opengameart.org/content/swishes-sound-pack / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+pressure-front.wav: Rumble/explosion / Michel Baradari (submitted by qubodup) / https://opengameart.org/content/rumbleexplosion / CC-BY-3.0 / https://creativecommons.org/licenses/by/3.0/; Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+resonant-crack.wav: Ice breaking/shattering / IgnasD / https://opengameart.org/content/ice-breakingshattering / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+arrow-whip.wav: Swishes Sound Pack / artisticdude / https://opengameart.org/content/swishes-sound-pack / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Water Splash (Yo Frankie!) / Blender Foundation (submitted by Lamoot) / https://opengameart.org/content/water-splash-yo-frankie / CC-BY-3.0 / https://creativecommons.org/licenses/by/3.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+ray-wisp.wav: Swishes Sound Pack / artisticdude / https://opengameart.org/content/swishes-sound-pack / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Short wind sound / remaxim / https://opengameart.org/content/short-wind-sound / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Impact Sounds / Kenney / https://kenney.nl/assets/impact-sounds / CC0-1.0 / https://creativecommons.org/publicdomain/zero/1.0/; Changes: selected excerpts, filtering, envelopes, reversal where listed, layered mixing and peak-constrained PCM16 mastering. Exact transformations in catalog.json.
+
+Catalog preserves original source metadata / license evidence hashes, source bytes, exact clips, transformations, output hashes and measurements.
+Four source-only aliases use short low-gain tail slices via existing backend offset/duration. Never a full destination cue without a public destination.
+Waveform, reproduction and mix checks are not human listening or browser-playback approval. Persistent/restored/ending routes are silent.
