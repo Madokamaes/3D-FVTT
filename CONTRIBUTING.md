@@ -15,7 +15,7 @@ npm run build
 
 输出位于 `dist/fvtt-browser-3d/`。构建会从配方生成 77 个精修 NPC、程序化法术纹理和模块脚本，复制爱丽丝持杖版模型和已编码的音频。地图成品随 GitHub Release 提供。源码构建可直接用于已有场景和[南门练习](docs/authoring.md)。
 
-要在源码构建中加入两张大型地图，下载同版安装包，将其中 `assets/` 下的 `city-*`、`constantinople-*` 和 `sophia-0700/` 复制到仓库的 `assets/` 下，保留已有的 `npc-library/`，再运行构建。请保持文件名和目录结构。完整地图依赖匹配版本的布局、导航和几何。
+要在源码构建中加入两张大型地图，下载同版安装包，将其中 `assets/` 下的 `city-*`、`constantinople-*` 和 `sophia-0700/` 复制到仓库的 `assets/` 下，保留已有的 `npc-library/`，再运行构建。构建按 [地图文件清单](tools/map-files.json) 逐项复制和校验，只接受对应版本的输入。改编地图可用[独立制图工具](docs/community-maps.md#中文指南)生成自己的场景，避开内置城区的专用缓存、室内裁切与门洞绑定。完整地图依赖匹配版本的布局、导航和几何。
 
 ## 源码结构与主要入口
 

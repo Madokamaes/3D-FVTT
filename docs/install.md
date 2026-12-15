@@ -6,6 +6,8 @@
 
 由 DM 或服务器管理员安装一次即可。玩家使用支持 WebGL 2 的桌面浏览器进入世界。
 
+**从 0.86.0 升级**时，更新模组后刷新客户端即可。原版导入的城区会自动使用新模型，无需重新导入或改写世界文档。自制地图请放在模组目录之外。其他规则系统的用法见[社区地图改编指南](community-maps.md#中文指南)。
+
 ## 通过清单安装
 
 复制以下模组清单地址。
@@ -19,7 +21,7 @@ https://github.com/Madokamaes/3D-FVTT/releases/latest/download/module.json
 3. DM 在「配置设置」中找到 3DFVTT，开启 **允许三维移动**。它是世界设置，默认关闭。
 4. 打开场景，在左侧棋子工具中点击立方体图标。要导入君士坦丁堡和圣索菲亚大教堂，请参阅 [DM 手册](dm.md)。
 
-**手动安装**时，从 [Release](https://github.com/Madokamaes/3D-FVTT/releases/latest) 取 `fvtt-browser-3d.zip`。把压缩包内容解到 Foundry 用户数据下的 `Data/modules/fvtt-browser-3d/`，确认 `module.json` 直接位于这一层。完整包约 710 MiB，解压后约 1026 MiB。GitHub 自动生成的 Source code 压缩包用于开发。
+**手动安装**时，从 [Release](https://github.com/Madokamaes/3D-FVTT/releases/latest) 取 `fvtt-browser-3d.zip`。把压缩包内容解到 Foundry 用户数据下的 `Data/modules/fvtt-browser-3d/`，确认 `module.json` 直接位于这一层。完整包约 695 MiB，解压后约 1014 MiB。GitHub 自动生成的 Source code 压缩包用于开发。
 
 ## 按功能选择模组
 

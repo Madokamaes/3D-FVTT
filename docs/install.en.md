@@ -6,6 +6,8 @@
 
 The DM or server administrator installs the module once. Players join the world using a desktop browser with WebGL 2. The module interface in this release is in Chinese. The steps below include the labels to look for.
 
+**Upgrading from 0.86.0** — Update the module and reload the clients. Existing standard imports resolve the new city without reimporting or rewriting world documents. Keep custom maps outside the module directory. For other rulesets, see the [community map guide](community-maps.md).
+
 ## Install with the manifest
 
 Copy the manifest URL.
@@ -19,7 +21,7 @@ https://github.com/Madokamaes/3D-FVTT/releases/latest/download/module.json
 3. As GM, open **Configure Settings**, select 3DFVTT, and enable **允许三维移动** (Allow 3D movement). This world setting is off by default.
 4. Open a scene and click the cube icon under Token Controls on the left. To use the included maps, follow the import steps below.
 
-For a manual installation, download **fvtt-browser-3d.zip** from the [latest release](https://github.com/Madokamaes/3D-FVTT/releases/latest). Extract it under your Foundry user data directory so that the manifest is at `Data/modules/fvtt-browser-3d/module.json`. The full download is about 710 MiB and takes about 1,026 MiB on disk. GitHub’s automatically generated source archives are for development.
+For a manual installation, download **fvtt-browser-3d.zip** from the [latest release](https://github.com/Madokamaes/3D-FVTT/releases/latest). Extract it under your Foundry user data directory so that the manifest is at `Data/modules/fvtt-browser-3d/module.json`. The full download is about 695 MiB and takes about 1,014 MiB on disk. GitHub’s automatically generated source archives are for development.
 
 ## Import the included scenes
 

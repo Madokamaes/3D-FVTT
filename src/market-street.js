@@ -456,7 +456,7 @@ function prepareShops(source,city,offset) {
     if (/^V4_Library__rough_linen_tinted/.test(o.name)) o.visible=false;
     const canvas=/^Garrison_Library__rough_linen_tinted/.test(o.name);
     const jars=o.name==="Garrison_Library__clay_roof_tiles_02";
-    const grass=o.name==="batch-grasses";
+    const grass=o.name==="batch-grasses" || o.name==="Verge_sedge";
     if (!canvas && !jars && !grass) return;
     const g=o.geometry, p=g.attributes.position, idx=g.index;
     if (!idx) return;

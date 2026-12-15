@@ -34,7 +34,7 @@ const REVIEWED_SHADOW_ASSETS = [REVIEWED_SIEGE_SHADOW_ASSET, REVIEWED_BUILDING_S
 const FINAL_PACKAGE = "siege-environment-final";
 const FINAL_SHA = "d4357edd9dd2675cb94bf5c4694bf75e1d781c5ad2ddfdd1f070a7b2254cfdf5";
 const OPTIMIZED_FINAL_REVISION = "constantinople-vegetation-v1";
-const SIEGE_TREE_MATERIALS = new Set(["bark", "pinebark", "leaves", "pineleaves", "bushleaves"]);
+const SIEGE_TREE_MATERIALS = new Set(["bark", "pinebark", "leaves", "pineleaves", "bushleaves", "Verge_laurel"]);
 const SIEGE_GROUND_MATERIALS = new Set(["ground_grass", "ground_dirt", "ground_cobble", "grass_volume", "grasses", "fern", "clover", "water"]);
 const NON_SHADOWING_FINAL_MATERIALS = /^(?:grass_volume|grasses|clover|fern|fern_02|nettle_plant|Library ground transition atlas)$/i;
 

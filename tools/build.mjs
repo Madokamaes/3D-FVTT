@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -15,7 +16,7 @@ await mkdir(runtime,{recursive:true});
 await cp('module',out,{recursive:true});
 await cp('media/characters',join(out,'characters'),{recursive:true});
 await cp('media/audio',join(out,'audio'),{recursive:true});
-for (const file of ['LICENSE','Apache-2.0.txt','Meshoptimizer-LICENSE.txt','THIRD_PARTY.md'])
+for (const file of ['LICENSE','Apache-2.0.txt','Meshoptimizer-LICENSE.txt','THIRD_PARTY.md','MAP-LICENSE.md'])
   await copyFile(file,join(out,file));
 await copyFile(join(three,'LICENSE'),join(out,'THREE-LICENSE.txt'));
 await cp(join(three,'examples/jsm/libs/basis'),join(out,'libs/basis'),{recursive:true});
@@ -49,10 +50,16 @@ await copyFile('assets/npc-library/SOURCES.md',join(npc,'SOURCES.md'));
 // A source checkout is sufficient for play. The optional city data can be
 // copied directly from the matching release into assets/ before building.
 if ((await readdir('assets')).includes('city-rooms')) {
-  for (const file of ['city-rooms','sophia-0700','city-canopy','constantinople-city-0700','constantinople-garrison-0560',
-    'constantinople-garrison-ktx2-v2','city-streets.glb','city-wonders.glb','city-bounce.bin',
-    'city-field.bin','city-groves.bin','city-highlands.bin','city-outcrop.bin'])
-    await cp('assets/'+file,join(out,'assets',file),{recursive:true});
+  // Only stage the community map. Never include historical boards, editor
+  // backups or unrelated assets placed alongside the optional download.
+  const files = JSON.parse(await readFile('tools/map-files.json'));
+  for (const [file,digest] of Object.entries(files)) {
+    const dest = join(out,'assets',file);
+    await mkdir(dirname(dest), {recursive:true});
+    await copyFile(join('assets',file),dest);
+    if (createHash('sha256').update(await readFile(dest)).digest('hex') !== digest)
+      throw Error('Map input differs from the community release: '+file);
+  }
   await copyFile('src/data/city-canopy.json',join(out,'assets/city-canopy/sources.json'));
   await copyFile('src/data/city-outcrop.json',join(out,'assets/city-outcrop.json'));
 } else console.log('Building without the optional city files.');

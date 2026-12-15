@@ -188,7 +188,7 @@ function canopyDepth(root,plants,species,frame) {
   };
 }
 
-// The first plant of each source batch is an isolated island. Copy just
+// The first bed supplies the small reusable prototype. Copy just
 // its triangles once, including authored UVs, instead of drawing the patch
 // containing the entire old field for every tuft.
 function groundPatch(source) {
@@ -212,9 +212,9 @@ function groundPatch(source) {
   return node;
 }
 function groundCover(root,frame,beds) {
-  const canopy=groundPatch(root.getObjectByName("batch-bushleaves"));
-  const tuft=groundPatch(root.getObjectByName("batch-grasses"));
-  const clover=groundPatch(root.getObjectByName("batch-clover"));
+  const canopy=groundPatch(root.getObjectByName("Verge_laurel") ?? root.getObjectByName("batch-bushleaves"));
+  const tuft=groundPatch(root.getObjectByName("Verge_sedge") ?? root.getObjectByName("batch-grasses"));
+  const clover=groundPatch(root.getObjectByName("Verge_clover") ?? root.getObjectByName("batch-clover"));
   const rows=[];
   for(const [x,z,w,d,h] of beds)for(let j=0;j<12;j++){
     const a=j*2.39996+x+z, bush=j>=6;
@@ -336,7 +336,7 @@ function coastGroves(patches,far) {
 export function plantCity(root, lod, frame) {
   const {orchard,gardenBeds}=root.userData;
   if(!orchard?.length)return lod;
-  const sources=["Library_pine_tree_01","Library_tree_small_02","flora-0006","flora-0000","Library_fern_02"]
+  const sources=["Library_pine_tree_01","Library_tree_small_02","Library_fern_02"]
     .map(name=>root.getObjectByName(name));
   if(sources.some(n=>!n))return lod;
   const full=new Map(),reduced=new Map();
@@ -364,7 +364,7 @@ export function plantCity(root, lod, frame) {
     }));
   }else for(let k=0;k<2;k++){
     const type=k?"broadleaf":"pine";
-    ranks[0][k]=nursery(root,sources[k+2],frame,plants.length,type+" far");
+    ranks[0][k]=nursery(root,sources[k],frame,plants.length,type+" far",reduced);
     ranks[1][k]=nursery(root,sources[k],frame,24,type+" medium",reduced);
     ranks[2][k]=nursery(root,sources[k],frame,2,type+" near",full);
   }

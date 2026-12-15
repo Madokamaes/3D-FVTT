@@ -47,7 +47,7 @@ function attached(object, ancestor) {
 function materials(mesh) { return Array.isArray(mesh.material) ? mesh.material : [mesh.material]; }
 // Within that exact reviewed package, vegetation labels only remove optional
 // contributors: its high-poly opaque trunks do not supply architectural joins.
-const VEGETATION_MATERIAL = /(?:^|[-_\s])(?:bark|pinebark|leaves|pineleaves|bushleaves|foliage|grasses|grass|clover|fern)(?:$|[-_\s])/i;
+const VEGETATION_MATERIAL = /(?:^|[-_\s])(?:laurel|sedge|poppy|bark|pinebark|leaves|pineleaves|bushleaves|foliage|grasses|grass|clover|fern)(?:$|[-_\s])/i;
 function opaque(mesh, excludeVegetation = false) {
   return mesh?.isMesh && !mesh.userData.fieldGrass && !mesh.isSkinnedMesh && !mesh.isInstancedMesh && !mesh.isBatchedMesh
     && !mesh.morphTargetInfluences?.length && !mesh.geometry?.morphAttributes?.position?.length && visible(mesh)

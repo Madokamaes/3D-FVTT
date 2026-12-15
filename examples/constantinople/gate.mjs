@@ -10,7 +10,7 @@ const [, , command, file] = process.argv;
 if (command === 'extract') {
   const [city] = JSON.parse(gunzipSync(read(file ?? 'assets/city-rooms/layout.bin')));
   const map = city.flags['fvtt-browser-3d'].scenePackage;
-  if (map.id !== 'constantinople-city' || map.revision !== 'city-rooms-1') throw Error('请选择 0.86.0 城区布局');
+  if (map.id !== 'constantinople-city' || map.revision !== 'city-rooms-1') throw Error('请选择 0.87.0 城区布局');
   const grid = map.grid, left = 152, top = 577, widthCells = 40, depthCells = 44;
   const xy = (px, py) => [(px/grid.size-left)*grid.cellCm, (py/grid.size-top)*grid.cellCm]
     .map(n => Number(n.toFixed(4)));

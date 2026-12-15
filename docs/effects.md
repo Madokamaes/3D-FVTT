@@ -2,9 +2,9 @@
 
 [English home](../README.md) · [Installation](install.en.md) · [中文首页](../README.zh-CN.md) · [施法操作](player.md) · [范围判定依赖](install.md)
 
-Search by English name, Chinese name, or system identifier. The index covers **397 spells and 56 class features** in 3DFVTT 0.86.0. Entries may share effects. The Activity, casting stage, and information visible to the current user determine which animations, visuals, and sounds play. Character sheets and automation modules handle the rules.
+Search by English name, Chinese name, or system identifier. The index covers **397 spells and 56 class features** in 3DFVTT 0.87.0. Entries may share effects. The Activity, casting stage, and information visible to the current user determine which animations, visuals, and sounds play. Character sheets and automation modules handle the rules.
 
-本页列出 3DFVTT 0.86.0 可识别的 **397 项法术和 56 项职业能力**。可用浏览器的页内查找功能搜索中文名、英文名或系统标识。
+本页列出 3DFVTT 0.87.0 可识别的 **397 项法术和 56 项职业能力**。可用浏览器的页内查找功能搜索中文名、英文名或系统标识。
 
 同一组特效可以用于多个条目。实际播放的动作、画面和声音取决于活动类型、施法阶段及当前用户可见的信息。活动与规则结算由角色卡和世界中启用的自动化模组提供。
 

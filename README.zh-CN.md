@@ -2,11 +2,11 @@
 
 [English](README.md) · **简体中文**
 
-3DFVTT 是面向 D&D 5e 的 Foundry Virtual Tabletop 三维棋盘模组。DM 和玩家可以各自选择二维或三维视图，在同一场景中操控棋子、规划跨层移动、选择目标，并通过原有角色卡发起攻击或施放法术。
+3DFVTT 是 Foundry Virtual Tabletop 的三维棋盘模组，集成了 D&D 5e 战斗功能。DM 和玩家可以各自选择二维或三维视图，在同一场景中操控棋子、规划跨层移动、选择目标，并通过原有角色卡发起攻击或施放法术。
 
-**0.86.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT 代码许可](LICENSE)
+**0.87.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT 代码许可](LICENSE) · [原创地图 CC BY 4.0](MAP-LICENSE.md)
 
-[下载发行版](https://github.com/Madokamaes/3D-FVTT/releases/latest) · [安装与依赖](docs/install.md) · [DM 手册](docs/dm.md) · [玩家指南](docs/player.md) · [地图与人物制作](docs/authoring.md) · [动态演示](docs/clips.md)
+[社区地图改编指南](docs/community-maps.md#中文指南) · [下载发行版](https://github.com/Madokamaes/3D-FVTT/releases/latest) · [安装与依赖](docs/install.md) · [DM 手册](docs/dm.md) · [玩家指南](docs/player.md) · [地图与人物制作](docs/authoring.md) · [动态演示](docs/clips.md)
 
 ![圣索菲亚大教堂，日光穿过穹顶，照亮中殿的环灯](docs/images/rings.webp)
 
@@ -165,6 +165,8 @@
 
 ## 地图与人物制作
 
+[社区地图改编指南](docs/community-maps.md#中文指南)介绍如何拆出君士坦丁堡的建筑、制作植被、设置格距和编译独立场景。地图可以用于其他规则世界。职业能力、飞行和法术自动化仍按各自的规则系统接入。
+
 地图制作工具可从同一份布局生成三维建筑体块和 Foundry 墙门数据。仓库提供[君士坦丁堡南门示例](examples/constantinople/ready/)，截取原城 **40 × 44 格**的区域，保留 218 条墙门线，其中包括 4 扇门。
 
 ![君士坦丁堡南门的门楼和两侧城墙](docs/images/gate.webp)
@@ -187,4 +189,4 @@
 
 原创代码使用 [MIT 许可](LICENSE)。模型、纹理和音频的来源与许可见各自的说明文件。
 
-展示图与[五段短片](docs/clips.md)使用项目的 Three.js 渲染代码和发行版资源，在 RTX 4070 Laptop GPU 上以高清设置离屏录制。
+0.86.0 的展示图与[五段短片](docs/clips.md)使用项目的 Three.js 渲染代码和发行版资源，在 RTX 4070 Laptop GPU 上以高清设置离屏录制。

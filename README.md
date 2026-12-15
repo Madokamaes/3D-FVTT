@@ -2,9 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-3DFVTT is a 3D tabletop module for playing D&D 5e in Foundry Virtual Tabletop. The DM and each player can choose a 2D or 3D view of the same scene, move tokens between floors, select targets, and attack or cast spells from their existing character sheets.
+3DFVTT is a 3D tabletop for Foundry Virtual Tabletop with D&D 5e combat integration. The DM and each player can choose a 2D or 3D view of the same scene, move tokens between floors, select targets, and attack or cast spells from their existing character sheets.
 
-**0.86.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT license for code](LICENSE)
+**0.87.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT license for code](LICENSE) · [CC BY 4.0 for original map content](MAP-LICENSE.md)
 
 [Download the latest release](https://github.com/Madokamaes/3D-FVTT/releases/latest) · [Installation and dependencies](docs/install.en.md) · [Video demos](docs/clips.en.md)
 
@@ -167,6 +167,10 @@ Alice has 12 expression presets. Users with the appropriate permissions can prev
 
 ## Creating maps and characters
 
+[Community map guide](docs/community-maps.md) · [License and credit line](MAP-LICENSE.md)
+
+Extract an editable model of Constantinople, redesign a district, generate plants or build a standalone Foundry scene for another ruleset. The map tools work offline and let you set the grid distance and units. The included D&D 5e features still require dnd5e. See the guide for a complete example and the limits of standalone scenes.
+
 The authoring tools generate 3D building shapes and Foundry wall and door data from a single layout. The [South Gate example](examples/constantinople/ready/) covers **40 × 44 squares** of Constantinople and includes 218 wall segments, four of them doors.
 
 ![The South Gate of Constantinople and the adjoining city walls](docs/images/gate.webp)
@@ -189,4 +193,4 @@ Upcoming work focuses on combat in 3D.
 
 Original code is available under the [MIT License](LICENSE). See the accompanying credits and license files for the sources and terms of models, textures, and audio.
 
-The screenshots and [five short clips](docs/clips.en.md) were captured offscreen with the project’s Three.js renderer and release assets, using the High Quality preset on an RTX 4070 Laptop GPU.
+The 0.86.0 screenshots and [five short clips](docs/clips.en.md) were captured offscreen with the project’s Three.js renderer and release assets, using the High Quality preset on an RTX 4070 Laptop GPU.

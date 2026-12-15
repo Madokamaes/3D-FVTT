@@ -213,7 +213,8 @@ function barkSurface(shader,source){
 export function moveFoliage(root, clock, coast = false, envUniforms = null, reviewedBoard = false) {
   const env = envUniforms ?? createVegetationEnvUniforms();
   const soil = meadowSoil.get();
-  const bark = reviewedBoard && root.getObjectByName("batch-bark")?.material;
+  const bark = reviewedBoard && (root.getObjectByName("batch-bark")?.material ??
+    root.getObjectByName("Library_tree_small_02")?.children.find(o=>o.material?.name==="tree_small_02_trunk")?.material);
   const cityMeadow = reviewedBoard && root.children.some(o=>o.userData.fieldGrass);
   const seen = new Set();
   root.traverse(node => {
@@ -222,7 +223,7 @@ export function moveFoliage(root, clock, coast = false, envUniforms = null, revi
       seen.add(mat);
       const name = mat.name;
       const crown = name === "TreeCrowns";
-      const small = /^(grass_volume|grasses|clover|fern|fern_02|nettle_plant|bushleaves|VergeFerns)$/i.test(name);
+      const small = /^(Verge_(laurel|sedge|clover|fern|poppy)|grass_volume|grasses|clover|fern|fern_02|nettle_plant|bushleaves|VergeFerns)$/i.test(name);
       const botanical = !!node.geometry?.attributes?._wind && /^(cypress|olive|plane|juniper)_/.test(name);
       const wood = botanical ? /_(bark|twig)/.test(name) : /^(bark|pinebark|pine_tree_01_(bark|trunk_b|dead_branches)|tree_small_02_(branches|trunk))$/i.test(name);
       const leaves = botanical ? !wood : /^(leaves|pineleaves|pine_tree_01_twig|tree_small_02_leaves)$/i.test(name);
@@ -289,7 +290,7 @@ export function moveFoliage(root, clock, coast = false, envUniforms = null, revi
       const grain = botanical && wood && mat.map && mat.normalMap && bark?.map && bark.normalMap;
       const levels = reviewedBoard && mat.alphaTest && mat.map && cutoutLevels[name];
       if (levels) mat.alphaToCoverage = true;
-      const volumeGrass = /^grass_volume$/i.test(name), cardGrass = /^grasses$/i.test(name);
+      const volumeGrass = /^grass_volume$/i.test(name), cardGrass = /^(grasses|Verge_sedge)$/i.test(name);
       const turfBlade = volumeGrass || cardGrass;
       const turfFadeRange = cityMeadow ? `${meadowStart}., ${meadowEnd}.` : volumeGrass ? "27.0, 60.0" : "39.0, 78.0";
       const windKind = crown ? "crowns" : volumeGrass ? "volume-grass" : cardGrass ? "card-grass" : small ? "understory" : leaves ? "leaves" : "wood";

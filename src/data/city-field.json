@@ -1,10 +1,18 @@
 {
-  "sha256": "71bf94fc8e892a1626ada9452580758d9530ddf03dbb12b12341289e4fbde0a6",
-  "bytes": 1869068,
+  "sha256": "c7c7da95a3115858e4ad1b53ce7d49e4747ca3f600e1d658adf1667c18506b38",
+  "bytes": 1874222,
   "raw": 5903036,
   "outlets": 156,
   "gardens": 2204,
   "plants": [
+    [
+      "tree_small_02_leaves/86535",
+      24936
+    ],
+    [
+      "pine_tree_01_twig/35798",
+      7755
+    ],
     [
       "fern_02/547",
       705
@@ -12,10 +20,6 @@
     [
       "nettle_plant/4739",
       1413
-    ],
-    [
-      "pine_tree_01_twig/35798",
-      7755
     ],
     [
       "rock_moss_set_01/6078",
@@ -40,10 +44,6 @@
     [
       "rock_moss_set_01/4748",
       2154
-    ],
-    [
-      "tree_small_02_leaves/86535",
-      24936
     ],
     [
       "tree_stump_01/22472",

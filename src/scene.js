@@ -50,6 +50,15 @@ export function projectScene(scene, dimensions, gm, vision, cache, lockAccess) {
   const entries = [];
   const warnings = [];
   const sceneAsset = projectSceneAsset(scene, dimensions, allowed);
+  // The 0.86 import has identical walls, navigation and coordinates. Resolve
+  // only that bundled model after the native geometry and access checks.
+  const asset = sceneAsset.asset;
+  if (asset?.packageId === "constantinople-city" && asset.revision === "city-rooms-1" &&
+      asset.src === "modules/fvtt-browser-3d/assets/constantinople-city-0700/scene.glb" &&
+      asset.sha256 === "8977968e7cfed514384828b6b56a6da8ce857f55fc7b905dc763aa8a03297a9d" &&
+      asset.cellCm === 152.4 && asset.originCm.join() === "-23164.8,-89001.6,0") {
+    asset.sha256 = city.sha256;
+  }
   if (sceneAsset.warning) warnings.push(sceneAsset.warning);
   if (!allowed) warnings.push("场景几何未公开或原生视野未就绪");
   if (masked && sceneAsset.asset?.sha256 !== city.sha256) warnings.push("战争迷雾跟随本客户端 FVTT 视野与探索记录");
