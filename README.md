@@ -1,188 +1,192 @@
 # 3DFVTT
 
-3DFVTT 是面向 D&D 5e 的 Foundry Virtual Tabletop 三维棋盘模组。DM 和玩家可以各自选择二维或三维视图，在同一场景中操控棋子、规划跨层移动、选择目标，并通过原有角色卡发起攻击或施放法术。
+**English** · [简体中文](README.zh-CN.md)
 
-**0.86.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT 代码许可](LICENSE)
+3DFVTT is a 3D tabletop module for playing D&D 5e in Foundry Virtual Tabletop. The DM and each player can choose a 2D or 3D view of the same scene, move tokens between floors, select targets, and attack or cast spells from their existing character sheets.
 
-[下载发行版](https://github.com/Madokamaes/3D-FVTT/releases/latest) · [安装与依赖](docs/install.md) · [DM 手册](docs/dm.md) · [玩家指南](docs/player.md) · [地图与人物制作](docs/authoring.md) · [动态演示](docs/clips.md)
+**0.86.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT license for code](LICENSE)
 
-![圣索菲亚大教堂，日光穿过穹顶，照亮中殿的环灯](docs/images/rings.jpg)
+[Download the latest release](https://github.com/Madokamaes/3D-FVTT/releases/latest) · [Installation and dependencies](docs/install.en.md) · [Video demos](docs/clips.en.md)
 
-## 主要功能
+Guides in Chinese · [DM guide](docs/dm.md) · [Player guide](docs/player.md) · [Map and character creation](docs/authoring.md)
 
-### 二维与三维视图同步
+![Daylight filters through the dome of Hagia Sophia onto rings of lights above the nave](docs/images/rings.webp)
 
-两种视图共用 Foundry VTT 的场景、棋子、墙门和战斗记录。DM 在二维地图上移动守卫时，能看见该守卫的玩家会在三维视图中看到位置变化。玩家在三维视图中开门后，二维地图上的门状态和视野也会随之更新。
+## Features
 
-- **场景兼容**　已有的二维场景可以直接显示底图、墙线和棋子。导入带有三维模型和导航数据的场景包后，还可以显示建筑、地形、室内空间和不同楼层。
-- **独立镜头**　每位用户可以自由平移、旋转和缩放镜头，也可以聚焦或持续跟随一枚棋子。挡在镜头与人物之间的建筑和树冠可自动淡出。
-- **视野与权限**　普通场景沿用 Foundry 的棋子可见性和探索记录，区分当前可见、已探索和未知区域。DM 可以切换全场视角与所选棋子的视线预览。玩家能控制哪些角色、能否修改棋子，取决于原生权限。
+### Synchronized 2D and 3D views
 
-场景由各客户端通过 Three.js 渲染。用户可以独立选择高清、均衡或节能画质。客户端会缓存模型，并按距离调整植被和人群的显示细节。服务器无需运行三维引擎。
+Both views share Foundry’s scenes, tokens, walls, doors, and combat encounters. When the DM moves a guard on the 2D map, players who can see the guard see that movement in 3D. When a player opens a door in 3D, the door state and line of sight update on the 2D map.
 
-### 地形、楼层与飞行
+- **Scene support.** Existing 2D scenes display their background, walls, and tokens. Scene packages with 3D models and navigation data add buildings, terrain, interiors, and multiple floors.
+- **Independent cameras.** Each user can pan, orbit, zoom, focus on a token, or follow it as it moves. Buildings and tree canopies can fade automatically when they block the camera’s view of a character.
+- **Vision and permissions.** Standard scenes use Foundry’s token visibility and exploration history to distinguish visible, explored, and unexplored areas. The DM can switch between a full view of the scene and a preview of the selected token’s line of sight. Foundry permissions determine which characters players can control and which tokens they can edit.
 
-三维棋盘支持点击移动、拖动规划路线和键盘连续行走。移动前可预览路径、距离和落点，并添加转折点。在标注了可通行表面的地图上，棋子沿坡道、台阶和楼梯改变高程。落点检查会考虑棋子的完整占地。
+Each client renders the scene with Three.js. Users can choose High Quality, Balanced, or Power Saver independently. The client caches models and adjusts vegetation and crowd detail with distance. The server does not need a 3D engine.
 
-![从中殿正面看向环灯和远处的窗](docs/images/nave.jpg)
+### Terrain, floors, and flight
 
-**圣索菲亚大教堂**的首层与上层回廊位于同一张场景中，高差为 **45 英尺**。东西两座折返楼梯连接两层，人物可以在中间平台停留。用户可以隐藏遮挡下层的楼板，棋子的实际位置与高程保持不变。
+Click to move, drag a token to plan a route, or hold the movement keys to walk continuously. Before moving, you can preview the route, check the distance and destination, and add waypoints. On maps with marked walkable surfaces, tokens change elevation as they cross ramps, steps, and staircases. Destination checks account for the token’s entire footprint.
 
-| 从回廊俯看首层 | 从中殿仰望穹顶 |
+![View down the nave toward the hanging lights and far windows](docs/images/nave.webp)
+
+In **Hagia Sophia**, the ground floor and upper gallery occupy the same scene, **45 feet** apart vertically. Two switchback staircases connect the floors on the east and west sides. Characters can stop on the landings. Users can hide floors that obscure the level below without changing token positions or elevations.
+
+| Ground floor seen from the gallery | Dome seen from the nave |
 | --- | --- |
-| ![高处俯瞰中殿与灯环](docs/images/gallery.jpg) | ![穹顶下同心交错的金色灯环](docs/images/dome.jpg) |
+| ![Looking down on the nave and rings of lights](docs/images/gallery.webp) | ![Overlapping golden rings beneath the dome](docs/images/dome.webp) |
 
-具有飞行速度的角色可以起飞、悬停、升降、转向、斜飞和着陆。飞行路线会考虑立体障碍物，战斗中起降和斜向移动会消耗移动力。飞行功能依赖 Levels 6.x 和 Wall Height 7.x。
+Characters with a flying speed can take off, hover, climb, descend, turn, fly diagonally, and land. Flight paths account for obstacles in 3D. In combat, taking off, landing, and moving diagonally cost movement. Flight requires Levels 6.x and Wall Height 7.x.
 
-| 地面行走 | 空中巡航 |
+| Walking | In flight |
 | --- | --- |
-| ![持杖迈步时的裙摆](docs/images/walk.jpg) | ![从中殿灯环下飞过](docs/images/flight.jpg) |
+| ![Alice walking with her staff, her skirt swinging with each step](docs/images/walk.webp) | ![Alice flying beneath the lights in the nave](docs/images/flight.webp) |
 
-### 战斗、测距与目标选择
+### Combat, measurement, and targeting
 
-3DFVTT 接入 Foundry 的战斗追踪器和 dnd5e 活动（Activity）。玩家可以从角色卡、BG3 HUD 或 Token Action HUD 使用攻击、法术和职业能力。原生掷骰窗口、聊天卡与回合操作在三维视图中仍然可用。
+3DFVTT integrates with Foundry’s Combat Tracker and dnd5e Activities. Players can use attacks, spells, and class features from character sheets, BG3 HUD, or Token Action HUD. Foundry’s roll dialogs, chat cards, and turn controls remain available in the 3D view.
 
-| 功能 | 当前实现 |
+| Feature | Current behavior |
 | --- | --- |
-| 回合与移动力 | 显示当前行动者、已规划路线和剩余移动力。路线按移动代价分色，可在上限处自动截停或仅显示预警。DM 查看其他棋子的移动余量时，回合栏仍标明当前行动者。 |
-| 测距与射程 | 支持临时测距和分段路径测量。已接入三维射程判定的活动会结合棋子占地与高差计算距离。 |
-| 单体与多目标 | 可直接在三维画面中标记或追加目标。使用 Midi QOL 时，可在一次动作完整结算后自动清除目标标记。 |
-| 传送 | 迷踪步检查距离、可见性及落点空间。任意门支持不可见目的地和同行者，由 DM 核对落点与同行意愿。 |
+| Turns and movement | The turn bar shows the active combatant even when the DM inspects another token’s remaining movement. Planned routes are color-coded by movement cost. At the movement limit, the module can stop the token or display a warning. |
+| Measurement and range | Measure a straight line or a path with multiple segments. Activities that use 3D range checks account for token footprints and differences in elevation. |
+| Single and multiple targets | Mark a target or add more targets directly in 3D. With Midi QOL, target markers can clear automatically once an action resolves. |
+| Teleportation | *Misty Step* checks distance, visibility, and space at the destination. *Dimension Door* supports unseen destinations and a companion. The DM confirms the arrival point and the companion’s consent. |
 
-命中、豁免、伤害和资源消耗由 dnd5e 及当前世界配置的自动化模组处理。3DFVTT 读取结算事件，驱动人物动作、特效和声音。
+The dnd5e system and the world’s automation modules handle hits, saves, damage, and resource use. 3DFVTT uses the resulting events to play character animations, visual effects, and sounds.
 
-### 三维施法与范围判定
+### Spellcasting and areas of effect
 
-施法者可以在三维场景中放置范围模板，选择落点、旋转方向，并为支持的法术调整高度和俯仰角。二维地图保留原生模板，三维视图显示范围与棋子、墙门和楼层的空间关系。
+Place an area template in 3D, choose its origin, rotate it, and adjust its height and tilt for supported spells. The 2D map retains Foundry’s native template. The 3D view shows which tokens, walls, doors, and floors intersect the area.
 
-当前版本支持球形、圆锥、圆柱、直线和立方体范围。为保留地面覆盖范围，当前的球形模板由**上半球和向下延伸的圆柱**组成。圆锥默认从地面向上展开。启用实验性三维目标规则并满足[模组依赖](docs/install.md)后，自动选取目标时还会检查高度差及墙、门和楼板的遮挡。
+Supported shapes include spheres, cones, cylinders, lines, and cubes. To preserve ground coverage, the current sphere template combines **an upper hemisphere with a cylinder extending downward**. Cones start at ground level and open upward by default. With experimental 3D targeting enabled and the [required modules](docs/install.en.md) installed, automatic targeting also checks elevation differences and obstructions from walls, doors, and floors.
 
-| 火球术 · 爆心与范围 | 寒冰锥 · 朝向与纵深 |
+| Fireball · Center and area of effect | Cone of Cold · Direction and reach |
 | --- | --- |
-| ![以模板中心为爆心的火球术](docs/images/fireball.jpg) | ![冰棱从施法者前方向两侧展开](docs/images/ice.jpg) |
-| **灵体卫士 · 环绕施法者** | **蛛网术 · 持续区域** |
-| ![发光的灵体绕着施法者飞行](docs/images/guardians.jpg) | ![蛛网铺满指定区域](docs/images/web.jpg) |
+| ![Fireball erupting at the center of the template](docs/images/fireball.webp) | ![Ice shards spreading out in front of the caster](docs/images/ice.webp) |
+| **Spirit Guardians · Orbiting the caster** | **Web · Persistent area** |
+| ![Luminous spirits circling the caster](docs/images/guardians.webp) | ![Webbing covering the selected area](docs/images/web.webp) |
 
-### 法术特效与音效
+### Spell effects and audio
 
-[演出索引](docs/effects.md)收录 **397 项法术和 56 项职业能力**。部分法术有专属动作和特效，相近的能力也会共用一组表现。模组关联活动、聊天卡和模板的更新，按施法进度播放起手、飞行、命中和持续效果，避免同一次施法重复触发。
+The [effects index](docs/effects.md) lists **397 spells and 56 class features**. Some spells have dedicated animations and effects. Similar abilities may share effects. The module matches Activity, chat card, and template updates so that casting, travel, impact, and ongoing effects play at the right time without triggering twice.
 
-以魔法飞弹为例，杖端在施法时亮起，三道弹迹沿不同弧线飞向目标，抵达后触发命中特效。
+For *Magic Missile*, the tip of the staff lights up, three darts follow different arcs toward the target, and each triggers an impact effect on arrival.
 
-![爱丽丝挥杖，三枚飞弹飞向守卫](docs/images/missiles.gif)
+![Alice raises her staff and sends three magic missiles toward a guard](docs/images/missiles.webp)
 
-发行版包含 **639 个音频文件**。法术、攻击、脚步和风声可分组调节音量。飞行时的风声随速度和转向变化。
+The release includes **639 audio files**. Spells, attacks, footsteps, and wind have separate volume controls. Wind sounds change with speed and direction during flight.
 
-### 人物模型与动画
+### Character models and animation
 
-角色可以使用原有棋子图像、内置人物库或自定义 GLB 模型。DM 可以只修改场上的一枚棋子，也可以为角色的原型 Token 指定模型，供后续放置时使用。
+Characters can use their existing token image, a model from the built-in library, or a custom GLB. The DM can change a single token on the scene or set a model on an Actor’s prototype token for future placements.
 
-发行版包含原创角色 **爱丽丝 · 蔷薇星仪** 和 **77 个独立 NPC 模型**。爱丽丝支持待机、行走、近战、远程、施法、治疗以及五种飞行动作。所有 NPC 均支持待机和行走，其中 8 个支持近战，4 个支持施法和治疗。
+The release includes an original character, **Alice · Rose Astrolabe**, and **77 distinct NPC models**. Alice has idle, walking, melee, ranged, casting, healing, and five flight animations. All NPCs can idle and walk. Eight also support melee attacks, and four support casting and healing.
 
-| 守卫 | 教士 | 港口商贩 |
+| Guard | Cleric | Harbor merchant |
 | --- | --- | --- |
-| ![守卫的护甲与装束](docs/images/captain.jpg) | ![教士的滚边披肩](docs/images/deacon.jpg) | ![港口商人的衣饰与腰带](docs/images/mariner.jpg) |
+| ![Guard in armor](docs/images/captain.webp) | ![Cleric wearing a mantle with gold trim](docs/images/deacon.webp) | ![Harbor merchant in a belted coat](docs/images/mariner.webp) |
 
-## 君士坦丁堡
+## Constantinople
 
-![从南门方向向城里看，左侧是金角湾，右侧是外海，城市在山脊和云层下展开](docs/images/panorama.jpg)
+![Looking into Constantinople from the South Gate, with the Golden Horn on the left and the open sea on the right](docs/images/panorama.webp)
 
-完整发行版附带君士坦丁堡和圣索菲亚大教堂两张关联场景。上图从南门向城内俯瞰，左侧为金角湾，右侧为外海。
+The full release includes two connected scenes, Constantinople and Hagia Sophia. The panorama looks into the city from the South Gate, with the Golden Horn on the left and the open sea on the right.
 
-城区占地 **400 × 672 格**，每格 5 英尺，包含城墙、港口、商街、学宫和九处可进入的室内空间。大教堂使用独立场景，通过正门和两处侧门的 Foundry 区域（Region）与城区双向连接。
+The city spans **400 × 672 squares** at 5 feet per square. It includes city walls, a harbor, shopping streets, an academy, and nine accessible interiors. Hagia Sophia occupies a separate scene. Foundry Regions at its main entrance and two side doors let tokens travel in both directions between the two scenes.
 
-**城区大部分建筑和街区、大多数室内场景以及地图中的动态效果目前尚未精修。**
+**Most buildings, neighborhoods, and interiors are still works in progress, as are the map’s dynamic effects.**
 
-| 引水渠下的帆船 | 从城门向外眺望驿道与远山 |
+| Sailboats beneath the aqueduct | The road and mountains beyond the city gate |
 | --- | --- |
-| ![透过拱门看船帆和山城](docs/images/aqueduct.jpg) | ![从门楼向城外看柏树、田地和远山](docs/images/outlook.jpg) |
+| ![Sails and hillside buildings framed by an arch](docs/images/aqueduct.webp) | ![Cypresses, fields, and distant peaks seen from the gatehouse](docs/images/outlook.webp) |
 
-### 远景、昼夜与天气
+### Distant scenery, time of day, and weather
 
-城市远景包括对岸街区、山脊、田野和海面。云层移动会改变地表光影，远处的山体和建筑随天气变化呈现不同的能见度。近岸水面表现浅滩、波浪、白沫和天空反光，港内船只随波起伏。
+The view extends across the water to neighborhoods on the opposite shore, ridges, and fields. Moving clouds cast shifting shadows. Weather affects how far users can see across the hills and buildings. Near the shore, the water shows shallows, waves, foam, and reflections of the sky. Boats rise and fall with the waves.
 
-晴间多云、阴天、小雨和雷暴可以分别与白天、黄昏或夜晚组合。每位用户可在本机选择天气和时段，也可以启用昼夜同步，让光照随 Foundry 场景暗度平滑变化。
+Partly cloudy skies, overcast skies, light rain, and thunderstorms are available by day, at dusk, and at night. Each client can choose its own weather and time of day or sync the lighting to gradual changes in Foundry’s scene darkness.
 
-| 晴天的金角湾 | 雷暴中的港口 |
+| Golden Horn in clear weather | Harbor during a thunderstorm |
 | --- | --- |
-| ![帆船、栈桥和沿岸房屋](docs/images/harbour.jpg) | ![雨幕中的港口与远岸](docs/images/rain-bay.jpg) |
-| **黄昏的海湾** | **夜间的商街** |
-| ![夕阳下的港湾](docs/images/dusk.jpg) | ![摊位边亮起的灯光和居民](docs/images/night-market.jpg) |
+| ![Sailboats, piers, and waterfront houses](docs/images/harbour.webp) | ![Rain obscuring the harbor and opposite shore](docs/images/rain-bay.webp) |
+| **The bay at dusk** | **Market street at night** |
+| ![Sunset over the bay](docs/images/dusk.webp) | ![Residents gathered near illuminated stalls](docs/images/night-market.webp) |
 
-### 街区与环境居民
+### Neighborhoods and residents
 
-城区设有 **1,630 个居民布置点，使用 43 款人物外观**。客户端根据镜头位置、距离和房间选择附近的居民。行人会沿街往返，店员会在柜台后工作或招呼客人，交谈中的人物会轮流说话、点头回应。
+The city has **1,630 resident placements using 43 character designs**. Each client selects nearby residents based on camera position, distance, and room. Pedestrians walk along the streets, shopkeepers work behind counters and greet customers, and people in conversation take turns speaking and nodding.
 
-![绸庄门口正在交谈的居民、摊贩和往来的路人](docs/images/market.jpg)
+![Residents chatting outside a silk shop as vendors work and pedestrians pass](docs/images/market.webp)
 
-环境居民用于呈现街区活动，不参与战斗结算。需要角色卡、生命值或先攻的 NPC 由 DM 以原生棋子放置。环境居民与棋子位置重叠时会自动让位。
+Ambient residents step aside when they overlap a token and do not take part in combat. For NPCs that need character sheets, hit points, or initiative, the DM places standard Foundry tokens.
 
-## 场景交互与角色表现
+## Environmental interactions and character expressions
 
-### 行走和飞行对环境的影响
+### Walking and low-altitude flight
 
-人物步行时，脚边的草叶会按棋子占地向外弯折。低空飞行会在草地和树冠上留下短暂的扰动，枝叶随后回弹。贴近水面时，两道波纹沿航迹向外扩散，尾流会随转向弯曲、随高度增加而减弱。
+Grass bends away from a walking token’s footprint. Low flight briefly disturbs grass and tree canopies before the branches and leaves spring back. Skimming the water creates two diverging ripples. The wake curves as the character turns and fades as they climb.
 
-![爱丽丝贴着水面飞过，两道波纹沿航迹展开](docs/images/low-flight.gif)
+![Alice skimming the water with two ripples spreading out behind her](docs/images/low-flight.webp)
 
-| 城门外的草地 | 港口水面的尾流 |
+| Grass outside the city gate | Wake on the harbor surface |
 | --- | --- |
-| ![行走时裙摆与草地](docs/images/meadow.jpg) | ![低空飞行留下的两道尾流](docs/images/wake.jpg) |
+| ![Grass bending around a walking character’s skirt](docs/images/meadow.webp) | ![Two trails on the water after a low pass](docs/images/wake.webp) |
 
-### 雨水与排水设施
+### Rain and drainage
 
-雨天的地面会逐渐湿润，檐下与露天路面的积水程度取决于上方遮蔽。城区布置了 **156 处排水口**。管口落水、雨点和经过的人物会扰动地面积水。雨停后，水洼逐渐消退。
+The ground gets wetter as rain continues. Overhead cover determines how much water collects under eaves and on exposed streets. The city has **156 drainage outlets**. Runoff, raindrops, and passing characters disturb the puddles, which gradually recede after the rain stops.
 
-| 城门下的雨幕 | 墙根的排水口 |
+| Rain at the city gate | Drain outlet at the base of a wall |
 | --- | --- |
-| ![城门、旗帜和斜落的雨丝](docs/images/storm.jpg) | ![水从排水管流出，在地面溅开](docs/images/spout.jpg) |
+| ![Rain streaking past the gate and banners](docs/images/storm.webp) | ![Runoff splashing onto the paving stones](docs/images/spout.webp) |
 
-### 动物与机关
+### Wildlife and mechanisms
 
-南门的鸽群会在地面啄食。可见棋子靠近后，鸽子先后起飞，在城门外盘旋，等人物离开后再分批落地。
+Pigeons peck at the ground near the South Gate. When a visible token approaches, they take off one after another and circle outside the gate. They return in small groups once the character leaves.
 
-![从城门内望向驿道，鸽群受惊起飞](docs/images/gate-doves.gif)
+![Pigeons taking flight above the road outside the gate](docs/images/gate-doves.webp)
 
-学宫的日月铜盘支持两名角色协作触发。钟楼指针、水闸和水轮也会响应人物站位。[城市导览](docs/city.md)列出了机关位置、触发方式和室内入口。
+Two characters can work together to activate the bronze sun and moon discs at the academy. Clock hands, sluice gates, and waterwheels also respond to where characters stand. The [city guide in Chinese](docs/city.md) lists locations, activation conditions, and interior entrances.
 
-### 人物表情
+### Facial expressions
 
-爱丽丝支持 12 种表情预设。有权限的用户可以在本地预览表情，确认后将其保存到当前棋子。施法和治疗期间，人物暂时切换到「认真」表情，杖端晶体亮起，动作结束后恢复原来的神态。
+Alice has 12 expression presets. Users with the appropriate permissions can preview expressions locally and save one to the current token. When Alice casts a spell or heals, her expression changes to *Focused* and the crystal on her staff lights up. Her previous expression returns when the animation ends.
 
-| 浅笑 | 惊讶 | 喜悦 |
+| Smile | Surprise | Joy |
 | --- | --- | --- |
-| ![爱丽丝浅笑](docs/images/smile.jpg) | ![爱丽丝惊讶](docs/images/surprise.jpg) | ![爱丽丝喜悦](docs/images/joy.jpg) |
+| ![Alice smiling](docs/images/smile.webp) | ![Alice looking surprised](docs/images/surprise.webp) | ![Alice looking delighted](docs/images/joy.webp) |
 
-## 安装与使用
+## Installation and play
 
-**基础三维棋盘无需其他第三方 FVTT 模组。** 飞行、跨层传送、立体范围自动选取目标和战斗自动化各有独立的依赖条件，详见[安装与依赖](docs/install.md)。
+**The basic 3D tabletop requires no other Foundry modules.** Flight, teleportation between floors, automatic 3D area targeting, and combat automation have separate [dependencies](docs/install.en.md).
 
-1. 在 Foundry 设置页安装模组，进入世界后启用 **3DFVTT · 三维棋盘**。
-2. DM 在模组设置中开启「允许三维移动」，并分配棋子控制权。使用附带场景时，按 [DM 手册](docs/dm.md)执行一次导入宏。
-3. 打开场景，点击左侧棋子工具中的立方体图标进入三维视图。[玩家指南](docs/player.md)介绍镜头、移动、战斗和施法操作。
+1. [Install the module](docs/install.en.md) from Foundry Setup, enter the world, and enable **3DFVTT · 三维棋盘**.
+2. As DM, enable **Allow 3D movement** (允许三维移动) in the module settings and give players control of their tokens. To use the included scenes, run the [import macro](docs/install.en.md#import-the-included-scenes) once.
+3. Open a scene and click the cube icon under Token Controls on the left. The [player guide in Chinese](docs/player.md) covers the camera, movement, combat, and spellcasting.
 
-## 地图与人物制作
+## Creating maps and characters
 
-地图制作工具可从同一份布局生成三维建筑体块和 Foundry 墙门数据。仓库提供[君士坦丁堡南门示例](examples/constantinople/ready/)，截取原城 **40 × 44 格**的区域，保留 218 条墙门线，其中包括 4 扇门。
+The authoring tools generate 3D building shapes and Foundry wall and door data from a single layout. The [South Gate example](examples/constantinople/ready/) covers **40 × 44 squares** of Constantinople and includes 218 wall segments, four of them doors.
 
-![君士坦丁堡南门的门楼和两侧城墙](docs/images/gate.jpg)
+![The South Gate of Constantinople and the adjoining city walls](docs/images/gate.webp)
 
-[制作指南](docs/authoring.md)以南门为例，说明如何在 Blender 中建模、对齐正交底图、配置墙门并导入场景。人物部分涵盖骨架与动作、GLB 导出、棋子绑定，以及如何借助 AI 从通用 NPC 库选取模型和修改配方。
+The [authoring guide in Chinese](docs/authoring.md) uses the South Gate to demonstrate modeling in Blender, aligning an orthographic background, setting up walls and doors, and importing the scene. It also covers character rigs, animations, GLB export, assigning models to tokens, and using AI to select NPCs from the library and adjust their model recipes.
 
-## 开发计划
+## Roadmap
 
-后续版本计划优先完善三维战斗流程。
+Upcoming work focuses on combat in 3D.
 
-1. **普通攻击与结算明细**　整合目标选择、射程与掩护检查、命中率预览、掷骰、伤害和资源记录，提供可选的高地规则和 DM 裁定入口。
-2. **移动后攻击与反应**　根据装备、触及范围和剩余移动力寻找合法攻击位置，预告沿途威胁，并在借机攻击或护盾术等反应发生后重新判断后续行动。
-3. **三维施法与持续效果**　增加完整球体和任意朝向的圆锥，完善施法前的范围预览、友伤提示、豁免、反制、专注与持续区域触发，逐步减少自动结算对 Midi QOL 的依赖。
-4. **立体战术与 NPC 决策**　支持推撞、跳跃、击退和坠落。NPC 根据感知和已知位置选择行动，DM 可以确认、暂停或接管。
-5. **大型战斗**　扩展职业能力、队伍协作、士气和战术目标，增加受击反馈、可选战斗镜头与快速演出模式。
+1. **Attacks and roll details.** Bring targeting, range and cover checks, hit chances, rolls, damage, and resource tracking together. Add optional high-ground rules and let the DM intervene in rulings.
+2. **Movement, attacks, and reactions.** Find valid attack positions based on equipment, reach, and remaining movement. Warn players about threats along a route and reassess the action after reactions such as opportunity attacks or *Shield*.
+3. **3D spellcasting and ongoing effects.** Add full spheres and cones that can point in any direction. Improve area previews, friendly fire warnings, saving throws, counterspells, concentration, and triggers for persistent areas. Gradually reduce reliance on Midi QOL for automation.
+4. **Vertical tactics and NPC decisions.** Support shoving, jumping, knockback, and falling. Let NPCs choose actions based on what they can perceive and the positions they know about. The DM can approve, pause, or take control.
+5. **Large encounters.** Expand class features, teamwork, morale, and tactical objectives. Add hit feedback, an optional combat camera, and a faster animation mode.
 
-## 开发与许可
+## Development and licensing
 
-[构建与贡献](CONTRIBUTING.md) · [报告问题](https://github.com/Madokamaes/3D-FVTT/issues) · [第三方组件与素材署名](THIRD_PARTY.md)
+[Contributing and building from source (Chinese)](CONTRIBUTING.md) · [Report an issue](https://github.com/Madokamaes/3D-FVTT/issues) · [Third-party credits (Chinese)](THIRD_PARTY.md)
 
-原创代码使用 [MIT 许可](LICENSE)。模型、纹理和音频的来源与许可见各自的说明文件。
+Original code is available under the [MIT License](LICENSE). See the accompanying credits and license files for the sources and terms of models, textures, and audio.
 
-展示图与[五段短片](docs/clips.md)使用项目的 Three.js 渲染代码和发行版资源，在 RTX 4070 Laptop GPU 上以高清设置离屏录制。
+The screenshots and [five short clips](docs/clips.en.md) were captured offscreen with the project’s Three.js renderer and release assets, using the High Quality preset on an RTX 4070 Laptop GPU.

@@ -1,6 +1,6 @@
 # 地图和人物制作指南
 
-[首页](../README.md) · [DM 手册](dm.md) · [君士坦丁堡导览](city.md) · [本地构建](../CONTRIBUTING.md)
+[首页](../README.zh-CN.md) · [DM 手册](dm.md) · [君士坦丁堡导览](city.md) · [本地构建](../CONTRIBUTING.md)
 
 本指南以君士坦丁堡南门为例，介绍如何从同一份布局制作三维模型、二维底图和 Foundry 墙门。第一次制作地图时，建议先用一扇门检查比例与对齐。关门后，角色应停在门前，视线受到阻挡。打开门，角色应能沿路穿过门洞，二维与三维视图中的位置应一致。
 
@@ -8,13 +8,13 @@
 
 ## 君士坦丁堡南门示例
 
-![君士坦丁堡现有地图中的南门、双塔和门前空地](images/gate-detail.jpg)
+![君士坦丁堡现有地图中的南门、双塔和门前空地](images/gate-detail.webp)
 
 示例截取了城区内一块 **40 × 44 格**的区域，左上角的格坐标为 **(152, 577)**。两道城门之间有一段直路，西侧有仓房，东侧有小教堂。这段路上共有四扇门可供检查。
 
 | 原城南门 | 从同一片城区提取的俯视练习图 |
 | --- | --- |
-| ![两座城塔之间的通道](images/gate.jpg) | ![蓝灰色是墙，橙色是门，中央浅色带是主路](../examples/constantinople/ready/topdown.png) |
+| ![两座城塔之间的通道](images/gate.webp) | ![蓝灰色是墙，橙色是门，中央浅色带是主路](../examples/constantinople/ready/topdown.png) |
 
 ### 导入示例场景
 
@@ -87,7 +87,7 @@ node examples/constantinople/gate.mjs compile examples/constantinople/gate-layou
 
 ## 制作与导入人物模型
 
-![持杖版爱丽丝的全身、衣摆和法杖](images/alice.jpg)
+![持杖版爱丽丝的全身、衣摆和法杖](images/alice.webp)
 
 **检查站姿与骨架**　在 Blender 里把脚底放到地面，应用物体缩放，确认左右脚、肩和手腕的位置。头发、衣服和身体使用匹配的骨架。第一轮只给肩、肘、髋、膝几个关节摆大姿势，看看腋下有没有拉裂，长裙在迈步时会不会穿腿，手里的道具有没有跟着手腕。
 
@@ -118,7 +118,7 @@ await selected[0].document.update({
 
 | 守卫 `captain-watch` | 教士 `deacon` | 商贩 `mariner` |
 | --- | --- | --- |
-| ![守卫的衣装与护甲](images/captain.jpg) | ![教士的披肩和衣纹](images/deacon.jpg) | ![商贩的服装和腰带](images/mariner.jpg) |
+| ![守卫的衣装与护甲](images/captain.webp) | ![教士的披肩和衣纹](images/deacon.webp) | ![商贩的服装和腰带](images/mariner.webp) |
 | 近战和巡逻 | 施法和治疗 | 港边的日常活动 |
 
 ### 根据岗位和动作需求让 AI 筛选模型

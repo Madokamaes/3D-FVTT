@@ -1,6 +1,6 @@
 # 开发与贡献
 
-[首页](README.md) · [地图和人物](docs/authoring.md) · [素材许可](THIRD_PARTY.md)
+[首页](README.zh-CN.md) · [地图和人物](docs/authoring.md) · [素材许可](THIRD_PARTY.md)
 
 ## 本地构建
 

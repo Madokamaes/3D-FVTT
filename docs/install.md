@@ -1,6 +1,6 @@
 # 安装与依赖
 
-[首页](../README.md) · [DM 开局](dm.md) · [玩家操作](player.md)
+[English](install.en.md) · **简体中文** · [首页](../README.zh-CN.md) · [DM 开局](dm.md) · [玩家操作](player.md)
 
 3DFVTT 面向 **Foundry VTT v13 和 dnd5e 5.x**，当前版本以 FVTT 13.351 和 dnd5e 5.2.5 为开发基准。基础三维棋盘无需额外安装其他 FVTT 模组。飞行、三维范围自动选取目标等功能所需的模组见下表。
 
