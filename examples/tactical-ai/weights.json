@@ -1,0 +1,22 @@
+{
+  "harm": -0.1,
+  "remove": 0.8167,
+  "deny": -0.5,
+  "rescue": 0.324,
+  "resource": 0.72,
+  "finish": 0.3468,
+  "focus": 0.722,
+  "urgency": 0.5718,
+  "support": -0.0942,
+  "exposure": 0.0829,
+  "trade": 0.19,
+  "survival": -0.3,
+  "look": 0.54,
+  "safety": 0.52,
+  "break": -0.4731,
+  "advance": 0.7257,
+  "guard": 0.06,
+  "spacing": 0.55,
+  "preventReturn": 0.0575,
+  "triage": 0.4594
+}

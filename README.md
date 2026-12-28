@@ -12,6 +12,8 @@ Guides in Chinese · [DM guide](docs/dm.md) · [Player guide](docs/player.md) ·
 
 ![Daylight filters through the dome of Hagia Sophia onto rings of lights above the nave](docs/images/rings.webp)
 
+[Tactical AI example](examples/tactical-ai/README.md) · Run a four-unit encounter offline and see how cover, initiative and healing change target selection.
+
 ## Features
 
 ### Synchronized 2D and 3D views
