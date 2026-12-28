@@ -6,9 +6,9 @@ import {discharge} from './vfx-matter.js';
 import {wave} from './vfx-gesture.js';
 import {axisOf} from './vfx-weather.js';
 
-function lightning(x){
+export function lightning(x){
   const {k,g,r,c}=x;
-  const height=Math.min(3.28,1.86+r*.32);
+  const height=x.height??Math.min(3.28,1.86+r*.32);
   // Nested slices through a moving density field. Fade the overhead bank
   // when looking down, so the visible actors below remain unobscured.
   const slices=k.economy?4:8;
@@ -44,11 +44,17 @@ function lightning(x){
       return vec4(col,a*${k.economy?'.57':'.34'});
     }`,2,true);
   life(k,cloud,.013,.33);
+  stormBanks(k,g,r,height,c);
   const top=new T.Vector3(0,height-.05,0);
   discharge(k,g,c,top,new T.Vector3(0,.034,0),.393,.216,.62,.081);
   for(let i=0;i<3;i++){
     const p=new T.Vector3(...polar(i*2.094+.37,r*.74,.071));
     discharge(k,g,c,new T.Vector3(0,.17,0),p,.519+.019*i,.065,.21,.071);
+  }
+  for(let i=0;i<5;i++){
+    const a=i*2.4;
+    discharge(k,g,c,new T.Vector3(0,height*(.63+.05*i),0),
+      new T.Vector3(...polar(a,r*(.52+.3*k.rng()),height*(.13+.41*k.rng()))),.42+.037*i,.113,.31,.033);
   }
   shine(x,[0,height-.274,0],1.46,.461);
   shine(x,[0,.22,0],2.08,.554);
@@ -67,6 +73,35 @@ function lightning(x){
       a=sin(s*3.14159)*uv.x;
       gl_Position=projectTrace(modelViewMatrix*vec4(q,1.));
     }`,`varying float a;vec4 paint(){return vec4(hot,.49*a);}`),.32,.69);
+}
+
+// Billows occupy several depths around the storm lip. Their edges diffuse
+// into the overhead volume so shallow views cannot see a stack of slices.
+export function stormBanks(k,g,r,height,c){
+  const geo=sheets(k.economy?16:31,1,1,(u,v,i)=>{
+    const d=.76*Math.sqrt((i*.613)%1);
+    return polar(i*2.4,d*r,height-.21*d+.11*Math.sin(i*5.13));
+  });
+  const bank=layer(k,g,'storm-scud',geo,c,`
+    attribute float piece;uniform float size;varying vec3 st;
+    void main(){
+      vec3 p=position;
+      p.xz*=smoothstep(-.05,.46,age);
+      vec4 mv=modelViewMatrix*vec4(p,1.);
+      mv.xy+=(uv-.5)*vec2(size,size*.59)*(.76+.21*cos(piece*4.11+age*1.21));
+      st=vec3(uv-.5,piece);gl_Position=projectTrace(mv);
+    }`,`varying vec3 st;
+    vec4 paint(){
+      vec2 p=st.xy;
+      vec2 a=p*.78+vec2(st.z*.17,.13*age);
+      float n=texture2D(flowTex,a).r*.71+texture2D(flowTex,2.7*a).r*.29;
+      float shade=smoothstep(.03,.51,.54+n*.47-length(p)*1.7);
+      float pulse=exp(-sq((age-.467)*24.))+.73*exp(-sq((age-.616)*34.));
+      vec3 col=mix(vec3(.011,.02,.052),hot*.49,n*n*(.82+p.y)+.62*pulse);
+      return vec4(col,.53*shade*(1.-smoothstep(.35,.49,length(p))));
+    }`,2,true);
+  bank.material.uniforms.size={value:Math.min(3,r*.94)};
+  life(k,bank,.01,.39);
 }
 
 function whirlpool(x){

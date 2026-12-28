@@ -7,8 +7,10 @@ const midiModule = game => game?.modules?.get?.("midi-qol");
 const report = (mode, libWrapper, warnings = []) => ({ mode, libWrapper, warnings });
 
 export function getMidiRangeHealth({ game } = {}) {
-  const mod = midiModule(game), api = mod?.api ?? globalThis.MidiQOL;
-  if (!mod?.active || !api) return report("inactive", false, ["Midi-QOL 未启用"]);
+  const mod = midiModule(game);
+  if (!mod?.active) return report("inactive", false);
+  const api = mod.api ?? globalThis.MidiQOL;
+  if (!api) return report("inactive", false, ["旧版兼容模式缺少 Midi 射程 API"]);
   return installed.get(api)?.health ?? (typeof api.fvtt3dCheckRange === "function"
     ? report("legacy-patch", false, ["旧补丁可独立执行射程判断"])
     : report("inactive", false, ["三维射程适配器尚未安装"]));

@@ -1,5 +1,9 @@
 import { pointDistance } from './continuous-range.js';
+import { ambush } from './combat-opening.js';
+import { hasteEffect } from './haste-state.js';
+import { turnChoice,moveLocked } from './combat-turn-choice.js';
 import { findNearestReachablePoint } from './path-smoothing.js';
+import { movementWalls,wallCosts,wallHistory } from './spell-barriers.js';
 
 export const MOVEMENT_COLORS = Object.freeze({normal:0x33bc4e, double:0xf1d836, triple:0xe72124});
 const EPS = 1e-6;
@@ -50,12 +54,19 @@ function rulesFor(context, doc) {
 
 function segmentCost(distance, point, movement, action) {
   const mode = point.action ?? action;
-  if (mode === 'teleport' || mode === 'displace') return 0;
+  if (mode === 'teleport' || mode === 'displace' || mode === 'fvtt3d-force' || mode === 'fvtt3d-vault') return 0;
   const ignored = movement.ignoredDifficultTerrain;
   const terrain = point.terrain;
-  const ignores = ignored === true || ['all',terrain?.magical ? 'magical' : 'nonmagical',mode]
-    .some(key => ignored?.has?.(key) || ignored?.includes?.(key));
-  const difficult = terrain?.difficultTerrain || terrain?.difficult || terrain?.difficulty >= 2 || point.difficultTerrain;
+  // D&D5e has already filtered each Region by immunity when producing
+  // TerrainData5e. The combined result no longer carries the magical flag.
+  const ignoresType = key => ignored?.has?.(key) || ignored?.includes?.(key);
+  const ignores = ignored === true || ignoresType('all') || ignoresType(mode) ||
+    ((!terrain?.difficultTerrain || typeof terrain.magical === 'boolean') &&
+      ignoresType(terrain?.magical ? 'magical' : 'nonmagical'));
+  // Core Region multipliers (e.g. Plant Growth) are independent of the
+  // dnd5e difficult-terrain flag. Ignoring difficult terrain removes only +1.
+  const difficult = terrain?.difficultTerrain || terrain?.difficult ||
+    (terrain?.difficultTerrain==null && terrain?.difficulty===2) || point.difficultTerrain;
   const posture = mode === 'crawl' || mode === 'climb' || (mode === 'swim' && !movement.swim) ? 2 : 1;
   const difficulty = Math.max(difficult ? 2 : 1,terrain?.difficulty ?? 1);
   const cost = distance * posture * (ignores && difficult ? Math.max(1,difficulty-1) : difficulty);
@@ -72,6 +83,31 @@ function nativeCost(token, path) {
     const cost = measurement?.cost ?? measurement?.waypoints?.at(-1)?.cost;
     return typeof cost === 'number' && cost >= 0 ? cost : null;
   } catch { return null; }
+}
+
+// Use the same terrain boundaries and cost function in every branch of an
+// attack-position search. Movement history is common to all branches.
+export function movementEdgeCost(context, doc) {
+  const movement = rulesFor(context, doc);
+  const walls=movementWalls(context);
+  if (!movement) throw Error('无法确认本回合移动力');
+  const { canvas } = context, grid = canvas.scene.grid;
+  const token = doc.object ?? canvas.tokens.get(doc.id), full = publicGeometry(context);
+  const action = doc.movementAction ?? 'walk';
+  const point = p => ({ width:doc.width, height:doc.height, shape:doc.shape, ...p, action:p.action ?? action });
+  return (from,to) => {
+    const edge = [point(from), point(to)];
+    const path = full && token.createTerrainMovementPath ? token.createTerrainMovementPath(edge,{preview:true}) : edge;
+    if (path.length < 2) return Infinity;
+    let cost = 0;
+    for (let i=1;i<path.length;i++) {
+      const a = path[i-1], b = path[i], distance = pointDistance(a,b,grid);
+      cost += (grid.type === 0 && full ? nativeCost(token,[{...a,cost:0},b]) : null)
+        ?? segmentCost(distance,b,movement,action);
+      if (walls.length) for (const [l,r,n] of wallCosts(walls,doc,a,b,b.action??action)) cost+=distance*(r-l)*n;
+    }
+    return cost;
+  };
 }
 
 // Foundry can store intermediate grid centers (including snapped elevation)
@@ -102,16 +138,36 @@ function* continuousEdges(grid,startPoint,points) {
   }
 }
 
+const movementAction = (doc,mode) => mode === 'ground' ? doc.movementAction ?? 'walk' : mode;
+
 function readBudget(context, doc, movement, movementMode, action, pendingCost) {
   const {canvas} = context, grid = canvas.scene.grid;
-  action ??= movementMode === 'ground' ? doc.movementAction ?? 'walk' : movementMode;
+  action ??= movementAction(doc,movementMode);
   const speedKey = action === 'crawl' ? 'walk' : action;
   const raw = movement[speedKey] || (['climb','swim'].includes(speedKey) ? movement.walk : 0);
   const feet = ['ft','feet','foot','尺','英尺'], meters = ['m','meter','meters','米'];
   const conversion = feet.includes(movement.units) && meters.includes(grid.units) ? .3
     : meters.includes(movement.units) && feet.includes(grid.units) ? 1/.3 : 1;
-  const speed = Number.isFinite(raw) ? Math.max(0,raw)*conversion : 0;
-  const history = doc.movementHistory ?? [];
+  const combat=context.game.combat, active=combat?.combatant;
+  const record=active?.tokenId===doc.id && combat?.flags?.['fvtt-browser-3d']?.attacks?.[active?.id];
+  const own=record && record.token===doc.id && record.round===combat.round ? record : null;
+  const haste=hasteEffect(combat,doc.actor,doc.id)?.key, lethargic=haste==='haste-lethargy';
+  const stride=raw>0 && speedKey==='walk' && ambush(combat,doc)?(meters.includes(grid.units)?3:10):0;
+  // Native movement is already doubled. Only the first-round Ranger
+  // increase is calculated outside the actor's prepared speeds.
+  // Modes with no configured speed can otherwise be treated as unlimited
+  // in free movement. A transformed creature has an explicit zero instead.
+  let restricted=moveLocked(turnChoice(combat,doc,own));
+  for (const e of doc.actor?.effects?.values?.()??[]) {
+    const f=e.flags?.['fvtt-browser-3d'];
+    if (!f || e.disabled || e.isSuppressed) continue;
+    if (f.casterBuff==='feign-death' || f.technique?.key==='gaseous-form' &&
+        f.technique.combat===combat.id && (speedKey!=='fly' || !(raw>0))) {restricted=true;break;}
+  }
+  const base = !lethargic && !restricted && Number.isFinite(raw) ? Math.max(0,raw)*conversion+stride*(haste==='haste'?2:1) : 0;
+  const speed = base * (1+Math.min(own?.hasted==='dash'?4:3,Math.max(0,own?.mobility ?? 0)));
+  const path = doc.movementHistory ?? [], clock=own?.timeStop;
+  const history=clock?.historyFrom>1 && clock.historyFrom<=path.length ? path.slice(clock.historyFrom-1) : path;
   const token = doc.object ?? canvas.tokens?.get?.(doc.id);
   let historyCost = null;
   if (grid.type === 0 && history.length > 1) {
@@ -130,9 +186,10 @@ function readBudget(context, doc, movement, movementMode, action, pendingCost) {
       }
     }
   }
+  historyCost+=Math.max(0,wallHistory(combat,doc)-(clock?.wall??0))+(clock?.prior??0);
   pendingCost = Number.isFinite(pendingCost) ? Math.max(0,pendingCost) : 0;
-  const usedCost = historyCost + pendingCost;
-  return {speed, historyCost, pendingCost, usedCost, remaining:Math.max(0,speed-usedCost),
+  const usedCost = historyCost + pendingCost + (own?.standing ?? 0) + (own?.vaultCost ?? 0) + (own?.transitCost ?? 0);
+  return {speed, baseSpeed:base, historyCost, pendingCost, usedCost, remaining:Math.max(0,speed-usedCost),lethargic,restricted,
     action, units:grid.units ?? '', inCombat:true, colorTiers:MOVEMENT_COLORS};
 }
 
@@ -146,17 +203,22 @@ const interpolate = (from,to,t) => t >= 1 ? to : {...to,
   elevation:(from.elevation ?? 0)+((to.elevation ?? from.elevation ?? 0)-(from.elevation ?? 0))*t};
 
 export function evaluatePathBudget(context, doc, startPoint, pathPoints, {
-  movementMode='ground', pendingCost=0, limitMode='clamp', forceOverLimit=false, canStand=null, recorded=false
+  movementMode='ground', pendingCost=0, limitMode='clamp', forceOverLimit=false, canStand=null, gradePoint=null, flightPoint=null, recorded=false, costOnly=false
 } = {}) {
   const movement = rulesFor(context,doc);
   if (!movement) return null;
-  const budget = readBudget(context,doc,movement,movementMode,undefined,pendingCost);
+  // Buffered corners need only their own cost. The caller accounts for
+  // committed history once, when budgeting the new leg.
+  const budget = costOnly ? {action:movementAction(doc,movementMode),usedCost:0}
+    : readBudget(context,doc,movement,movementMode,undefined,pendingCost);
   const {speed,usedCost,remaining} = budget;
   const full = publicGeometry(context), grid = context.canvas.scene.grid;
   const token = doc.object ?? context.canvas.tokens?.get?.(doc.id);
   const segments = [], path = [];
+  const walls=movementWalls(context);
   let totalCost = usedCost, totalDistance = 0, clamped = false;
-  const enforce = budget.inCombat && speed > 0 && limitMode === 'clamp' && forceOverLimit !== true;
+  const limited = budget.lethargic || budget.restricted || speed > 0 || budget.action === 'walk' && movement.walk === 0;
+  const enforce = budget.inCombat && limited && limitMode === 'clamp' && forceOverLimit !== true;
   for (const {from,end,samples} of continuousEdges(grid,startPoint,pathPoints)) {
     // Ask for terrain boundaries on the real edge, never for intermediate
     // square-grid measurement centers. Keep the original navigable waypoints.
@@ -169,13 +231,20 @@ export function evaluatePathBudget(context, doc, startPoint, pathPoints, {
       const {distance} = measureRulerSegment(context,doc,a,b);
       totalDistance += distance;
       const recordedCost = recorded && grid.type === 0 && Number.isFinite(b.cost) ? b.cost : null;
-      const cost = recordedCost ?? (grid.type === 0 && full ? nativeCost(token,[{...a,cost:0},b]) : null)
+      const baseCost = recordedCost ?? (grid.type === 0 && full ? nativeCost(token,[{...a,cost:0},b]) : null)
         ?? segmentCost(distance,b,movement,budget.action);
+      const extra=walls.length ? wallCosts(walls,doc,a,b,b.action??budget.action) : null;
+      if (!extra?.length) charge(a,b,baseCost);
+      else for (const [l,r,n] of extra)
+        charge(l?interpolate(a,b,l):a,r===1?b:interpolate(a,b,r),(baseCost+distance*n)*(r-l));
+    }
+    function charge(a,b,cost) {
       const before = totalCost;
       totalCost += cost;
+      if (costOnly) return;
       if (enforce && !clamped && totalCost > speed + EPS) {
         clamped = true;
-        if (remaining > EPS && end.linkId == null && (end.stairId || movementMode !== 'ground'
+        if (remaining > EPS && end.linkId == null && (end.stairId || end.graded && gradePoint || movementMode !== 'ground'
           || (end.elevation === from.elevation && (from.levelId == null || from.levelId === end.levelId)))) {
           cut = interpolate(a,b,Math.max(0,(speed-before)/cost));
         }
@@ -192,20 +261,33 @@ export function evaluatePathBudget(context, doc, startPoint, pathPoints, {
         prior = to; cumulative = next;
       }
     }
+    if (costOnly) continue;
     if (!clamped) path.push(end);
     else if (cut) {
-      // Persist the last affordable whole pixel along a continuous staircase.
-      // Recompute its elevation on the same grade, including on descents.
-      if(end.stairId){
+      const snap = end.stairId ? flightPoint : end.graded ? gradePoint : null;
+      if (snap) {
+        // A sloped street has a legal landing between grid centres. Use
+        // the true height at the native pixel, never a floating midpoint.
+        const allowance = measureRulerSegment(context,doc,from,cut).distance;
+        const fits = p => {
+          if (p === from) return true;
+          const landing = snap(from,{...p,stairId:end.stairId});
+          return landing && measureRulerSegment(context,doc,from,landing).distance <= allowance+EPS;
+        };
+        const p = findNearestReachablePoint(from,cut,fits,{steps:12});
+        cut = p && p !== from ? snap(from,{...p,stairId:end.stairId}) ?? from : from;
+      } else if(end.stairId){
+        // Truncate toward the affordable pixel, including on descents.
         const axis=Math.abs(end.y-from.y)>=Math.abs(end.x-from.x)?'y':'x';
         const span=end[axis]-from[axis];
         const n=span>0?Math.floor(cut[axis]+EPS):Math.ceil(cut[axis]-EPS);
         cut=interpolate(from,end,span?Math.max(0,(n-from[axis])/span):0);
       }
       if(measureRulerSegment(context,doc,from,cut).distance>EPS)
-        path.push({...end,x:cut.x,y:cut.y,elevation:cut.elevation});
+        path.push({...end,x:cut.x,y:cut.y,elevation:cut.elevation,...(cut.levelId!=null?{levelId:cut.levelId}:{})});
     }
   }
+  if (costOnly) return {cost:totalCost};
   if (clamped && remaining <= EPS) path.length = 0;
   if (clamped && full && canStand) {
     while (path.length && !canStand(path.at(-1))) {
@@ -227,7 +309,7 @@ export function evaluatePathBudget(context, doc, startPoint, pathPoints, {
     }
   }
   nativeEnd = nativeEnd && {x:Math.round(nativeEnd.x),y:Math.round(nativeEnd.y),elevation:nativeEnd.elevation};
-  const overLimit = speed > 0 && totalCost > speed + EPS;
+  const overLimit = limited && totalCost > speed + EPS;
   // A link may leave some allowance unused when its far landing is unaffordable.
   const acceptedDistance = path.reduce((sum,to,i)=>sum+measureRulerSegment(context,doc,i ? path[i-1] : startPoint,to).distance,0);
   let distanceLeft = acceptedDistance, acceptedCost = 0;

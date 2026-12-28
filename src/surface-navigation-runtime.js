@@ -1,4 +1,4 @@
-import { stairAt, stairStride } from './switchback.js';
+import { flightPixel, stairAt, stairStride } from './switchback.js';
 import { movementSegmentVisible } from './movement-budget.js';
 import { findNearestReachablePoint } from './path-smoothing.js';
 import { routeCandidate } from './route-candidate.js';
@@ -46,7 +46,7 @@ function permitted(doc, user) {
   try { return doc.canUserModify?.(user, 'update') === true; } catch { return false; }
 }
 
-function planNativeRoute(context, doc, nav, source, destination, action, { preview = false, runSearch, traversed = false } = {}) {
+function planNativeRoute(context, doc, nav, source, destination, action, { preview = false, runSearch, traversed = false, directional = false } = {}) {
   const from = nativeSurfacePosition(nav, source), to = nativeSurfacePosition(nav, destination);
   const object = doc.object ?? context.canvas?.tokens?.get?.(doc.id);
   const config = (context.CONFIG ?? globalThis.CONFIG)?.Token?.movement?.actions;
@@ -66,6 +66,13 @@ function planNativeRoute(context, doc, nav, source, destination, action, { previ
       if (!canTraverse(from, point)) fail('移动途中通路已变化，请重新选择落点');
       return [point];
     }
+    // WASD describes a direction. A blocked key must never start a city-wide
+    // search, nor reuse a mouse detour to the cell on the other side.
+    if (directional) {
+      const points = straightSurfaceRoute(nav,from,to,action);
+      if (!points.every((p,i)=>canTraverse(points[i-1] ?? from,p))) fail('没有找到沿当前方向的通路');
+      return points;
+    }
     const scene = context.canvas.scene;
     // Without live document hooks (e.g. a standalone preview) keep the
     // conservative stamp. Document update guards never reuse preview routes.
@@ -81,7 +88,9 @@ function planNativeRoute(context, doc, nav, source, destination, action, { previ
       if (candidate) candidate.save(route);
     }
   } else {
-    route = nav.stairs?.length && !traversed ? findSurfacePath(nav,from,to,{action,straightOnly:true})
+    const stairRoute=nav.stairs?.length&&(!nav.annex || stairAt(nav.stairs,from)||stairAt(nav.stairs,to)||
+      to.surfaceTarget&&from.elevation!==to.elevation);
+    route = stairRoute && !traversed ? findSurfacePath(nav,from,to,{action,straightOnly:true})
       : nav.terrain && !traversed ? straightSurfaceRoute(nav, from, to, action)
       : [planSurfaceSegment(nav, from, to, { action })];
     if (route.some(p => p.action === 'climb') && !canClimb) fail('当前规则系统未提供原生攀爬动作，不能使用此梯子');
@@ -100,6 +109,32 @@ export function surfaceStandingCheck(context,doc) {
       const landing = nativeSurfacePosition(nav,{...point,x:Math.round(point.x),y:Math.round(point.y),width:doc.width,height:doc.height});
       return surfaceHeightEqual(surfaceSupport(nav,landing).elevation,point.elevation);
     } catch { return false; }
+  };
+}
+
+// Use the same rounded slope landing for drag previews and actual travel.
+// A masked client can only resample its own visible straight step.
+export function surfaceBudgetChecks(context,doc,goal) {
+  if (!goal.surfacePath || goal.aerialRoute || goal.nativeFlight) return null;
+  let nav;
+  return {
+    canStand:surfaceStandingCheck(context,doc),
+    flightPoint:goal.stairRoute && mapValue(context.canvas.scene)?.stairs?.some(d=>d.path) ? (from,p) => {
+      if (!fullGeometry(context) && !movementSegmentVisible(context,doc,from,p)) return null;
+      nav ??= readSurfaceNavigation(context.canvas.scene,context.canvas.dimensions,context.geometryCache);
+      const q=flightPixel(nav,p,doc);
+      return q && (fullGeometry(context) || movementSegmentVisible(context,doc,from,q)) ? q : null;
+    } : null,
+    gradePoint(from,p) {
+      const q = {...p,x:Math.round(p.x),y:Math.round(p.y),width:doc.width,height:doc.height};
+      if (!fullGeometry(context) && (!goal.visibleSurface || !movementSegmentVisible(context,doc,from,q))) return null;
+      nav ??= readSurfaceNavigation(context.canvas.scene,context.canvas.dimensions,context.geometryCache);
+      if (!nav?.terrain) return null;
+      try {
+        const support = surfaceSupport(nav,nativeSurfacePosition(nav,q));
+        return support.graded ? {...q,elevation:support.elevation} : null;
+      } catch { return null; }
+    }
   };
 }
 
@@ -130,7 +165,7 @@ function surfacePixelLanding(nav, point) {
 
 /** 3D action adapter. Unknown maps and explicit free/flying modes retain the
  * existing action. Hidden geometry is not inspected during hover previews. */
-export function surfaceMoveDestination(context, doc, destination, { preview = false, origin, runSearch, keyboard, stairHeading } = {}) {
+export function surfaceMoveDestination(context, doc, destination, { preview = false, origin, runSearch, keyboard, stairHeading, live = false } = {}) {
   if (context.surfaceNavigationSupported === false && mapValue(context.canvas?.scene ?? {})?.enabled === true)
     fail('当前 FVTT 版本或其他模组不允许安全接入高度导航，请关闭此场景的地形导航后使用原生移动');
   if (free(doc) || !GROUND_ACTIONS.has(doc.movementAction ?? 'walk')) {
@@ -138,54 +173,67 @@ export function surfaceMoveDestination(context, doc, destination, { preview = fa
     return Number.isFinite(elevation) ? { ...destination, elevation } : destination;
   }
   const masked=!fullGeometry(context);
-  const hasStairs=mapValue(context.canvas?.scene??{})?.stairs?.length;
-  if (masked && (preview || (!destination.surfaceTarget&&!hasStairs))) return destination;
+  if (masked && preview) return destination;
+  const source = origin ?? sourcePosition(doc);
+  const raw=mapValue(context.canvas?.scene??{}),a=raw?.district;
+  const nearby=p=>p.x>=(a.x-3)*raw.grid.size&&p.x<(a.x+a.columns+2)*raw.grid.size&&
+    p.y>=(a.y-3)*raw.grid.size&&p.y<(a.y+a.rows+2)*raw.grid.size;
+  const hasStairs=raw?.stairs?.length&&(!a||nearby(source)||nearby(destination));
+  // The local controller may follow the grade of its own visible straight
+  // command. Never search alternatives or expose the map to a masked preview.
+  const visibleStep = masked && live && !context.gmVisionPreview
+    && movementSegmentVisible(context,doc,source,destination);
+  if (masked && !destination.surfaceTarget && !hasStairs && !visibleStep) return destination;
   const nav = readSurfaceNavigation(context.canvas?.scene, context.canvas?.dimensions, context.geometryCache);
   if (!nav) return destination;
-  const source = origin ?? sourcePosition(doc);
   if (sourceIsFree(nav, source)) return { ...destination, elevation: source.elevation };
   const action = doc.movementAction ?? 'walk';
   let end = surfacePixelLanding(nav, {...source,...destination});
   const from=nativeSurfacePosition(nav,source), to=nativeSurfacePosition(nav,end);
   const stride=keyboard&&!destination.surfaceTarget&&stairStride(nav,from,to,stairHeading);
   if(keyboard&&!destination.surfaceTarget&&!stride&&stairAt(nav.stairs,to))
-    fail('请从本层红毯朝梯道前进');
+    fail('请从本层楼梯入口朝梯道前进');
   if(stride) end=surfacePixelLanding(nav,{...source,...nativeSurfaceWaypoint(nav,stride),surfaceTarget:true});
-  if(masked&&hasStairs&&!destination.surfaceTarget&&!stride&&!stairAt(nav.stairs,from)&&!stairAt(nav.stairs,to))return destination;
+  if(masked&&hasStairs&&!destination.surfaceTarget&&!stride&&!stairAt(nav.stairs,from)&&!stairAt(nav.stairs,to)&&!visibleStep)return destination;
   if(masked&&hasStairs&&!movementSegmentVisible(context,doc,source,end))fail('楼梯落点超出了当前视野');
   if(!keyboard&&!destination.surfaceTarget&&stairAt(nav.stairs,from)&&!stairAt(nav.stairs,to)){
     const hit=stairAt(nav.stairs,from);
-    end.elevation=hit.s<=hit.d.bend+1?hit.d.low:hit.d.high;
+    end.elevation=hit.s<=hit.d.length/2?hit.d.low:hit.d.high;
     end.surfaceTarget=true;
   }
   function fallback(error) {
     // Retain errors from cancellation, invalid maps, unavailable actions or a
     // different floor. Only a public same-floor blocked edge can be shortened.
-    if (!fullGeometry(context) || destination.surfaceTarget || !/没有找到|不可站立|站立面|不同高度|实际地图边界/.test(error.message)) throw error;
+    if ((!fullGeometry(context) && !visibleStep) || destination.surfaceTarget || !/没有找到|不可站立|站立面|不同高度|实际地图边界|坡道边界|越过屋檐|高差不能|高度断层/.test(error.message)) throw error;
     const valid = p => {
       try {
-        return planNativeRoute(context,doc,nav,source,p,action,{traversed:true})[0]?.elevation === source.elevation;
+        const edge = planNativeRoute(context,doc,nav,source,p,action,{traversed:true})[0];
+        return edge?.graded || edge?.elevation === source.elevation;
       } catch { return false; }
     };
-    const point = findNearestReachablePoint(source,end,p=>valid(p) && valid({...p,x:Math.round(p.x),y:Math.round(p.y)}));
-    if (!point || point === source) throw error;
+    const rounded = p=>({...p,x:Math.round(p.x),y:Math.round(p.y)});
+    const near = findNearestReachablePoint(source,end,p=>valid(rounded(p)),{
+      steps:Math.ceil(Math.log2(Math.max(1,Math.abs(end.x-source.x),Math.abs(end.y-source.y))))+2
+    });
+    if (!near) throw error;
+    const point = rounded(near);
     return complete(planNativeRoute(context,doc,nav,source,point,action,{traversed:true}),true);
   }
   try {
-    const plans = planNativeRoute(context,doc,nav,source,end,action,{preview,runSearch});
+    const plans = planNativeRoute(context,doc,nav,source,end,action,{preview,runSearch,directional:keyboard && !destination.surfaceTarget && !stride});
     if (runSearch) return Promise.resolve(plans).then(plans=>complete(plans),fallback);
     return complete(plans);
   } catch (error) { return fallback(error); }
   function complete(plans,truncated = false) {
     if (!plans.length) return { ...destination, elevation: source.elevation };
     const surfacePath = plans.map((p, i) => ({ ...nativeSurfaceWaypoint(nav,p),
-      ...(p.stairId ? {stairId:p.stairId} : {}),
+      ...(p.stairId ? {stairId:p.stairId} : {}), ...(p.graded ? {graded:true} : {}),
       ...(p.levelId != null ? {levelId:p.levelId} : {}), ...(p.linkId != null ? {linkId:p.linkId} : {}),
       checkpoint:i === plans.length-1 }));
     const stairs=surfacePath.some(p=>p.stairId);
     if(masked&&stairs&&surfacePath.some((p,i)=>!movementSegmentVisible(context,doc,surfacePath[i-1]??source,p)))
       fail('请选择当前可见的梯段');
-    return { ...destination,...(stairs?{stairRoute:true}:{}),
+    return { ...destination,...(stairs?{stairRoute:true}:{}), ...(visibleStep ? {visibleSurface:true} : {}),
       ...(stride?{stairHeading:stride.stairHeading,stairExit:stride.stairExit}:{}), ...surfacePath.at(-1), ...(truncated ? {truncated:true} : {}), surfacePath,
     surfaceWallsChecked: fullGeometry(context) && typeof (doc.object ?? context.canvas?.tokens?.get?.(doc.id))?.checkCollision === 'function' };
   }
@@ -217,7 +265,12 @@ export function prepareSurfaceUpdate(context, doc, changed, options, user) {
   if (context.game?.user?.id !== user?.id || !context.game?.ready || !context.game?.socket?.connected
     || !context.canvas?.ready || !permitted(doc, user)) fail('地形导航需要当前用户的原生棋子修改权限与已连接场景');
   if (doc.rendered !== true || !doc.object || doc.object.isPreview) fail('原二维棋盘尚未准备好，不能验证地形与原生墙体');
-  const nav = readSurfaceNavigation(scene, context.canvas.dimensions);
+  // The live hook registry revokes this exact compiled surface on scene,
+  // grid, ownership or geometry changes. Standalone callers have no such
+  // contract and keep the full before/after document comparison.
+  const cache = context.geometryCache;
+  const live = cache?.scene === scene && cache.stamp && !cache.invalid ? cache : null;
+  const nav = readSurfaceNavigation(scene, context.canvas.dimensions,live);
   if (!configurationPlacement && sourceIsFree(nav, source)) return null;
   const plans = [], native = [];
   const nativeLanding = surface => {
@@ -233,7 +286,8 @@ export function prepareSurfaceUpdate(context, doc, changed, options, user) {
     if (configurationPlacement) {
       plan = { ...nativeSurfacePosition(nav, requested), elevation: surfaceSupport(nav, nativeSurfacePosition(nav, requested), {placement:true}).elevation, action: 'displace' };
     } else {
-      const route = planNativeRoute(context, doc, nav, previous, requested, actions[i], {traversed:options.fvtt3dContinuous === true});
+      const route = planNativeRoute(context, doc, nav, previous, requested, actions[i],
+        {traversed:options.fvtt3dContinuous === true || options.fvtt3dCheckedRoute === true});
       if ((nav.terrain||nav.stairs?.length) && native.length + route.length > 2048) fail('坡道过长，请分段移动');
       for (const intermediate of route.slice(0, -1)) {
         const point = { ...nativeLanding(intermediate), width: source.width, height: source.height, shape: source.shape, checkpoint: false };
@@ -245,7 +299,8 @@ export function prepareSurfaceUpdate(context, doc, changed, options, user) {
       explicit: waypoints[i].explicit === true, checkpoint: waypoints[i].checkpoint === true || i === waypoints.length - 1 };
     plans.push({ from: previous, to: point }); native.push(point); previous = point;
   }
-  const guard = { scene, nav, documentStamp: stamp(doc), mapStamp: mapStamp(scene, context.canvas.dimensions), plans,
+  const guard = { scene, nav, documentStamp: stamp(doc), live, revision:live?.routeRevision,
+    mapStamp: live ? null : mapStamp(scene, context.canvas.dimensions), plans,
     configurationPlacement, userId: user.id };
   options.movement = { ...options.movement, [doc.id]: { ...instruction, waypoints: native,
     method: instruction?.method ?? 'api',
@@ -273,7 +328,9 @@ export function validateSurfaceUpdate(context, doc, changed, options, guard) {
   if (!guard) return true;
   if (context.canvas?.scene !== guard.scene || context.game?.user?.id !== guard.userId
     || !context.canvas?.ready || !context.game?.socket?.connected || !permitted(doc, context.game.user)
-    || stamp(doc) !== guard.documentStamp || mapStamp(guard.scene, context.canvas.dimensions) !== guard.mapStamp)
+    || stamp(doc) !== guard.documentStamp
+    || (guard.live ? context.geometryCache !== guard.live || guard.live.invalid || guard.live.routeRevision !== guard.revision
+      || guard.live.surface?.source !== mapValue(guard.scene) : mapStamp(guard.scene, context.canvas.dimensions) !== guard.mapStamp))
     fail('场景、地形、棋子位置或权限在移动处理中已变化，请重试');
   const move = options._movement?.[doc.id];
   // Native denial strips movement fields and may leave no operation at all.

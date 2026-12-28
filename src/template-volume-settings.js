@@ -11,7 +11,7 @@ export function registerTemplateVolumeSettings(settings) {
   });
   settings.register(VOLUME_FLAG, VOLUME_SETTING, {
     name: '三维法术范围显示与目标规则（实验性）',
-    hint: '默认开启：新法术模板显示立体测量范围，并按高度、楼板、墙和门筛选目标。球形为上半球＋下圆柱，圆锥为地面以上半锥；初始高度随施法者，施法放置时可调整高度与方向性范围的上下俯仰。仅适配指定版本的 Midi QOL 和 Levels，不兼容时会提示；外壳显示不代表穿墙命中。关闭后新模板使用原生范围规则。',
+    hint: '默认开启。原生 D&D5e 模板按三维范围预选可见目标，可调高度和方向性法术的俯仰。需要 Levels 和 Wall Height 检查楼板、墙、门与人物高度。关闭后新建模板沿用原生规则。',
     scope: 'world', config: true, type: Boolean, default: true
   });
 }

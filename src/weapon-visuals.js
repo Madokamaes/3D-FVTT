@@ -1,3 +1,7 @@
+import { heldOrder } from './combat-loadout.js';
+import { importedStaff } from './weapon-motion.js';
+import { bladeBases,bladeVisual,heldBlade,bladeOf } from './manifested-weapon.js';
+
 // Read-only dnd5e display adapter. Callers must establish Actor ownership first.
 // IDs match CONFIG.DND5E.weaponIds (5.2.5); siege weapons are intentionally absent.
 const groups = {
@@ -26,6 +30,7 @@ export function weaponId(item) {
   if (item?.type !== 'weapon' || !types.has(item.system?.type?.value)) return null;
   const id = item.system?.type?.baseItem;
   if (Object.hasOwn(WEAPON_FAMILIES,id ?? '')) return id;
+  if (importedStaff(item)) return 'quarterstaff';
   if (item.system.type.value === 'natural') return ['unarmedstrike','unarmed-strike','unarmed'].includes(item.system?.identifier) ? 'unarmed' : 'natural';
   if (item.system.type.value === 'improv') return 'improvised';
   // Custom native weapons without a base item retain their rules and use a
@@ -52,6 +57,8 @@ export function normalizeWeaponVisual(value, fallback = null) {
   const result={weapon,family,grip,shield,offhand,thrown:value.thrown === true,shieldBash:shield && value.shieldBash === true,
     itemId,offhandItemId:offhand ? otherId : null,ranged,offhandRanged:offhand ? isRanged(partner) : false};
   if(typeof value.inventoryKey === 'string' && value.inventoryKey.length <= 65536)result.inventoryKey=value.inventoryKey;
+  if (Object.hasOwn(bladeBases,value.manifest) && bladeBases[value.manifest]===weapon && grip!=='two')
+    result.manifest=value.manifest;
   return result;
 }
 function itemVisual(item, {mode,shield=false,partner=null}={}) {
@@ -69,16 +76,23 @@ function selectPartner(primary,candidates) {
     // is a second item. Never manufacture a second copy of the attacking item.
     && (primary.itemId && candidate.itemId ? primary.itemId !== candidate.itemId : candidates.includes(primary) || primary.weapon !== candidate.weapon)) ?? null;
 }
-export function projectWeaponEquipment(actor,{allowed=false}={}) {
+export function projectWeaponEquipment(actor,{allowed=false,armorProjection,game,tokenId}={}) {
   if(!allowed)return null; // Never access items before authorization.
   const collection=actor?.items;
   const iterable=collection?.values?.() ?? collection;
   if(iterable == null || typeof iterable[Symbol.iterator] !== 'function')return null;
   const equipped=Array.from(iterable).filter(item=>item?.system?.equipped === true);
   const equippedShield=equipped.some(item=>item.type === 'equipment' && item.system?.type?.value === 'shield');
+  const order = heldOrder(actor);
+  if (order) {
+    const priority = item => item.id === order.main ? 2 : item.id === order.off ? 1 : 0;
+    equipped.sort((a,b) => priority(b) - priority(a));
+  }
   const candidates=[],seen=new Set();
   for(const item of equipped) {
-    const visual=itemVisual(item); if(!visual || visual.itemId && seen.has(visual.itemId))continue;
+    // Innate attacks can stay equipped while the active hand slots change.
+    if (item.system.type?.value === 'natural') continue;
+    const visual=itemVisual(item, {mode: order && item.id === order.main ? order.mode : undefined}); if(!visual || visual.itemId && seen.has(visual.itemId))continue;
     if(visual.itemId)seen.add(visual.itemId);
     candidates.push({itemId:visual.itemId,weapon:visual.weapon,grip:visual.grip,ranged:visual.ranged});
   }
@@ -87,15 +101,30 @@ export function projectWeaponEquipment(actor,{allowed=false}={}) {
     offhandItemId:partner?.itemId,offhandGrip:partner?.grip,offhandRanged:partner?.ranged} : {weapon:'unarmed',shield:equippedShield});
   // Only this local owner-authorized projection retains candidates. Attack
   // events carry a selected profile, never Actor documents or inventory text.
-  return {...profile,equippedShield,candidates,inventoryKey:JSON.stringify([equippedShield,candidates])};
+  const held=heldBlade(actor,game,tokenId);
+  const display=held?normalizeWeaponVisual(bladeVisual(held.blade,{...profile,equippedShield},held)):profile;
+  return {...display,equippedShield,candidates,...(held?.empty?{dismissed:held.blade}:{}),
+    ...(armorProjection?{armor:armorProjection(equipped)}:{}),
+    inventoryKey:JSON.stringify(held?[equippedShield,candidates,held]:[equippedShield,candidates])};
+}
+const attackMode=message=>message?.flags?.dnd5e?.roll?.attackMode ??
+  message?.rolls?.find(r=>r?.options?.attackMode)?.options.attackMode ??
+  message?.flags?.['midi-qol']?.attackRoll?.options?.attackMode;
+export function projectBladeAttack(blade,message,equipment) {
+  const mode=attackMode(message);
+  return normalizeWeaponVisual(bladeVisual(blade,equipment,{
+    off:blade!=='flame-blade' && (mode==='offhand' || mode==='thrown-offhand' ||
+      blade==='psychic-blades' && message?.flags?.dnd5e?.activity?.id==='wtxIZB5h23KYU6tJ'),
+    thrown:blade!=='flame-blade' && (mode==='thrown'||mode==='thrown-offhand')}));
 }
 export function projectWeaponAttack(item,message,equipment) {
+  const blade=bladeOf(item,item?.system?.activities?.get?.(message?.flags?.dnd5e?.activity?.id));
+  if (blade) return projectBladeAttack(blade,message,equipment);
+  const mode=attackMode(message);
   let profile;
   if(item?.type === 'feat' && ['unarmedstrike','unarmed-strike'].includes(item.system?.identifier))profile=normalizeWeaponVisual({weapon:'unarmed'});
   else if(item?.type === 'equipment' && item.system?.type?.value === 'shield')profile=normalizeWeaponVisual({weapon:'unarmed',shield:true,shieldBash:true});
   else {
-    const mode=message?.flags?.dnd5e?.roll?.attackMode ?? message?.rolls?.find(r=>r?.options?.attackMode)?.options.attackMode
-      ?? message?.flags?.['midi-qol']?.attackRoll?.options?.attackMode;
     const primary=itemVisual(item,{mode}); if(!primary)return null;
     const shield=equipment?.equippedShield ?? equipment?.shield;
     const partner=shield ? null : selectPartner(primary,Array.isArray(equipment?.candidates) ? equipment.candidates : []);

@@ -1,3 +1,4 @@
+import {iris} from './vfx-starlight.js';
 import * as T from 'three';
 import {animate,fade,flare,ground,layer,polar,sheets,smooth,sparks,spectrum as ink,strokes,tau, surfaceVertex} from './vfx-traces.js';
 import {assembly,journey,relief} from './vfx-forms.js';
@@ -103,7 +104,10 @@ function tidal(k,{g,l,w}){
   strokes(k,g,'sea-spray',ink.water,drops);
 }
 
-function wind(k,{g,l,w}){
+export function wind(k,{g,l,w}){
+  strokes(k,g,'rolling-wind',ink.wind,Array.from({length:17},(_,i)=>({
+    path:u=>[u*l,.91+.69*Math.sin(13*u+i*2.4),w*.86*Math.cos(13*u+i*2.4)],
+    start:.03+i*.092,span:.74,tail:.32,width:.054,steps:61})));
   const wires=sheets(17,49,4,(u,v,i)=>{
     const a=tau*i/17,r=.26+.55*(i%3)/2;
     return [l*u,.91+.61*Math.sin(a+u*4.2)+.098*Math.cos(u*9+i)+(v-.5)*.084,Math.cos(a+u*4.2)*r*w];
@@ -144,6 +148,7 @@ export function directed(k){
 export function flames(k,g,r){
   const id=k.event.spellId;
   if(id==='hellish-rebuke'){
+    iris(k,g,new T.Vector3(0,.054,0),new T.Vector3(0,1,0),1.46,[0xd30208,0xffaf28],.01,.22,.75,1.71);
     const horns=[];
     for(let i=0;i<9;i++){
       const a=i*tau/9;
@@ -204,6 +209,9 @@ export function winter(k,g,p,r){
 
 export function arc(k,g,p){
   const to=p.clone();to.y+=.79;
+  const axis=to.clone().sub(k.source).normalize();
+  iris(k,k.root,k.source,axis,.49,ink.spark,.01,.15,1.27,2.25);
+  iris(k,k.root,to,axis,.68,ink.spark,.17,.31,1.42,2.28);
   discharge(k,k.root,ink.spark,k.source,to,.094,.18,.52,.22);
   const path=journey(k,to);
   const geometry=sheets(5,k.economy?36:79,1,(u,v,i)=>path(u,(i-2)*.087*Math.sin(u*Math.PI),(v-.5)*.073));
@@ -214,6 +222,7 @@ export function arc(k,g,p){
       float j=piece*1.73+floor(age*19.)*.81;
       float h=sin(uv.x*3.14159);
       p.y+=(.13*sin(uv.x*83.+j)+.067*sin(uv.x*167.+j)+.22*sin(uv.x*9.+j))*h;
+      p.z+=h*(.24*cos(uv.x*12.+j)+.064*sin(uv.x*91.+j));
       f=vec3(uv,piece);
       gl_Position=projectTrace(modelViewMatrix*vec4(p,1.));
     }`,`varying vec3 f;vec4 paint(){

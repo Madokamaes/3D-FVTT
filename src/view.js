@@ -1,3 +1,4 @@
+import { spellFloor } from './spell-aim.js';
 import { CharacterAssetPool, disposeObject } from "./character-pool.js";
 import { CharacterRefraction, syncRefraction } from "./character-refraction.js";
 import { projectSnapshot } from './state.js';
@@ -924,6 +925,7 @@ export class ThreeView {
       if (this.nativeTokenHud?.active) void this.nativeTokenHud.close();
       else if (this.interactions?.clearRuler()) return;
       else if (this.templatePlacement) this.templatePlacement.cancel();
+      else if (this.attackControls?.cancel()) return;
       else if (this.snapshot?.targetSelectorActive) this.finishTargetSelection(true);
       else if (this.moveMode || this.targetMode) {
         this.moveMode = this.targetMode = false; this.tap?.cancel();
@@ -1057,7 +1059,7 @@ export class ThreeView {
     return this.combatEffects?.end(key,reason,options) ?? false;
   }
 
-  clearCombatEffects() { this.combatEffects?.clear(); this.audio?.clear(); }
+  clearCombatEffects() { this.combatEffects?.clear(); this.audio?.clear(); this.attackControls?.feedback?.clear(); }
   playSound(name,point,event) {
     if(this.closed||this.failed||document.hidden||this.windowControls?.collapsed)return;
     const position=new THREE.Vector3(...point),relative=position.clone().applyMatrix4(this.camera.matrixWorldInverse);
@@ -1399,7 +1401,7 @@ export class ThreeView {
     this.syncTurnMedallion?.();
     try { await this.onEndTurn?.(this.snapshot); }
     catch (error) { if (!this.closed) this.actionNote.textContent = error.message; }
-    finally { this.endingTurn = false; this.syncTurnMedallion?.(); }
+    finally { this.endingTurn = false; this.syncTurnMedallion?.(); this.attackControls?.sync(); }
   }
 
   stopActiveMovement() {
@@ -1753,6 +1755,12 @@ export class ThreeView {
     return {x:frame.sceneX+hit.point.x*frame.size,y:frame.sceneY+hit.point.z*frame.size,elevation:hit.elevation};
   }
 
+  spellFloor(point) {
+    const {environment,vision,coordinateFrame:f}=this.snapshot;
+    if (!environment?.geometryAllowed || environment.geometryMasked || !['full','off'].includes(vision.mode)) return f.baseElevation;
+    return spellFloor(environment.surfaceNavigation,f,point);
+  }
+
   showTeleportPreview(point, {valid=false,message='',token,centered=true,allowUnseenIntent=false} = {}) {
     this.clearTeleportPreview?.();
     const frame=this.snapshot?.coordinateFrame;
@@ -1814,6 +1822,7 @@ export class ThreeView {
     void this.nativeTokenHud?.close();
     if(this.moveMode){this.moveToPointer(point);return;}
     const key = this.pickToken(point);
+    if (key && !this.targetMode && !this.snapshot.targetSelectorActive && this.attackControls?.tap(key, point)) return;
     if (!key && !this.targetMode && !this.snapshot.targetSelectorActive) {
       const door = this.pickDoorAt(point);
       if (door) return this.toggleDoor(door);
@@ -3023,29 +3032,29 @@ export class ThreeView {
         const [bundles, rooms] = await Promise.all([wonders, halls]);
         if (!current()) { disposeObject(candidate); details?.dispose(); return; }
         if (halls && !rooms) throw new Error("城市室内包缺失或校验失败");
-        const [art, streets, interiors] = await Promise.all([bundles?.[0], bundles?.[1], rooms].map(async bytes => {
+        const [art, streets, interiors, market] = await Promise.all([bundles?.[0], bundles?.[1], rooms, bundles?.[5]].map(async bytes => {
           if (!bytes) return null;
           try {
             if (bytes === rooms) return (await readCityKit(bytes, manager, this.ktx2Loader)).scene;
             return (await gltfLoader(manager, this.ktx2Loader).parseAsync(bytes, "")).scene;
           } catch (error) { console.warn("城区附加模型解析失败", error); return null; }
         }));
-        if (!current()) { disposeObject(candidate, ...[art, streets, interiors].filter(Boolean)); details?.dispose(); return; }
+        if (!current()) { disposeObject(candidate, ...[art, streets, interiors, market].filter(Boolean)); details?.dispose(); return; }
         if (halls && !interiors) {
-          for (const addition of [art, streets]) if (addition) disposeObject(addition);
+          for (const addition of [art, streets, market]) if (addition) disposeObject(addition);
           throw new Error("无法解析城市室内包");
         }
-        for (const addition of [art, streets, interiors]) if (addition) improveModelTextures(addition, this.renderer, this.quality);
+        for (const addition of [art, streets, interiors, market]) if (addition) improveModelTextures(addition, this.renderer, this.quality);
         if (interiors) {
           try { openFacades(source, interiors, streets); }
           catch (error) {
-            disposeObject(interiors, ...[art, streets].filter(Boolean));
+            disposeObject(interiors, ...[art, streets, market].filter(Boolean));
             throw error;
           }
         }
         if (wonders) bindCityField(candidate, bundles?.[3]);
         candidate.userData.wonders = bindWonders(candidate, art, !wonders, wonders ? this.cityVision : this.visionMaterials,
-          streets, hallLight, bundles?.[2], this.vegetationEnv?.flightWake);
+          streets, hallLight, bundles?.[2], this.vegetationEnv?.flightWake, bundles?.[4], market);
         if (interiors) candidate.halls = bindHalls(candidate, interiors);
       }
       this.bindBoardEnvironment(candidate, descriptor, rendering, details?.groundControl, skylight);
@@ -3825,6 +3834,7 @@ export class ThreeView {
       this.backdropEnabled, this.skyElapsed, unrestrictedPublic);
     this.updateLivingEnvironment(elapsed, unrestrictedPublic, vh);
     this.updateGrassInteraction(elapsed, paused);
+    this.attackControls?.project(vw, vh);
     this.combatEffects?.update(elapsed, this.camera, vh, this.meshes);
     const haze = syncRefraction(this.meshes, this.combatEffects?.effects);
     if (haze.changed) this.syncSceneShadows?.(time);
@@ -3921,6 +3931,7 @@ export class ThreeView {
       this.lastPrepared = this.entryGate.prepared;
       this.statsStart = time; this.frameCount = 0;
       this.entryGate = null;
+      this.attackControls?.sync();
       this.syncFlightControls?.();
       this.mapLoading?.hide();
       markEntry('completeFrame');

@@ -1,32 +1,9 @@
+import {orbFlight} from './vfx-prismatic.js';
+import {crescents,iris,platinum} from './vfx-starlight.js';
 import * as T from 'three';
 import {animate,fade,flare,ground,layer,polar,sheets,smooth,sparks,spectrum as ink,strokes,tau} from './vfx-traces.js';
 import {assembly,journey,relief,sign,turn} from './vfx-forms.js';
 import {dome} from './vfx-grace.js';
-
-function prismatic(k,g){
-  const end=g.position.clone();end.y+=.83;
-  const path=journey(k,end,.59);
-  const core=k.group('dancing-spectrum');
-  k.updates.push(t=>core.position.fromArray(path(smooth((t-.086)/.765))));
-  const globe=relief(k,core,'prism-orb',new T.IcosahedronGeometry(.244,3),ink.arcane,{
-    paint:`float hue=atan(n.y,n.x)*2.+t*9.+hash;
-      vec3 c1=.51+.49*cos(vec3(.0,2.09,4.18)+hue);
-      c=mix(c1,vec3(.82,.92,1.),.25*rim+.74*gleam+.21);
-      a=1.;`});
-  animate(k,globe,t=>fade(t,.02,.26,.72,.89));
-  const opal=[0xff4817,0xffc422,0x7afa36,0x1be9ff,0x5567ff,0xd64dff];
-  for(let i=0;i<6;i++){
-    const a=tau*i/6,color=[opal[i],opal[i]];
-    strokes(k,k.root,'prismatic-stream',color,[{path:u=>{
-      const d=.14+.132*Math.sin(u*Math.PI);
-      return path(smooth(u),d*Math.sin(a+u*8),d*Math.cos(a+u*8));
-    },start:.086,span:.765,width:.095,tail:.42,steps:42}]);
-    sparks(k,g,color,{count:14,start:.76,y:.86,span:.68,up:1.61,speed:1.94,gravity:2.64});
-  }
-  flare(k,core,ink.pearl,0.73,[0,0,.14],t=>fade(t,.04,.29,.72,.89));
-  flare(k,g,ink.arcane,1.28,[0,.91,0],t=>fade(t,.68,.84,.93,1.28));
-  ground(k,g,ink.arcane,1.34,t=>fade(t,.68,.89,1.02,1.53));
-}
 
 function unmake(k,g,counter){
   const color=counter?[0xff2938,0xffb68b]:ink.arcane;
@@ -81,6 +58,9 @@ function unmake(k,g,counter){
 }
 
 function step(k,g){
+  iris(k,g,new T.Vector3(0,.036,0),new T.Vector3(0,1,0),1.1,ink.silver,.01,.29,.41,1.23);
+  const veil=iris(k,g,new T.Vector3(),new T.Vector3(0,1,0),.73,ink.silver,.11,.36,.57,.86);
+  k.updates.push(t=>{veil.position.y=.05+1.89*smooth((t-.16)/.64);});
   // Only the public point of departure is known. The token and actual
   // destination remain owned by the native teleport action.
   const vapour=sheets(14,32,6,(u,v,i)=>polar(i*2.4+u*4.41,.23+.61*v,.04+u*(1.43+.57*Math.cos(i))));
@@ -149,7 +129,9 @@ function flight(k,g){
   ground(k,g,ink.silver,1.14,t=>fade(t,.014,.55,1.41,2.66));
 }
 
-function daggers(k,g,r){
+export function daggers(k,g,r){
+  iris(k,g,new T.Vector3(0,.035,0),new T.Vector3(0,1,0),r,ink.silver,.01,.38,1.84,2.61);
+  sparks(k,g,ink.silver,{count:68,start:.28,spread:1.63,span:.53,radius:r*.4,y:.87,speed:r*.68,up:1.04,gravity:2.6});
   const n=k.economy?6:11;
   const blades=assembly(put=>{
     for(let i=0;i<n;i++){
@@ -161,6 +143,7 @@ function daggers(k,g,r){
   });
   const m=relief(k,g,'whirling-knives',blades,ink.silver,{
     motion:`float a=i*2.39996+t*(2.3+.39*sin(i));
+      q.yz=spin(.61*sin(t*3.+i))*q.yz;n.yz=spin(.61*sin(t*3.+i))*n.yz;
       q.xy=spin(-1.23+.37*cos(i*3.3+t*2.29))*q.xy;
       n.xy=spin(-1.23+.37*cos(i*3.3+t*2.29))*n.xy;
       q*=min(.83,${r.toFixed(3)}*.96);
@@ -185,6 +168,8 @@ function daggers(k,g,r){
 }
 
 function weapon(k,g){
+  iris(k,g,new T.Vector3(-.72,1.55,.07),new T.Vector3(.1,.21,1).normalize(),.89,platinum,.02,.36,.52,1.01);
+  crescents(k,g,platinum,.58,1.13);
   const hammer=assembly(put=>{
     put(new T.BoxGeometry(1,1,1),[0,.45,0],[.65,.27,.246]);
     for(const s of [-1,1]){
@@ -201,7 +186,7 @@ function weapon(k,g){
     const lift=smooth(t/.43),strike=smooth((t-.43)/.24)-smooth((t-.68)/.44);
     m.rotation.z=.78*lift-1.88*strike;m.rotation.y=-.29;
     m.position.set(-.75+.49*strike,.93+.69*lift-.72*strike,.18);
-    m.scale.setScalar(.32+.76*lift);
+    m.scale.setScalar(.32+1.11*lift);
     return fade(t,.067,.44,2.2,2.92);
   });
   const path=u=>[-1.09+u*1.34,1.99+.16*Math.sin(Math.PI*u)-.91*u*u,.18];
@@ -218,6 +203,6 @@ export function arcana(k,{g,r}){
   else if(id==='cloud-of-daggers')daggers(k,g,r);
   else if(id==='leomunds-tiny-hut')dome(k,g,r,true);
   else if(id==='misty-step')step(k,g);
-  else if(id==='chromatic-orb')prismatic(k,g);
+  else if(id==='chromatic-orb')orbFlight(k,g);
   else unmake(k,g,id==='counterspell');
 }

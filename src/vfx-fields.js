@@ -1,3 +1,5 @@
+import {stormBanks} from './vfx-weatherfront.js';
+import {iris} from './vfx-starlight.js';
 import * as T from 'three';
 import {offensiveRayAxis} from './vfx-offensive-spells.js';
 import {elementalConeAxis} from './vfx-elemental-spells.js';
@@ -138,13 +140,25 @@ function thunder(k,g,r){
   k.duration=1.69;
 }
 
-function hail(k,g,r){
-  const shards=[],fallen=[],paths=[],spots=k.area.sample(k.economy?32:69);
+export function hail(k,g,r,height=6){
+  const count=k.economy?32:79;
+  const shards=[],fallen=[],paths=[],spots=k.area?.sample(count)??Array.from({length:count},(_,i)=>
+    new T.Vector3(...polar(i*2.4,r*.92*Math.sqrt(k.rng()),0)).add(g.position));
+  stormBanks(k,g,r,height*.91,ink.ice);
+  const gale=sheets(k.economy?3:6,18,18,(u,v,i)=>[(2*u-1)*r,height*(.88+i*.02),(2*v-1)*r]);
+  const cloud=layer(k,g,'frost-front',gale,ink.ice,surfaceVertex,`varying vec3 pos;
+    vec4 paint(){
+      vec2 p=pos.xy*2.-1.;
+      vec2 q=p*.62+vec2(.21*age,-.12*age)+pos.z*.079;
+      float n=texture2D(flowTex,q).r+.27*texture2D(flowTex,q*3.17).r;
+      return vec4(mix(vec3(.023,.041,.096),hot,n*n*.61),.25*smoothstep(.07,.61,n+.23-length(p)));
+    }`,2,true);
+  animate(k,cloud,t=>fade(t,0,.33,1.43,2.21));
   for(const [i,p] of spots.entries()){
     const q=p.clone().sub(g.position),s=.36+.63*k.rng(),start=.02+i/spots.length*1.56,span=.35+.13*s;
-    const at=q.toArray(),lean=[-.64,0,.35];
-    shards.push({at,lean,height:s*1.55,width:s*.27,start,span});
-    paths.push({path:u=>[q.x-(1-u)*.64,q.y+5.86*(1-u)*s,q.z+(1-u)*.35],
+    const at=q.toArray(),lean=[-Math.min(r*.13,.64),0,Math.min(r*.09,.35)];
+    shards.push({at,lean,height:Math.min(height*.21,1.55)*s,drop:height*.84,width:s*.27,start,span});
+    paths.push({path:u=>[q.x+(1-u)*lean[0],q.y+height*.84*(1-u)*(.99+.44*u),q.z+(1-u)*lean[2]],
       width:.08+.11*s,start,span,tail:.42,steps:7,taper:.25});
     fallen.push({at,lean:polar(i*2.4,.08+s*.29,0),height:.31+.44*s,width:.22*s,start:start+span-.08,span:.73});
     for(let j=0;j<3;j++){
@@ -162,15 +176,17 @@ function hail(k,g,r){
   k.duration=2.91;
 }
 
-function strike(k,g,r){
+export function strike(k,g,r,h=7.5){
+  iris(k,g,new T.Vector3(0,h*.95,0),new T.Vector3(0,1,0),r,ink.gold,.001,.19,.74,1.62);
+  iris(k,g,new T.Vector3(0,.06,0),new T.Vector3(0,1,0),r,ink.gold,.3,.49,1.04,2.36);
   const heat=[0xff5a05,0xffef8a],rays=[];
   for(let j=0;j<36;j++){
     const a=j*2.4,d=r*(.09+.74*k.rng()),s=k.rng();
-    rays.push({path:u=>polar(a+.12*u,d*(1-.24*u),7.51*(1-u)+.07),
+    rays.push({path:u=>polar(a+.12*u,d*(1-.24*u),h*.95*(1-u)+.07),
       start:.079+.17*s,span:.34,tail:.84,width:.027+.135*s,taper:.28,steps:16});
   }
   strokes(k,g,'sundering-shaft',ink.gold,rays);
-  plume(k,g,heat,r*.94,7.4,.095,1.36,true);
+  plume(k,g,heat,r*.94,h*.97,.095,1.36,true);
   plume(k,g,ink.fire,r,2.99,.43,1.64);
   flare(k,g,heat,r*1.61,[0,.52,0],t=>fade(t,.35,.46,.55,1.06));
   ground(k,g,heat,r,t=>fade(t,.24,.51,.98,2.11),`vec4 paint(){
@@ -183,30 +199,26 @@ function strike(k,g,r){
   k.duration=2.75;
 }
 
-export function field(k){
+const fields={shatter,shockwave:(k,g)=>thunder(k,g,k.area.radius),hail,strike,weave,guardians,moonlight};
+export function field(k,{component,held}){
   const id=k.event.spellId;
   if(!k.area)return false;
-  if(id==='lightning-bolt'){
+  if(component==='ray'){
     const axis=offensiveRayAxis(k.event);if(!axis)return false;
     lightning(k,axis);return true;
   }
-  if(id==='cone-of-cold'){
+  if(component==='cone'){
     const axis=elementalConeAxis(k.event);if(!axis)return false;
     frostFan(k,axis);return true;
   }
   const {minX,maxX,minZ,maxZ}=k.area.bounds;
   const g=k.group('area-'+id,[(minX+maxX)/2,k.area.center.y,(minZ+maxZ)/2]);
   const r=Math.max(.1,(maxX-minX)/2,(maxZ-minZ)/2);
-  if(id==='shatter')shatter(k,g,r);
-  else if(id==='thunderwave')thunder(k,g,k.area.radius);
-  else if(id==='ice-storm')hail(k,g,r);
-  else if(id==='flame-strike')strike(k,g,r);
-  else{
+  if(!Object.hasOwn(fields,component))return false;
+  if(held){
     k.root.userData.heldField=true;
     k.duration=3.45;
-    if(id==='web')weave(k,g,r);
-    else if(id==='spirit-guardians')guardians(k,g,r);
-    else moonlight(k,g,r);
   }
+  fields[component](k,g,r);
   return true;
 }

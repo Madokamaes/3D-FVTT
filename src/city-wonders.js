@@ -1,3 +1,8 @@
+import { buildSophia } from './city-sophia.js';
+import { bindDomeFinish } from './city-dome-finish.js';
+import { applyExteriors, readExteriors } from './city-exteriors.js';
+import { bindMarket } from './city-silk.js';
+import silk from './data/city-silk.json' with {type:'json'};
 import { Filigree } from "./city-diadem.js";
 import { batchCityBlocks } from "./city-blocks.js";
 import { readCityField } from "./city-field.js";
@@ -33,7 +38,8 @@ export function loadWonders(signal) {
     scenery(new URL("../assets/city-wonders.glb", import.meta.url),asset,signal,true),
     scenery(new URL("../assets/city-streets.glb", import.meta.url),streets,signal,true),
     scenery(new URL("../assets/city-bounce.bin", import.meta.url),bounceAsset,signal).then(unpackBounce),
-    readCityField(signal)
+    readCityField(signal), readExteriors(signal),
+    scenery(new URL("../assets/city-silk.glb",import.meta.url),silk,signal)
   ]);
 }
 
@@ -226,7 +232,7 @@ const districts={
   Antipode:"bell",Belfry:"bell",Aqueduct:"water",Levant:"east",Galata:"west"
 };
 
-export function bindWonders(board,art,hall,vision,streetArt,hallLight=null,bounce=null,flightWake=null) {
+export function bindWonders(board,art,hall,vision,streetArt,hallLight=null,bounce=null,flightWake=null,relief=null,market=null) {
   // Board is a uniformly scaled, translated metre root. Work in the same
   // absolute cell frame as the orbit controls, including the indoor scene.
   const frame=new THREE.Group(), fx=new THREE.Group(), time={value:0}, sky={value:0}, pieces=[];
@@ -239,6 +245,9 @@ export function bindWonders(board,art,hall,vision,streetArt,hallLight=null,bounc
   board.add(frame);
   frame.add(fx);
   if(!hall && art)board.headworks={time,sky};
+  if(!hall){sky.dark={value:0};sky.lamps={value:0};}
+  applyExteriors(streetArt,relief);
+  const exterior=!hall && buildSophia(frame,board.children[0],sky,streetArt?.basilica);
   const streetView=streetArt && bindQuarter(frame,streetArt,vision,time,Inlay);
   const groups={},templates=new Map();
   let masonry;
@@ -255,6 +264,7 @@ export function bindWonders(board,art,hall,vision,streetArt,hallLight=null,bounc
       const key=districts[mesh.name.split("_")[1]];
       const group=groups[key];
       if(!group) { mesh.visible=false;frame.add(mesh);continue; }
+      if(exterior && key==="basilica")mesh.visible=false;
       mesh.raycast=noPick;
       // Only fixed opaque silhouettes enter the existing bounded depth pass.
       // Moving landmarks and details can still receive its cached shadows.
@@ -290,12 +300,13 @@ export function bindWonders(board,art,hall,vision,streetArt,hallLight=null,bounc
   // Bind first so the ordinary board pass cannot downgrade these effects
   // to "explored". They carry no token data and emit no actual lights.
   vision.bind(fx,{currentOnly:true});
-  if(!hall){sky.dark={value:0};sky.lamps={value:0};}
   const wharf=hall?null:furnishQuays(frame);
   if(!hall)board.cityLife=bindCityLife(frame,groups,sky,time);
   const light=hall?null:bindDistrictLight(board,time,sky);
   if(!hall)bindCityMetal(board,sky);
   const access=sky.access={value:0};
+  if(exterior)bindDomeFinish(frame,sky);
+  const marketView=bindMarket(frame,market,sky,time);
   const lanes=bounce && bindCityBounce(board,bounce,sky,access,streetArt);
   const blocks=hall?null:batchCityBlocks(board);
   if(!hall || hallLight)
@@ -323,6 +334,8 @@ export function bindWonders(board,art,hall,vision,streetArt,hallLight=null,bounc
       shafts.matrixAutoUpdate=false;
       shafts.matrixWorldNeedsUpdate=true;
     }
+    if(exterior)exterior(eye,camera,low);
+    marketView?.(eye,low);
     blocks?.(camera);
     streetView?.(eye,quality,camera,focus,t,dusk,allowed);
     wharf?.(eye,quality,camera);

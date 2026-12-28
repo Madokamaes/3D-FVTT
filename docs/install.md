@@ -6,7 +6,9 @@
 
 由 DM 或服务器管理员安装一次即可。玩家使用支持 WebGL 2 的桌面浏览器进入世界。
 
-**从 0.86.0 升级**时，更新模组后刷新客户端即可。原版导入的城区会自动使用新模型，无需重新导入或改写世界文档。自制地图请放在模组目录之外。其他规则系统的用法见[社区地图改编指南](community-maps.md#中文指南)。
+**从 0.86.0 / 0.87.0 升级**时，更新模组后刷新客户端即可。原版导入的城区会自动使用新模型，无需重新导入或改写世界文档。自制地图请放在模组目录之外。其他规则系统的用法见[社区地图改编指南](community-maps.md#中文指南)。
+
+**升级提示**　[内置战斗与 NPC 托管](combat.md#中文)默认会移动棋子、扣血、消耗资源和结束回合。想手动主持时，请先将「默认自动托管 NPC」设为关闭。
 
 ## 通过清单安装
 
@@ -18,10 +20,10 @@ https://github.com/Madokamaes/3D-FVTT/releases/latest/download/module.json
 
 1. 在 Foundry 设置页打开「附加模组 → 安装模组」，将地址粘贴到清单地址栏，点击「安装」。
 2. 安装完毕后进入世界，在「管理模组」中勾选 **3DFVTT · 三维棋盘**，保存并刷新。
-3. DM 在「配置设置」中找到 3DFVTT，开启 **允许三维移动**。它是世界设置，默认关闭。
+3. DM 在「配置设置」中找到 3DFVTT，开启 **允许三维移动**。新世界默认开启，升级会保留已保存的值。
 4. 打开场景，在左侧棋子工具中点击立方体图标。要导入君士坦丁堡和圣索菲亚大教堂，请参阅 [DM 手册](dm.md)。
 
-**手动安装**时，从 [Release](https://github.com/Madokamaes/3D-FVTT/releases/latest) 取 `fvtt-browser-3d.zip`。把压缩包内容解到 Foundry 用户数据下的 `Data/modules/fvtt-browser-3d/`，确认 `module.json` 直接位于这一层。完整包约 695 MiB，解压后约 1014 MiB。GitHub 自动生成的 Source code 压缩包用于开发。
+**手动安装**时，从 [Release](https://github.com/Madokamaes/3D-FVTT/releases/latest) 取 `fvtt-browser-3d.zip`。把压缩包内容解到 Foundry 用户数据下的 `Data/modules/fvtt-browser-3d/`，确认 `module.json` 直接位于这一层。完整包约 705 MiB，解压后约 1024 MiB。GitHub 自动生成的 Source code 压缩包用于开发。
 
 ## 按功能选择模组
 
@@ -31,12 +33,12 @@ https://github.com/Madokamaes/3D-FVTT/releases/latest/download/module.json
 | 从角色卡使用法术或能力 | dnd5e 5.x 提供原生活动。匹配的使用卡、模板和工作流事件触发不同阶段的演出。 |
 | 飞行、悬浮和立体碰撞 | Levels 6.x、Wall Height 7.x。角色还需要相应能力。 |
 | 迷踪步跨层或高差选点 | Levels 6.x 遮挡接口。请为场景正确设置楼板与墙高。 |
-| 三维法术范围自动选目标 | Midi QOL 13.x、Levels 6.x、Wall Height，推荐搭配 7.x。开启「三维法术范围显示与目标规则（实验性）」。与 Levels Volumetric Templates、Walled Templates 同时启用时，本模组会退出这部分判定。 |
+| 三维法术范围自动选目标 | Levels 6.x、Wall Height，推荐搭配 7.x。开启「三维法术范围显示与目标规则（实验性）」。与 Levels Volumetric Templates、Walled Templates 同时启用时，本模组会退出这部分判定。 |
 | 三维射程接入 Midi、工作流结束时清理目标 | 启用 Midi QOL，按所选版本安装它自己的依赖。启用 libWrapper 时适配器优先使用它。 |
-| 自动命中检查、伤害、豁免与扣血 | 由 dnd5e 活动和 Midi QOL 的相应设置决定，自动掷伤害和自动扣血可分别配置。 |
+| 自动命中检查、伤害、豁免与扣血 | 使用内置三维操作栏和 dnd5e 5.x 即可。原生角色卡与其他工作流需单独配置。 |
 | 动作栏与骰子动画 | BG3 HUD Core 加 dnd5e 扩展，或 Token Action HUD Core 加 dnd5e 扩展和 socketlib。Dice So Nice 提供可选的骰子动画。 |
 
-建议先在基础棋盘上移动一枚棋子，再从角色卡施放一次法术。确认两项操作都正常后，再逐项开启自动化功能。若多个模组都支持范围选取，请确认由哪个模组处理目标。
+建议先在基础棋盘上移动一枚棋子，再从角色卡施放一次法术。确认两项操作都正常后，再按需调整自动化功能。若多个模组都支持范围选取，请确认由哪个模组处理目标。
 
 ## 常见问题
 

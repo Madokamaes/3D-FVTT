@@ -195,7 +195,7 @@ function funnel(x){
   pool(x,r,.66);
 }
 
-function collapse(x){
+export function collapse(x){
   const {k,g,r,c}=x;
   const cracks=[];
   const debris=assembly(put=>{
@@ -216,6 +216,7 @@ function collapse(x){
     cracks.push({path:u=>polar(tau*i/13+.112*Math.sin(u*16.71+i),r*u,.037),start:.054+.081*k.rng(),span:.31,width:.096,tail:3.91,steps:9});
   }
   strokes(k,g,'fault-lines',c,cracks);
+  embers(x,{start:.23,spread:.31,radius:r*.46,up:2.08,speed:r*.57,count:97,gravity:4.71});
   gauze(x,{h:.741,n:11,r:r*.73,density:.74,slope:.61});
   ripple(x,{r,at:.083,span:.351,n:13});
 }

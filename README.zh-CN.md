@@ -4,7 +4,9 @@
 
 3DFVTT 是 Foundry Virtual Tabletop 的三维棋盘模组，集成了 D&D 5e 战斗功能。DM 和玩家可以各自选择二维或三维视图，在同一场景中操控棋子、规划跨层移动、选择目标，并通过原有角色卡发起攻击或施放法术。
 
-**0.87.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT 代码许可](LICENSE) · [原创地图 CC BY 4.0](MAP-LICENSE.md)
+**2.1.1 已内置战斗自动化和 NPC 战术 AI。** [下载正式安装包](https://github.com/Madokamaes/3D-FVTT/releases/download/v2.1.1/fvtt-browser-3d.zip)或使用 [Foundry 清单](https://github.com/Madokamaes/3D-FVTT/releases/latest/download/module.json)。[战斗上手与接管](docs/combat.md#中文)
+
+**2.1.1** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT 代码许可](LICENSE) · [原创地图 CC BY 4.0](MAP-LICENSE.md)
 
 [社区地图改编指南](docs/community-maps.md#中文指南) · [下载发行版](https://github.com/Madokamaes/3D-FVTT/releases/latest) · [安装与依赖](docs/install.md) · [DM 手册](docs/dm.md) · [玩家指南](docs/player.md) · [地图与人物制作](docs/authoring.md) · [动态演示](docs/clips.md)
 
@@ -53,7 +55,7 @@
 | 单体与多目标 | 可直接在三维画面中标记或追加目标。使用 Midi QOL 时，可在一次动作完整结算后自动清除目标标记。 |
 | 传送 | 迷踪步检查距离、可见性及落点空间。任意门支持不可见目的地和同行者，由 DM 核对落点与同行意愿。 |
 
-命中、豁免、伤害和资源消耗由 dnd5e 及当前世界配置的自动化模组处理。3DFVTT 读取结算事件，驱动人物动作、特效和声音。
+三维操作栏可直接结算支持的攻击和法术，记录行动、生命与资源变化。原生角色卡仍然可用。主 GM 打开三维棋盘后，符合条件的 NPC 默认按最高档「谋略」自动行动。
 
 ### 三维施法与范围判定
 
@@ -159,7 +161,7 @@
 
 ## 安装与使用
 
-**基础三维棋盘无需其他第三方 FVTT 模组。** 飞行、跨层传送、立体范围自动选取目标和战斗自动化各有独立的依赖条件，详见[安装与依赖](docs/install.md)。
+**基础三维棋盘无需其他第三方 FVTT 模组。** 飞行、跨层传送、立体范围自动选取目标等功能各有独立的依赖条件，详见[安装与依赖](docs/install.md)。
 
 1. 在 Foundry 设置页安装模组，进入世界后启用 **3DFVTT · 三维棋盘**。
 2. DM 在模组设置中开启「允许三维移动」，并分配棋子控制权。使用附带场景时，按 [DM 手册](docs/dm.md)执行一次导入宏。

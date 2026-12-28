@@ -2,6 +2,7 @@
 // elevation/bodyHeight, wall bands, distance and budgets are native scene units.
 // Callers must authorize geometry access BEFORE constructing this graph. A route
 // never grants ownership, overrides collision backends, or writes a Token.
+
 const EPS = 1e-7;
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const fail = message => { throw new Error(message); };
@@ -126,6 +127,14 @@ function checker(nav,start,options){
     }
     for(const o of obstacles){
       if(++obstacleTests>maxObstacleTests)fail('三维碰撞查询达到上限；请缩短路径或减少障碍物');
+      // A vertical move in a whole cell beside a railing can touch its
+      // boundary without crossing the wall. Never relax a horizontal sweep,
+      // an interior intersection, a floor, or the native collision veto.
+      if(o.c && a.x===b.x && a.y===b.y){
+        const [x,y,u,v]=o.c;
+        if(Math.max(x,u)<=a.x || Math.min(x,u)>=a.x+start.width ||
+           Math.max(y,v)<=a.y || Math.min(y,v)>=a.y+start.height)continue;
+      }
       let p=planes.get(o);
       if(!p)planes.set(o,p=obstaclePlanes(o,start));
       if(intersects(a,b,p))return false;
@@ -142,11 +151,36 @@ function result(nav,start,path,options,visited=0){
 }
 export function planAerialSegment(nav,start,destination,options={}){
   validate(nav,start,destination,options);
-  if(!checker(nav,start,options)(start,destination))fail('三维路径穿过障碍物或超出边界');
-  if(distance(nav,start,destination)>(options.budget??Infinity)+EPS)fail('三维路径超过移动预算');
-  return result(nav,start,[destination],options);
+  const can=checker(nav,start,options), snap=options.stopAtWall;
+  // Only a live segment can pause. A* and synchronous previews still require
+  // a literal true from the native checker. Never pass it a pending Promise.
+  function test(point,shortening,done){
+    if(!can(start,point))return done(false);
+    if(!options.probeSegment)return done(true);
+    const clear=options.probeSegment(start,point,shortening);
+    return clear?.then ? clear.then(value=>done(value===true)) : done(clear===true);
+  }
+  function finish(point,truncated){
+    if(distance(nav,start,point)>(options.budget??Infinity)+EPS)fail('三维路径超过移动预算');
+    const route=result(nav,start,[point],options);
+    if(truncated)route.truncated=true;
+    return route;
+  }
+  // Same 12 pixel-snapped bisections as findNearestReachablePoint. Preserve
+  // the last fully checked point even if the next query has to yield.
+  function shorten(lo,hi,best,left){
+    if(!left)return finish(best,true);
+    const t=(lo+hi)/2, point=snap({...destination,x:start.x+(destination.x-start.x)*t,y:start.y+(destination.y-start.y)*t});
+    return test(point,true,ok=>ok ? shorten(t,hi,point,left-1) : shorten(lo,t,best,left-1));
+  }
+  return test(destination,false,ok=>{
+    if(ok)return finish(destination,false);
+    if(!snap || start.elevation!==destination.elevation)fail('三维路径穿过障碍物或超出边界');
+    const target=snap(destination);
+    return test(target,true,clear=>clear ? finish(target,true) : shorten(0,1,start,12));
+  });
 }
-class Heap {
+export class Heap {
   data=[];
   push(v){const a=this.data;a.push(v);let i=a.length-1;while(i){const p=(i-1)>>1;if(a[p].f<=v.f)break;a[i]=a[p];i=p;}a[i]=v;}
   pop(){const a=this.data,first=a[0],last=a.pop();if(a.length){let i=0;while(i*2+1<a.length){let c=i*2+1;if(c+1<a.length&&a[c+1].f<a[c].f)c++;if(a[c].f>=last.f)break;a[i]=a[c];i=c;}a[i]=last;}return first;}
@@ -166,10 +200,34 @@ export function* searchAerialPath(nav,start,destination,options={}){
   const can=checker(nav,start,options),budget=options.budget??Infinity;
   const step=options.step??1,zStep=options.elevationStep??nav.distance,maxNodes=options.maxNodes??20000;
   if(!finite(step)||step<=0||!finite(zStep)||zStep<=0||!Number.isInteger(maxNodes)||maxNodes<1||maxNodes>100000)fail('三维寻路采样或搜索上限无效');
+  // For a fully disclosed map, search the indexed volumes first. Trying
+  // native/Levels rays on all 26 neighbours can exhaust the native budget
+  // before reaching even a nearby door. Check every chosen chord with the
+  // real backend. An extra native obstruction falls back to the full search.
+  if (options.planFirst && options.canTraverse) {
+    const plan = yield* searchAerialPath(nav,start,destination,{...options,canTraverse:undefined,check:undefined});
+    const path = [];
+    let from = start;
+    for (let i=0;i<plan.path.length;) {
+      let j = Math.min(plan.path.length-1,i+12);
+      while (j>=i) {
+        yield;
+        if (can(from,plan.path[j])) break;
+        j--;
+      }
+      if (j<i) break;
+      from = plan.path[j];
+      path.push(from);
+      if (j===plan.path.length-1) return result(nav,start,path,options,plan.visited);
+      i=j+1;
+    }
+  }
   yield;
-  if(!can(start,start)||!can(destination,destination))fail('三维路径端点不合法');
   if(distance(nav,start,destination)>budget+EPS)fail('三维路径超过移动预算');
+  // The volume sweep includes both endpoints. Avoid two extra point rays
+  // on a clear edge (some native backends reject zero-length rays).
   if(can(start,destination))return result(nav,start,[destination],options);
+  if(!can(start,start)||!can(destination,destination))fail('三维路径端点不合法');
   if(options.action==='levitate'&&options.externalForce!==true)fail('悬浮的垂直路径受阻');
   const open=new Heap(),best=new Map(),parents=new Map(),points=new Map();
   const initial='0,0,0';best.set(initial,0);points.set(initial,start);

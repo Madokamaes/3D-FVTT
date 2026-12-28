@@ -4,7 +4,9 @@
 
 3DFVTT is a 3D tabletop for Foundry Virtual Tabletop with D&D 5e combat integration. The DM and each player can choose a 2D or 3D view of the same scene, move tokens between floors, select targets, and attack or cast spells from their existing character sheets.
 
-**0.87.0** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT license for code](LICENSE) · [CC BY 4.0 for original map content](MAP-LICENSE.md)
+**2.1.1 includes automated combat and tactical NPC turns.** [Download the installable ZIP](https://github.com/Madokamaes/3D-FVTT/releases/download/v2.1.1/fvtt-browser-3d.zip) or use the [Foundry manifest](https://github.com/Madokamaes/3D-FVTT/releases/latest/download/module.json). [Combat and manual takeover](docs/combat.md#english)
+
+**2.1.1** · Foundry VTT v13 · dnd5e 5.x · WebGL 2 · [MIT license for code](LICENSE) · [CC BY 4.0 for original map content](MAP-LICENSE.md)
 
 [Download the latest release](https://github.com/Madokamaes/3D-FVTT/releases/latest) · [Installation and dependencies](docs/install.en.md) · [Video demos](docs/clips.en.md)
 
@@ -55,7 +57,7 @@ Characters with a flying speed can take off, hover, climb, descend, turn, fly di
 | Single and multiple targets | Mark a target or add more targets directly in 3D. With Midi QOL, target markers can clear automatically once an action resolves. |
 | Teleportation | *Misty Step* checks distance, visibility, and space at the destination. *Dimension Door* supports unseen destinations and a companion. The DM confirms the arrival point and the companion’s consent. |
 
-The dnd5e system and the world’s automation modules handle hits, saves, damage, and resource use. 3DFVTT uses the resulting events to play character animations, visual effects, and sounds.
+The 3D controls resolve supported attacks and spells, track actions and apply damage and resource costs. While the active GM has the board open, eligible NPCs act at the highest tactical rank by default.
 
 ### Spellcasting and areas of effect
 
@@ -161,7 +163,7 @@ Alice has 12 expression presets. Users with the appropriate permissions can prev
 
 ## Installation and play
 
-**The basic 3D tabletop requires no other Foundry modules.** Flight, teleportation between floors, automatic 3D area targeting, and combat automation have separate [dependencies](docs/install.en.md).
+**The basic 3D tabletop requires no other Foundry modules.** Flight, teleportation between floors, and automatic 3D area targeting have separate [dependencies](docs/install.en.md).
 
 1. [Install the module](docs/install.en.md) from Foundry Setup, enter the world, and enable **3DFVTT · 三维棋盘**.
 2. As DM, enable **Allow 3D movement** (允许三维移动) in the module settings and give players control of their tokens. To use the included scenes, run the [import macro](docs/install.en.md#import-the-included-scenes) once.

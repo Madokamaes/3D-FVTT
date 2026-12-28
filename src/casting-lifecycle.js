@@ -1,13 +1,14 @@
+import { bladeOf } from './manifested-weapon.js';
 import { supportedMajor } from './runtime-version.js';
 import { sceneKey, tokenCapabilities } from './actions.js';
-import { localNativeUseEvent } from './native-point-targeting.js';
+import { isPointTeleport, landingView, localNativeUseEvent } from './native-point-targeting.js';
 
 // Local presentation only. D&D5e 5 use resolves on cancelled dialogs;
 // Midi 13.0.51 use may resolve while its workflow is suspended. Consequently
 // postPreambleComplete releases an ordinary Midi cast after targeting validation. No timeout, socket or rule mutation.
-export function installCastingLifecycle({ hooks, getContext, getView, config = globalThis.CONFIG, onError = () => {}, onTransition = () => {}, publisher = null }) {
+export function installCastingLifecycle({ hooks, getContext, getView, config = globalThis.CONFIG, onError = () => {}, onTransition = () => {}, publisher = null, handlesLanding = () => false }) {
   const records = new Set(), usageRecords = new WeakMap(), itemRecords = new WeakMap(), workflows = new WeakMap();
-  const messages = new Map(), registrations = [], patches = [];
+  const messages = new Map(), registrations = [], patches = [], entering=new WeakSet();
   let serial = 0, disposed = false;
   const safe = fn => (...args) => { try { return fn(...args); } catch (e) { try { onError(e); } catch {} } };
   const listen = (name, fn) => registrations.push([name, hooks.on(name, safe((...args) => { fn(...args); }))]);
@@ -31,13 +32,16 @@ export function installCastingLifecycle({ hooks, getContext, getView, config = g
   function start(activity, token) {
     const ctx = getContext(), view = getView();
     if (activity?.item?.type !== 'spell' || !view || view.closed || view.failed || records.size >= 64) return null;
+    // Native attack activities for an already formed blade have a real
+    // weapon stroke. A casting lifecycle would consume that roll's motion.
+    if (activity.type==='attack' && bladeOf(activity.item,activity)) return null;
     if (!token || token.actor !== (activity.actor ?? activity.item.actor) || !tokenCapabilities(ctx, token).canUseActivities) return null;
     const sourceKey = `${sceneKey(ctx)}/${token.id}`;
     // A single body cannot hold two casts. The older native workflow continues,
     // but its later completion must never release the newer body's pose.
     for (const old of [...records]) if (old.sourceKey === sourceKey) end(old, false);
     const r = { id: `local-cast:${++serial}`, sceneKey: sceneKey(ctx), sourceKey, token, actor: token.actor,
-      user: ctx.game.user.id, activityUuid: activity.uuid, view, workflow: null, landing: false };
+      user: ctx.game.user.id, activity, activityUuid: activity.uuid, view, workflow: null, landing: false };
     safe(() => publisher?.start?.(r))();
     if (view.beginCasting?.(r) === false) { r.phase = 'canceled'; safe(() => publisher?.end?.(r))(); return null; }
     records.add(r); return r;
@@ -54,23 +58,46 @@ export function installCastingLifecycle({ hooks, getContext, getView, config = g
     safe(() => publisher?.bind?.(r, message))();
     if (messages.size > 256) messages.delete(messages.keys().next().value);
   }
-  async function invoke(activity, args, original, explicitToken) {
+  async function invoke(activity, args, original, explicitToken, aimed=false) {
     const usage = args[0] ?? {}, message = args[2] ?? {};
     if (typeof usage !== 'object') return original.apply(activity, args);
     // Nested overrides preserve the same invocation, never create another cast.
-    if (usageRecords.get(usage)?.entering) return original.apply(activity, args);
+    if (entering.has(usage) || usageRecords.get(usage)?.entering) return original.apply(activity, args);
     let token = explicitToken;
     safe(() => { if (!token && localNativeUseEvent(getView(), usage.event)) {
       const ctx = getContext(), speaker = message.data?.speaker;
-      if (speaker?.scene === ctx.canvas?.scene?.id && speaker.token) token = ctx.canvas.scene.tokens.get(speaker.token);
+      if (speaker?.token && speaker.scene === ctx.canvas?.scene?.id) token = ctx.canvas.scene.tokens.get(speaker.token);
       else {
         const controlled = ctx.canvas?.tokens?.controlled ?? [];
         if (controlled.length === 1) token = controlled[0].document;
       }
     }
     })();
+    if (!aimed && token && !isPointTeleport(activity) && !usage.workflow && !usage.cause && !usage.midiOptions?.rollAs
+      && usage.consume!==false && usage.consume?.resources!==false && usage.consume?.spellSlot!==false
+      && usage.create!==false && usage.create?.message!==false && message.create!==false && !usage.fvtt3dAim
+      && localNativeUseEvent(getView(),usage.event)) {
+      const controls=getView()?.attackControls;
+      const routed=controls?.useWeapon?.(activity,token,usage) ?? controls?.aimSpell?.(activity,token,options=>{
+        const config={...usage,...options,create:options.create?{...usage.create,...options.create}:usage.create};
+        return invoke(activity,[config,...args.slice(1)],original,token,true);
+      });
+      if (routed) return routed;
+    }
+    const ticket=getContext().targetPolicy?.nativeUse?.(activity,token,usage);
+    let result;
     const r = safe(start)(activity, token);
-    if (!r) return original.apply(activity, args);
+    if (!r) {
+      try {
+        entering.add(usage);
+        let pending;
+        try { pending=original.apply(activity,[usage,...args.slice(1)]); }
+        finally { entering.delete(usage); }
+        result=await pending;
+        return result;
+      }
+      finally {ticket?.finish(result);}
+    }
     usageRecords.set(usage, r); itemRecords.set(activity.item, r);
     // Supply an otherwise omitted usage object so clone/config hooks can bind it.
     const forwarded = [...args]; forwarded[0] = usage; forwarded[2] = message;
@@ -79,13 +106,13 @@ export function installCastingLifecycle({ hooks, getContext, getView, config = g
       r.entering = true;
       let pending;
       try { pending = original.apply(activity, forwarded); } finally { r.entering = false; }
-      const result = await pending;
+      result = await pending;
       safe(bindWorkflow)(r, usage.workflow);
       if (!result || r.workflow?.aborted) end(r, false);
       else if (!r.workflow && !r.landing) end(r, true);
       return result;
     } catch (error) { end(r, false); throw error; }
-    finally { if (usageRecords.get(usage) === r) usageRecords.delete(usage); }
+    finally { ticket?.finish(result); if (usageRecords.get(usage) === r) usageRecords.delete(usage); }
   }
   listen('midi-qol.preTargetingV2', ({ workflow, usage } = {}) => bindWorkflow(usageRecords.get(usage), workflow));
   listen('dnd5e.preUseActivity', (activity, usage, dialog, messageConfig) => {
@@ -113,17 +140,52 @@ export function installCastingLifecycle({ hooks, getContext, getView, config = g
   // Patch the configured concrete classes, not a guessed global prototype.
   // Restore only our own descriptor: never overwrite a later module wrapper.
   const prototypes = new Set(Object.values(config?.DND5E?.activityTypes ?? {}).map(t => t.documentClass?.prototype).filter(Boolean));
-  const supported = [...prototypes].some(proto => typeof proto.use === 'function') && supportedMajor(getContext().game?.system?.version, 5)
-    && (!getContext().game.modules?.get?.('midi-qol')?.active || supportedMajor(getContext().game.modules.get('midi-qol').version, 13));
+  const supported = [...prototypes].some(proto => typeof proto.use === 'function') && supportedMajor(getContext().game?.system?.version, 5);
   if (supported) for (const proto of prototypes) {
     for (const method of ['use', '_prepareUsageConfig']) {
       const original = proto[method]; if (typeof original !== 'function') continue;
       const descriptor = Object.getOwnPropertyDescriptor(proto, method);
       const wrapped = method === 'use' ? function(...args) { return invoke(this, args, original); }
-        : function(usage) { const result = original.call(this, usage), r = usageRecords.get(usage); if (r && result && typeof result === 'object') { usageRecords.set(result, r); itemRecords.set(this.item, r); } return result; };
+      : function(usage) {
+        const result=original.call(this,usage),r=usageRecords.get(usage);
+        if (result && typeof result==='object') {
+          getContext().targetPolicy?.prepared?.(usage,result);
+          if (r) {usageRecords.set(result,r);itemRecords.set(this.item,r);}
+        }
+        return result;
+      };
       try { Object.defineProperty(proto, method, { configurable: true, writable: true, value: wrapped }); } catch (error) { safe(() => onError(error))(); continue; }
       patches.push(() => { if (proto[method] === wrapped) { if (descriptor) Object.defineProperty(proto, method, descriptor); else delete proto[method]; } });
     }
+  }
+  // BG3 asks for creature targets before Item.use. A single eligible spell
+  // already acquires its targets from the same board as a native hotbar click.
+  // Leave ambiguous choices, external automation and all 2D targeting intact.
+  const boundRules = new WeakSet();
+  function bindTargeting() {
+    const rules = getContext().targetSelector?.adapter?.targetingRules;
+    if (!supported || typeof rules?.needsTargeting !== 'function' || boundRules.has(rules)) return;
+    const original = rules.needsTargeting;
+    function needsTargeting(options) {
+      const skip = safe(() => {
+        const view = landingView(getView()), item = options?.item;
+        if (!view || !item?.isOwner || item.system.activities?.size !== 1) return false;
+        const activity = item.system.activities.values().next().value;
+        if (!activity?.canUse || activity.visible === false || (options.activity && options.activity !== activity)) return false;
+        const controlled = getContext().canvas?.tokens?.controlled;
+        if (controlled?.length !== 1 || controlled[0].document.actor !== item.actor) return false;
+        return isPointTeleport(activity) ? handlesLanding(activity)
+          : view.attackControls?.canAimSpell?.(activity, controlled[0].document);
+      })();
+      return skip ? false : original.apply(this, arguments);
+    }
+    rules.needsTargeting = needsTargeting;
+    boundRules.add(rules);
+    patches.push(() => { if (rules.needsTargeting === needsTargeting) rules.needsTargeting = original; });
+  }
+  if (supported) {
+    safe(bindTargeting)();
+    listen('bg3HudReady', bindTargeting);
   }
   return {
     supported, sync, reset,

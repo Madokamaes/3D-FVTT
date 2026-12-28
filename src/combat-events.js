@@ -1,17 +1,21 @@
+import {castElement,partyFeatures,elements} from './party-spells.js';
+import {feet,unseen} from './basic-attack-rules.js';
 import { groupHealing } from "./spell-themes.js";
 import {bladeSpell,spellLibrary} from './spell-library.js';
 import { weaponMotion } from "./weapon-motion.js";
 // Observe native documents. Rule state remains native; the lifetime controller may
 // delete only an exactly bound template from this client's own completed cast.
 import { projectSnapshot } from "./state.js";
-import { projectWeaponAttack, normalizeWeaponVisual } from "./weapon-visuals.js";
+import { projectWeaponAttack, projectBladeAttack, normalizeWeaponVisual } from "./weapon-visuals.js";
+import { bladeCommand,bladeOf,stampBladeUse,bladeBases,observeBlade,retractBlade } from './manifested-weapon.js';
 import { recognizedSpell, recognizedSpellIdentifier, recognizedFeature, featureRecord, profileForSpell } from "./spell-catalog.js";
 import {featureArt} from './class-performances.js';
 import { templateFootprint } from "./templates.js";
 import { resolveSpellVisualVariant } from "./spell-visual-variants.js";
-import { NativeSpellLifetimes, documentUserId, templateUuid } from "./spell-lifecycle.js";
+import { NativeSpellLifetimes, castKey, documentUserId, templateCast, templateUuid } from "./spell-lifecycle.js";
 import { isDimensionDoor, dimensionDoorUnsupported } from "./dimension-door.js";
 import { previewHeadVisible } from "./movement-preview.js";
+import { displayVolume, spellVolume } from "./spell-volume.js";
 
 export const EFFECTS = Object.freeze({
   fireball: { motion: "cast", area: true },
@@ -67,7 +71,8 @@ function performanceMotion(spellId,featureId,attack) {
   if (featureId) return featureArt.get(featureId).motion;
   if (!attack) return undefined;
   if (spellId==='primal-savagery') return 'weapon-unarmed';
-  if (spellId==='flame-blade'||spellId==='shillelagh') return 'melee';
+  if (spellId==='flame-blade' || spellId==='shadow-blade') return attack?'melee':'cast';
+  if (spellId==='shillelagh') return 'melee';
   if (spellId==='lightning-arrows') return 'ranged';
 }
 
@@ -83,6 +88,52 @@ export function effectFor(item, activity) {
   return null;
 }
 
+// Public visuals are a small catalogue reference, never an Actor or Activity snapshot.
+export function publicSpellVisual(item,activity) {
+  if (item?.type!=='spell' || isDimensionDoor(activity)) return;
+  const effect=effectFor(item,activity);
+  if (!effect || !Object.hasOwn(EFFECTS,effect)) return;
+  return {effect,spell:item.flags?.['fvtt-browser-3d']?.effect?null:recognizedSpellIdentifier(item,effect),
+    area:!!activity?.target?.template?.type, type:activity?.type};
+}
+function readVisual(v) {
+  if (typeof v?.effect!=='string' || !Object.hasOwn(EFFECTS,v.effect)) return;
+  const item={type:'spell',system:{identifier:typeof v.spell==='string' && v.spell.length<=80?v.spell:''}};
+  const spellId=recognizedSpellIdentifier(item,v.effect);
+  return {effect:v.effect,spellId,item};
+}
+function publicUse(message,ctx,snapshot,source,doc,midiAttack) {
+  const flags=message.flags.dnd5e, sender=ctx.game.users?.get?.(authorId(message));
+  if (!sender?.active || (!sender.isGM && !doc.actor.testUserPermission?.(sender,'OWNER')) || doc.hidden || doc.isSecret
+    || message.blind || message.whisper?.length!==0) return null;
+  const receipt=message.flags['fvtt-browser-3d'],visual=receipt?.spellVisual,v=readVisual(visual);
+  const blade=receipt?.bladeUse ?? (visual?.type==='attack' && v?.spellId);
+  const swing=typeof blade==='string' && Object.hasOwn(bladeBases,blade);
+  if (swing) {
+    if (message.speaker.actor!==doc.actor.id || doc.disposition===-2 || !flags.item?.id || !flags.activity?.id) return null;
+    const native=flags.roll?.type==='attack' && message.rolls?.some(evaluatedRoll);
+    const midi=midiAttack && flags.messageType==='usage' && ctx.game.modules?.get?.('midi-qol')?.active &&
+      evaluatedRoll(message.flags['midi-qol']?.attackRoll);
+    if (!native && !midi) return null;
+  } else if (flags.messageType!=='usage' || flags.originatingMessage || !v ||
+    !['save','heal','utility','summon','enchant','attack','damage'].includes(visual.type)) return null;
+  const spatial=snapshot.environment?.geometryAllowed===true, area=!swing && visual.area===true;
+  const targets=spatial && !area && Array.isArray(flags.targets) ? flags.targets.slice(0,8).flatMap(t=>{
+    const target=tokenDocs(ctx).find(d=>d.uuid && d.uuid===t?.uuid && !d.hidden && !d.isSecret);
+    const seen=target && snapshot.tokens.find(t=>t.id===target.id);
+    return seen?[seen]:[];
+  }):[];
+  if (swing) {
+    const weapon=projectBladeAttack(blade,message,null), motion=weapon.thrown?'ranged':'melee';
+    return {id:'message:'+(flags.originatingMessage??message.id),sceneKey:snapshot.key,sourceKey:source.key,
+      source:[...source.position],weapon,motion,effect:motion,attack:true,area:false,spatial,publicVisual:true,
+      targetKeys:targets.map(t=>t.key),targets:targets.map(t=>[...t.position])};
+  }
+  return {id:'message:'+message.id,sceneKey:snapshot.key,sourceKey:source.key,source:[...source.position],
+    effect:v.effect,spellId:v.spellId,motion:v.effect==='heal'?'heal':'cast',area,spatial,publicVisual:true,
+    targetKeys:targets.map(t=>t.key),targets:targets.map(t=>[...t.position]),
+    activityUuid:flags.activity?.uuid,authorId:sender.id};
+}
 function authorId(doc) { return typeof doc.author === "string" ? doc.author : doc.author?.id; }
 const tokenDocs = ctx => [...(ctx.canvas.scene.tokens ?? [])];
 const evaluatedRoll = roll => Number.isFinite(roll?.total)
@@ -103,6 +154,60 @@ function changedMidiDamage(update) {
     || Number.isFinite(update?.["flags.midi-qol.damageTotal"]);
 }
 
+// Resolve a later swing only from the active enchantment on this exact
+// equipped item or the attacker's own benefit. Do not retain a cast by time
+// or resolve an origin UUID against a different actor.
+function equippedMagic(actor,item){
+  if(item?.type!=='weapon'||!item.system?.equipped)return;
+  const active=effect=>effect&&!effect.disabled&&!effect.isSuppressed&&effect.active!==false;
+  const prefix=actor.uuid+'.Item.';
+  const origin=effect=>{
+    if(!active(effect)||!actor.uuid||!effect.origin?.startsWith?.(prefix))return;
+    const spell=actor.items.get(effect.origin.slice(prefix.length).split('.')[0]);
+    if(spell?.type==='spell'&&!spell.flags?.['fvtt-browser-3d']?.effect)return spell;
+  };
+  for(const effect of item.effects?.values?.()??[]){
+    const spell=origin(effect);
+    const id=spell&&recognizedSpellIdentifier(spell,'mark');
+    if(id==='magic-weapon')return {id};
+    if(id!=='elemental-weapon')continue;
+    const values=new Set();
+    for(const change of effect.changes??[]){
+      if(change.key!=='activities[attack].damage.parts'||typeof change.value!=='string'||change.value.length>2048)continue;
+      try{
+        const types=JSON.parse(change.value)?.types;
+        if(Array.isArray(types))for(const type of types)if(elements.includes(type))values.add(type);
+      }catch{ /* Unrecognised data keeps the prismatic palette. */ }
+    }
+    return {id,element:values.size===1?[...values][0]:undefined};
+  }
+  for(const effect of actor.appliedEffects??actor.effects?.values?.()??[]){
+    const spell=origin(effect);
+    if(spell&&recognizedSpellIdentifier(spell,'bless')==='divine-favor')return {id:'divine-favor'};
+  }
+}
+
+// Only a confirmed GM attack can animate the proxy activity used by a
+// conjured weapon. Casts, counterspells and tactics never replay that hit.
+function bladeStrike(message,ctx,snapshot,source,doc) {
+  const f=message.flags['fvtt-browser-3d']?.attackResult,blade=f?.manifest;
+  if (!blade || !Object.hasOwn(bladeBases,blade) || !f.id || !f.resourceId ||
+      typeof f.hit!=='boolean' || message.blind || message.speaker?.actor!==doc.actor.id ||
+      authorId(message)!==ctx.game.users.activeGM?.id || !ctx.game.users.get(authorId(message))?.isGM ||
+      message.whisper?.length && !message.whisper.includes(ctx.game.user.id) ||
+      doc.hidden || doc.isSecret || !message.rolls?.some(evaluatedRoll)) return;
+  const flags=message.flags.dnd5e;
+  if (flags.roll?.type!=='attack' || !flags.item?.id || !flags.activity?.id) return;
+  const weapon=projectBladeAttack(blade,message,source.equipment),thrown=weapon.thrown;
+  const spatial=snapshot.environment?.geometryAllowed===true;
+  const target=spatial && snapshot.tokens.find(t=>t.id===f.target);
+
+  return {id:'message:'+message.id,sceneKey:snapshot.key,sourceKey:source.key,source:[...source.position],
+    targetKeys:target?[target.key]:[],targets:target?[[...target.position]]:[],spatial,attack:true,area:false,
+    weapon,effect:thrown?'ranged':'melee',motion:thrown?'ranged':'melee',
+    ...(target?{companyHit:f.hit}:{}),publicVisual:!message.whisper?.length};
+}
+
 export function projectCombatMessage(message, ctx, snapshot = projectSnapshot(ctx), { midiAttack = false, midiDamage = false } = {}) {
   if (!ctx.canvas?.ready || !snapshot.key || ctx.game.system?.id !== "dnd5e"
     || !message?.id || message.visible === false || message.isContentVisible !== true) return null;
@@ -113,10 +218,15 @@ export function projectCombatMessage(message, ctx, snapshot = projectSnapshot(ct
   const doc = tokenDocs(ctx).find(t => t.id === source.id);
   const actor = doc?.actor;
   // Visible Token and public chat do not authorize reading a private Actor's items.
-  if (!actor || (ctx.game.user?.isGM !== true && actor.testUserPermission?.(ctx.game.user, "OWNER") !== true)) return null;
+  if (!actor) return null;
+  if (message.flags['fvtt-browser-3d']?.attackResult?.manifest)
+    return bladeStrike(message,ctx,snapshot,source,doc)??null;
+  if (ctx.game.user?.isGM !== true && actor.testUserPermission?.(ctx.game.user, "OWNER") !== true)
+    return publicUse(message,ctx,snapshot,source,doc,midiAttack);
   const item = actor.items?.get(flags.item?.id);
   const activity = item?.system?.activities?.get(flags.activity?.id);
   if (!item || !activity) return null;
+  const dragon = dragonPerformance(source, item, activity);
   const effect = effectFor(item, activity);
   if (!effect) return null;
   // The imported damage activity represents a failed landing. Neither that
@@ -136,6 +246,11 @@ export function projectCombatMessage(message, ctx, snapshot = projectSnapshot(ct
     if (!nativeAttack && !midiRoll) return null;
   } else if (flags.messageType !== "usage") return null;
   const targets = [];
+  const basicTarget = message.flags?.['fvtt-browser-3d']?.attackResult?.target;
+  if (isAttack && basicTarget && message.author?.isGM) {
+    const match = snapshot.tokens.find(t => t.id === basicTarget);
+    if (match) targets.push(match);
+  }
   for (const target of flags.targets ?? []) {
     if (typeof target.uuid !== "string") continue;
     const matches = tokenDocs(ctx).filter(t => t.uuid === target.uuid || t.actor?.uuid === target.uuid);
@@ -152,7 +267,11 @@ export function projectCombatMessage(message, ctx, snapshot = projectSnapshot(ct
   const mode=spatial&&spellMode(spellId,activity);
   const feature = automatic ? featureRecord(item, activity) : null;
   const featureId = feature?.effect===effect && featureArt.has(feature.identifier) ? feature.identifier : null;
+  const enchantment=automatic&&spatial&&isAttack&&effect==='melee'&&equippedMagic(actor,item);
+  const element=spatial&&['chromatic-orb','elemental-weapon'].includes(spellId)&&castElement(activity,message.rolls);
   const motion = performanceMotion(spellId,featureId,isAttack);
+  const blade=automatic && bladeOf(item,activity);
+  if (blade && damageOnly) return null;
   // Prepared native target data, after the same Actor/message permissions.
   // A self-origin range is not enough: it can describe an area aimed elsewhere.
   const selfTarget = spatial && (defensiveSelfSpells.has(spellId) && activity.type === "utility"
@@ -166,9 +285,16 @@ export function projectCombatMessage(message, ctx, snapshot = projectSnapshot(ct
     motion: motion!==undefined ? motion : weapon?.thrown ? 'ranged' : bladeSpell(spellId) && (isAttack || damageOnly) ? 'melee'
       : damageOnly ? EFFECTS[effect].motion : weaponMotion(item, activity, EFFECTS[effect].motion),
     ...(weapon ? {weapon} : {}),
+    ...(blade && isAttack?{motion:weapon?.thrown?'ranged':'melee',effect:weapon?.thrown?'ranged':'melee'}:{}),
+    ...(spatial && isAttack && message.author?.isGM && targets[0]?.id === basicTarget && basicTarget &&
+      typeof message.flags['fvtt-browser-3d'].attackResult.hit === 'boolean'
+      ? {companyHit:message.flags['fvtt-browser-3d'].attackResult.hit} : {}),
     ...(spellId ? { spellId } : {}),
     ...(mode ? {spellMode:mode} : {}),
     ...(featureId ? { featureId } : {}),
+    ...(element?{element}:{}),
+    ...(enchantment?{enchantment}:{}),
+    ...(spatial&&feature?.effect===effect&&partyFeatures.has(feature.identifier)?{partyFeature:feature.identifier}:{}),
     ...(spellId==='eldritch-blast'&&spatial ? {beamCount:beamCount(item,actor,targets)} : {}),
     ...(selfTarget ? { selfTarget: true } : {}),
     sourceKey: source.key, source: [...source.position], visualVariant: resolveSpellVisualVariant(item, activity),
@@ -176,11 +302,136 @@ export function projectCombatMessage(message, ctx, snapshot = projectSnapshot(ct
     targets: spatial ? targets.slice(0, 8).map(t => [...t.position]) : [],
     spatial, area: EFFECTS[effect].area === true || ["circle", "cone", "cube", "cylinder", "line", "radius", "sphere", "square", "wall"].includes(activity.target?.template?.type),
     attack: isAttack && !damageOnly, damageOnly,
-    activityUuid: flags.activity?.uuid, authorId: authorId(message)
+    activityUuid: flags.activity?.uuid ?? activity.uuid, authorId: authorId(message)
   };
 }
 
+// A spatial cast has no dnd5e usage card or guessed template association. Only
+// the live GM-authored receipt can release its exact, already adjudicated aim.
+export function projectSpatialRelease(message,userId,ctx,snapshot,local) {
+  const {game,canvas}=ctx, f=snapshot.coordinateFrame;
+  const data=message.flags?.['fvtt-browser-3d']?.spatialRelease;
+  if (!data?.id || !data.gesture || !snapshot.key || !f || !canvas.ready || game.system?.id!=='dnd5e'
+    || userId!==authorId(message) || game.users.activeGM?.id!==userId || !game.users.get(userId)?.isGM
+    || message.visible===false || message.isContentVisible!==true || message.speaker?.scene!==canvas.scene.id
+    || message.blind || message.whisper?.length && !message.whisper.includes(game.user.id)) return;
+  const release = data.item ? data : data.gesture===local?.gesture ? local : data;
+  const source=snapshot.tokens.find(t=>t.id===message.speaker.token);
+  if (!release || !source) return;
+  const doc=canvas.scene.tokens?.get?.(source.id) ?? tokenDocs(ctx).find(t=>t.id===source.id);
+  if (!doc || doc.hidden || doc.isSecret || !doc.actor || doc.actor.id!==message.speaker.actor) return;
+  const owner=game.user.isGM || doc.actor.testUserPermission?.(game.user,'OWNER');
+  const visual=readVisual(data.visual);
+  if (!snapshot.environment?.geometryAllowed || !release.shape) {
+    if (!visual) return;
+    return {id:'spatial:'+data.id,sceneKey:snapshot.key,sourceKey:source.key,source:[...source.position],
+      castingId:data.gesture,spatial:false,area:false,motion:'cast',effect:visual.effect,targets:[],targetKeys:[],
+      ...(Object.hasOwn(bladeBases,visual.spellId)?{spellId:visual.spellId}:{})};
+  }
+  const item=owner && release.item ? doc.actor.items?.get(release.item) : visual?.item;
+  const activity=item===visual?.item && visual ? {type:data.visual.type} : item?.system.activities?.get(release.activity);
+  if (!activity || item.flags?.['fvtt-browser-3d']?.effect==='off') return;
+  const transmute=elements.includes(release.transmute)
+    && !item.flags?.['fvtt-browser-3d']?.effect ? release.transmute : null;
+  const original=visual?.effect ?? effectFor(item,activity);
+  const isOrb=recognizedSpellIdentifier(item,original)==='chromatic-orb';
+  const effect=isOrb?original:transmute ?? original, {shape,point}=release;
+  const event={id:'spatial:'+data.id,sceneKey:snapshot.key,sourceKey:source.key,source:[...source.position],
+    castingId:data.gesture,spatial:true,area:shape?.kind!=='token',motion:'cast',effect,
+    visualVariant:transmute&&!isOrb ? undefined : resolveSpellVisualVariant(item,activity),targetKeys:[],targets:[]};
+  if (!event.area) {
+    const ids=Array.isArray(release.targets)?release.targets:[release.target];
+    if (!effect || !ids.length || ids.length>12 || !ids.includes(release.target)) return;
+    const targets=ids.map(id=>snapshot.tokens.find(t=>t.id===id));
+    if (targets.some(t=>!t)) return;
+    const spellId=(transmute&&!isOrb)||item.flags?.['fvtt-browser-3d']?.effect?null:recognizedSpellIdentifier(item,effect);
+    const chosen=isOrb&&elements.includes(release.element)&&activity.damage?.parts?.[0]?.types?.has?.(release.element);
+    const element=spellId==='chromatic-orb'&&(transmute??(chosen?release.element:castElement(activity)));
+    return {...event,spellId,...(element?{element}:{}),motion:effect==='heal'?'heal':'cast',
+      attack:!Object.hasOwn(bladeBases,spellId) && item.type==='spell' && activity.type==='attack' && ['rsak','msak'].includes(activity.actionType),
+      ...(['magic-missile','eldritch-blast','scorching-ray'].includes(spellId) && Array.isArray(release.targets)
+        ? {shotSequence:true}:{}),
+      ...(spellId==='eldritch-blast'?{beamCount:Math.min(4,targets.length)}:{}),
+      targetKeys:targets.map(t=>t.key),targets:targets.map(t=>[...t.position])};
+  }
+  const solid=spellVolume(shape,point,f);
+  if (!solid) return;
+  const volume=displayVolume(solid,f);
+  event.targets=[volume.origin];
+  if (effect==='fireball' && solid.kind==='sphere')
+    return {...event,templateId:event.id,radius:Math.min(20,volume.radius),spellId:'fireball'};
+  const spellId=transmute || item.flags?.['fvtt-browser-3d']?.effect ? null : recognizedSpellIdentifier(item,effect);
+  return {...event,effect:'spatial-volume',volume,spellId,
+    element:transmute ?? activity.damage?.parts?.[0]?.types?.values?.().next().value ?? effect};
+}
+
+const classFallbacks=new Map([
+  ['move-hunters-mark','mark'],['move-hex','mark'],
+  ['eyes-of-night','divination'],['vigilant-blessing','bless'],['divine-sense','divination'],['healing-hands-egw','heal'],
+  ['dark-ones-blessing','bless'],['indomitable','bless'],['dark-ones-own-luck','arcane'],
+  ['monk-dash','dash'],['monk-disengage','disengage'],
+  ['turn-undead','fear'],['control-undead','mark'],['twilight-sanctuary','twilight-sanctuary'],
+  ['dreadful-aspect','fear'],['harness-divine-power','radiant-form'],
+  ['steps-of-night','steps-of-night'],['lay-on-hands','heal'],['potion','heal'],['divine-spark','heal'],
+  ['combat-wild-shape','heal'],['wild-resurgence','summon'],['reckless-attack','precision-strike'],
+  ['innate-sorcery','arcane'],['convert-slot','arcane'],['create-slot','arcane'],
+  ['cunning-action-dash','dash'],['cunning-action-disengage','disengage'],['cunning-action-hide','hide']
+]);
+export function projectRiders(event,message,userId,ctx) {
+  const list=[], receipt=message.flags?.['fvtt-browser-3d'];
+  const riders=receipt?.attackResult?.riders;
+  if (event.attack && event.spatial && event.targetKeys?.length && Array.isArray(riders)
+    && ctx.game.users.activeGM?.id===userId && userId===authorId(message) && ctx.game.users.get(userId)?.isGM) {
+    for (const key of new Set(riders.slice(0,3))) {
+      if (!['divine-smite','sneak-attack','stunning-strike','eldritch-smite'].includes(key)) continue;
+      const art=featureArt.get(key);
+      list.push({id:event.id+'/'+key,sceneKey:event.sceneKey,sourceKey:event.sourceKey,
+        source:event.source,targets:event.targets,targetKeys:event.targetKeys,spatial:true,area:false,
+        motion:null,damageOnly:true,effect:art?.effect??key,
+        ...(['divine-smite','sneak-attack'].includes(key)?{visualVariant:'weapon'}:{}),...(art?{featureId:art.id}:{})});
+    }
+  }
+  return list;
+}
+
+export function projectTechnique(message,userId,ctx,snapshot) {
+  const data=message.flags['fvtt-browser-3d'].technique, {game,canvas}=ctx;
+  if (!data.id || !data.item || !canvas.ready || !snapshot.environment?.geometryAllowed || !snapshot.key ||
+    game.system?.id!=='dnd5e' || game.users.activeGM?.id!==userId || userId!==authorId(message) ||
+    !game.users.get(userId)?.isGM || message.visible===false || message.isContentVisible!==true ||
+    message.speaker?.scene!==canvas.scene.id || message.whisper?.length && !message.whisper.includes(game.user.id)) return;
+  const source=snapshot.tokens.find(t=>t.id===message.speaker.token);
+  const target=data.target?snapshot.tokens.find(t=>t.id===data.target):source;
+  if (!source || !target) return;
+  const doc=canvas.scene.tokens?.get?.(source.id) ?? tokenDocs(ctx).find(t=>t.id===source.id);
+  if (!doc || doc.hidden || doc.isSecret || !doc.actor || doc.actor.id!==message.speaker.actor ||
+    !game.user.isGM && !doc.actor.testUserPermission?.(game.user,'OWNER')) return;
+  const item=doc.actor.items?.get(data.item);
+  // The GM's receipt can arrive after the last standard potion was consumed.
+  const override=item?.flags?.['fvtt-browser-3d']?.effect;
+  if (!item && data.key!=='potion' || override==='off') return;
+  const blade=!override && item && bladeCommand(data.key,item);
+  if (blade && !blade.forming) return; // The attack roll owns the motion.
+  const art=override ? null : featureArt.get(data.key);
+  const effect=Object.hasOwn(EFFECTS,override ?? '') ? override : art?.effect ?? classFallbacks.get(data.key)
+    ?? effectFor(item,item.system?.activities?.values?.().next().value);
+  if (!effect || !Object.hasOwn(EFFECTS,effect)) return;
+  const grid=canvas.scene.grid;
+  const sanctuaryRadius=!override&&data.key==='twilight-sanctuary'&&!data.target
+    ?30/(feet(grid?.units)*grid?.distance):0;
+  return {id:'technique:'+data.id,...(Number.isFinite(sanctuaryRadius)&&sanctuaryRadius>0
+    ?{sanctuaryRadius:Math.min(20,sanctuaryRadius)}:{}),sceneKey:snapshot.key,sourceKey:source.key,source:[...source.position],
+    targetKeys:[target.key],targets:[[...target.position]],selfTarget:source===target,spatial:true,area:false,
+    ...(!override&&data.key==='move-hunters-mark'&&data.target&&target!==source
+      ?{spellId:'hunters-mark',visualVariant:'rune'}:{}),
+    ...(!override&&data.key==='turn-undead'?{partyFeature:'channel-divinity-turn-undead'}:
+      !override&&partyFeatures.has(data.key)?{partyFeature:data.key}:{}),
+    effect,motion:art?art.motion:EFFECTS[effect].motion,...(art?{featureId:art.id}:{}),
+    ...(blade?.forming?{spellId:blade.blade,motion:'cast'}:{})};
+}
+
 export function projectEffectTemplate(template, event, ctx, snapshot = projectSnapshot(ctx)) {
+  if (templateCast(template)!=null && 'message:'+templateCast(template)!==event?.id) return null;
   if (!event.area || !event.spatial || snapshot.key !== event.sceneKey || !snapshot.environment?.geometryAllowed
     || !template?.id || template.hidden || template.parent?.id !== ctx.canvas.scene.id
     || template.flags?.dnd5e?.origin !== event.activityUuid
@@ -190,7 +441,7 @@ export function projectEffectTemplate(template, event, ctx, snapshot = projectSn
   if (event.effect === "fireball" && template.t !== "circle") return null;
   if (!["circle", "cone", "rect", "ray"].includes(template.t)) return null;
   const object = ctx.canvas.templates?.get?.(template.id) ?? template.object;
-  if (object && (object.visible !== true || object.isPreview)) return null;
+  if (object && (object.visible !== true || object.isPreview || object.document && object.document!==template)) return null;
   const shape = object?.visible === true && !object.isPreview ? templateFootprint(object, f) : null;
   // Non-circular templates require their actual rendered PIXI shape. Never
   // invent cone/line geometry from a guessed area or direction.
@@ -227,7 +478,7 @@ function doorReceipt(message, doc, move, ctx, snapshot) {
       && [p.x,p.y,p.elevation].every(Number.isFinite))) return;
   const uuid = message.flags.dnd5e.activity?.uuid;
   const item = uuid && [...doc.actor.items.values()].find(i => i.system?.identifier === "dimension-door"
-    && [...i.system.activities.values()].some(activity => activity.uuid === uuid));
+    && [...i.system.activities?.values?.()??[]].some(activity => activity.uuid === uuid));
   if (!item || item.flags?.["fvtt-browser-3d"]?.effect) return;
   const center = p => [(p.x-f.sceneX)/f.size+p.width/2, (p.elevation-f.baseElevation)/f.distance, (p.y-f.sceneY)/f.size+p.height/2];
   const source = center(a), doorExit = center(b);
@@ -247,6 +498,12 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
   const lifetimes = new NativeSpellLifetimes({getContext,getView,projectMessage:projectCombatMessage,projectTemplate:projectEffectTemplate,onError,onNotice});
   const waitingCasts = new Map(), castingEffects = new Map();
   const doorClaims = new Map();
+  const cardsByActivity=new WeakMap(), nativeRolls=new WeakMap(), withdrawn=new Set();
+  const revoke=(id,ended)=>{
+    withdrawn.add(id);
+    if(withdrawn.size>512)withdrawn.delete(withdrawn.values().next().value);
+    lifetimes.withdraw(id,ended);
+  };
   const seen = new Map(), pending = new Map(), liveCards = new Map(), liveTemplates=new Map(),consumed=new Map();
   let sceneKey, activeView;
   function prune(snapshot, view) {
@@ -266,9 +523,13 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     while(consumed.size>256)consumed.delete(consumed.keys().next().value);
   }
   function resolveAreas(ctx,snapshot,view) {
+    if (!pending.size || !liveTemplates.size || !snapshot.environment?.geometryAllowed) return;
     for(const [templateId,{template}] of liveTemplates){
       if(consumed.has(templateId))continue;
       const matches=[...pending.entries()].flatMap(([key,value])=>{
+        const tag=templateCast(template);
+        if (tag!=null && 'message:'+tag!==key || template.flags?.dnd5e?.origin!==value.event.activityUuid ||
+          documentUserId(template.author ?? template.user)!==value.event.authorId) return [];
         // Some Midi workflows persist exact template UUIDs. Prefer those when
         // available, without requiring the optional save-to-chat-card setting.
         const fresh=projectCombatMessage(value.message,ctx,snapshot,{midiAttack:true,midiDamage:true});
@@ -278,15 +539,26 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
         const refs=precise.length?precise:value.templateRefs??flags?.templateUuids??(flags?.templateUuid?[flags.templateUuid]:[]);
         const uuid=template.uuid??`Scene.${ctx.canvas.scene.id}.MeasuredTemplate.${template.id}`;
         if(Array.isArray(refs)&&refs.length&&!refs.includes(uuid))return [];
+        if(tag!=null && (template.flags.dnd5e.item!==value.message.flags?.dnd5e?.item?.uuid ||
+          ctx.canvas.scene.templates?.get?.(template.id)!==template))return [];
+        const exact=tag!=null || Array.isArray(refs)&&refs.includes(uuid);
+        // The native activity UUID can be shared by many casts. Wait for
+        // the local result or an exact public edge, never pick by recency.
+        if(!exact && ctx.game.modules && !ctx.game.modules.get?.('midi-qol')?.active)return [];
         const event=projectEffectTemplate(template,getCastingBridge()?.decorateCombatEvent?.(fresh,value.message)??fresh,ctx,snapshot);
-        return event?[{key,event,exact:Array.isArray(refs)&&refs.includes(uuid)}]:[];
+        return event?[{key,event,exact}]:[];
       });
       const exact=matches.filter(value=>value.exact),candidates=exact.length?exact:matches;
       if(candidates.length!==1)continue;
-      const {key,event}=candidates[0];pending.delete(key);consumed.set(templateId,now());
+      const {key,event,exact:linked}=candidates[0];
+      if(!linked)pending.delete(key);
+      consumed.set(templateId,now());
       liveTemplates.delete(templateId);
       if(seen.has(event.id))continue;
-      seen.set(event.id,now());view.update(snapshot);
+      seen.set(event.id,now());
+      if (view.snapshot!==snapshot) view.update(snapshot);
+      if (view.hasCombatEffect?.(event.id)) continue;
+      if (event.spellId==='glyph-of-warding') lifetimes.followGlyph(key,template,ctx,snapshot);
       const decorated=lifetimes.decorate(event);
       if(view.playCombatEffect(decorated)!==false){lifetimes.played(decorated);rememberCastingEffect(decorated);}else lifetimes.discarded(decorated);
     }
@@ -298,8 +570,10 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     while(castingEffects.size>256)castingEffects.delete(castingEffects.keys().next().value);
   }
   function playAccepted(message,event,ctx,snapshot,view){
-    event=getCastingBridge()?.decorateCombatEvent?.(event,message) ?? event;
-    lifetimes.observe(message,event,ctx,snapshot);
+    if (!event.weapon?.manifest) event=getCastingBridge()?.decorateCombatEvent?.(event,message) ?? event;
+    const record=!event.publicVisual && lifetimes.observe(message,event,ctx,snapshot);
+    if (record?.writer && !record.aborted && !record.ended && snapshot.environment?.geometryAllowed)
+      admitTemplates(record,ctx);
     view.update(snapshot);
     // The rolled shot can have both a unique public destination and a
     // subsequent splash template. Never choose one victim from a whole area.
@@ -323,13 +597,16 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     const roots=new Set(Array.isArray(messageIds)?messageIds:[]);
     const ids=[...new Set([...roots,...[...waitingCasts].filter(([,value])=>roots.has(value.message.flags?.dnd5e?.originatingMessage)).map(([key])=>key)])];
     if(phase==='cancelled'||phase==='canceled') {
-      const view=getView();for(const eventId of castingEffects.get(id)??[])view?.endCombatEffect?.(eventId,'cast-canceled',{immediate:true});castingEffects.delete(id);
-      for(const id of ids){waitingCasts.delete(id);pending.delete(`message:${id}`);liveCards.delete(id);}
+      const view=getView(),ended=castingEffects.get(id);
+      for(const eventId of ended??[])view?.endCombatEffect?.(eventId,'cast-canceled',{immediate:true});
+      castingEffects.delete(id);
+      for(const key of ids){waitingCasts.delete(key);pending.delete(`message:${key}`);liveCards.delete(key);revoke(key,ended);}
       return;
     }
     if(phase!=='released')return;
     const view=getView();
     if(!view||view.closed||view.failed||view.windowControls?.collapsed){for(const id of ids)waitingCasts.delete(id);return;}
+    if (!ids.some(key=>waitingCasts.has(key))) return;
     const ctx=getContext(),snapshot=projectSnapshot(ctx);prune(snapshot,view);
     for(const id of ids){
       const queued=waitingCasts.get(id);if(!queued)continue;
@@ -341,13 +618,66 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     }
   }
   const registrations = [];
+  registrations.push(['preCreateChatMessage',hooks.on('preCreateChatMessage',safe((message,data,options,userId)=>{
+    const view=getView();
+    if (view && !view.closed && !view.failed) stampBladeUse(getContext(),message,userId);
+  }))]);
+  function admitTemplates(record,ctx) {
+    for (const template of record.writableTemplates.values())
+      if (!consumed.has(template.id) && ctx.canvas.scene.templates?.get?.(template.id)===template)
+        liveTemplates.set(template.id,{template,at:now()});
+  }
+  // 5.2.5 uses one prepared Activity clone for message creation and the
+  // subsequent template preview. Publish only its already-public card ID
+  // in the original create operation. No extra update, targets or geometry.
+  registrations.push(['dnd5e.postCreateUsageMessage',hooks.on('dnd5e.postCreateUsageMessage',safe((activity,message)=>{
+    if (activity?.target?.template?.type && message?.id) cardsByActivity.set(activity,message);
+  }))]);
+  registrations.push(['dnd5e.preCreateActivityTemplate',hooks.on('dnd5e.preCreateActivityTemplate',safe((activity,data)=>{
+    const m=cardsByActivity.get(activity);
+    if (!m) return;
+    cardsByActivity.delete(activity);
+    const ctx=getContext(),{game,canvas}=ctx, scene=canvas.scene, f=m.flags?.dnd5e;
+    if (game.modules?.get?.('midi-qol')?.active || !canvas.ready || !game.socket?.connected ||
+      !m.id || game.messages?.get?.(m.id)!==m || m.visible!==true || m.isContentVisible!==true ||
+      m.blind || m.whisper?.length!==0 || m.speaker?.scene!==scene?.id || !m.speaker.token ||
+      authorId(m)!==game.user.id || f?.messageType!=='usage' || f.originatingMessage ||
+      !activity.uuid || f.activity?.uuid!==activity.uuid || !activity.item?.uuid || f.item?.uuid!==activity.item.uuid ||
+      data?.hidden || documentUserId(data?.author??data?.user)!==game.user.id ||
+      data.flags?.dnd5e?.origin!==activity.uuid || data.flags.dnd5e.item!==activity.item.uuid) return;
+    const source=scene.tokens.get(m.speaker.token);
+    if (!source || source.hidden || source.isSecret || source.disposition===-2 || source.actor!==activity.actor ||
+      unseen(source.actor?.statuses) || canvas.tokens?.get?.(source.id)?.isVisible!==true ||
+      source.actor.id!==m.speaker.actor || !source.actor.testUserPermission?.(game.user,'OWNER') ||
+      source.actor.items.get(activity.item.id)?.system.activities.get(activity.id)?.uuid!==activity.uuid) return;
+    (data.flags['fvtt-browser-3d']??={}).nativeCast??=m.id;
+  }))]);
   registrations.push(["createChatMessage", hooks.on("createChatMessage", safe((message,options,userId) => {
     getCastingBridge()?.receiveCreate?.(message,options,userId);
     const view = getView();
     if (!view || view.closed || view.failed || view.windowControls?.collapsed) { pending.clear(); liveCards.clear();liveTemplates.clear(); return; }
-    const ctx = getContext(), snapshot = projectSnapshot(ctx); prune(snapshot, view);
     // Ignore history/imports arriving outside the live event window.
     if (!Number.isFinite(message?.timestamp) || Math.abs(now() - message.timestamp) > 30000) return;
+    if (message.visible===false || message.isContentVisible!==true || withdrawn.has(message.id) ||
+      withdrawn.has(message.flags?.dnd5e?.originatingMessage)) return;
+    const receipt=message.flags?.['fvtt-browser-3d'];
+    if ((receipt?.spellVisual || receipt?.bladeUse) && authorId(message)!==userId) return;
+    // A player request, GM acknowledgement or dice-only audit has no scene
+    // representation. Do not rebuild the scene and fog for each handshake.
+    if (!receipt?.impacts?.length && !receipt?.spatialRelease && !receipt?.technique &&
+      !message.flags?.dnd5e?.activity?.id) return;
+    const ctx = getContext(), snapshot = projectSnapshot(ctx); prune(snapshot, view);
+    view.attackControls?.feedback?.receive(message,userId,ctx,snapshot);
+    if (receipt?.spatialRelease || receipt?.technique) {
+      const event=receipt.technique?projectTechnique(message,userId,ctx,snapshot)
+        :projectSpatialRelease(message,userId,ctx,snapshot,view.templatePlacement?.release);
+      if (!event || seen.has(event.id)) return;
+      seen.set(event.id,now());
+      if (receipt.spatialRelease) observeBlade(ctx,message,event);
+      view.update(receipt.spatialRelease && Object.hasOwn(bladeBases,event.spellId)?projectSnapshot(ctx):snapshot);
+      view.playCombatEffect(event);
+      return;
+    }
     if (message.id && message.isContentVisible === true && message.speaker?.scene === ctx.canvas.scene?.id
       && message.flags?.dnd5e?.messageType === "usage") liveCards.set(message.id, now());
     if(deferCast(message,{midiAttack:true,midiDamage:true}))return;
@@ -355,6 +685,7 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     if (!event || seen.has(event.id)) return;
     seen.set(event.id, now());
     playAccepted(message,event,ctx,snapshot,view);
+    for (const rider of projectRiders(event,message,userId,ctx)) view.playCombatEffect(rider);
   }))]);
   registrations.push(["updateChatMessage", hooks.on("updateChatMessage", safe((message, update, options, userId) => {
     getCastingBridge()?.receiveUpdate?.(message,update,options,userId);
@@ -362,8 +693,9 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     // Only accept an explicit roll change on a card observed live in this view.
     const view = getView();
     if (!view || view.closed || view.failed || view.windowControls?.collapsed) { pending.clear(); liveCards.clear();liveTemplates.clear(); return; }
-    const ctx = getContext(), snapshot = projectSnapshot(ctx); prune(snapshot, view);
     const claim = doorClaim(message);
+    if (!claim && !liveCards.has(message?.id) && !lifetimes.casts.has(castKey(message))) return;
+    const ctx = getContext(), snapshot = projectSnapshot(ctx); prune(snapshot, view);
     if (claim?.status === "claimed" && typeof claim.nonce === "string" && claim.nonce
       && claim.gm === userId && ctx.game.users?.get(userId)?.isGM && message.isContentVisible === true
       && message.speaker?.scene === ctx.canvas.scene.id && snapshot.tokens.some(t => t.id === message.speaker.token && t.owner)
@@ -374,9 +706,11 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     lifetimes.chatUpdated(message,ctx,snapshot);
     if (!liveCards.has(message?.id)) return;
     const area=pending.get(`message:${message.flags?.dnd5e?.originatingMessage??message.id}`);
-    if(area){area.message=message;resolveAreas(ctx,snapshot,view);}
+    if(area && area.message.id===message.id){area.message=message;resolveAreas(ctx,snapshot,view);}
     const attackChanged = evaluatedRoll(changedMidiAttack(update)), damageChanged = changedMidiDamage(update);
     if (!attackChanged && !damageChanged) return;
+    if (message.flags?.['fvtt-browser-3d']?.bladeUse && authorId(message)!==userId &&
+        ctx.game.users?.activeGM?.id!==userId) return;
     const event = projectCombatMessage(message, ctx, snapshot, { midiAttack: attackChanged, midiDamage: damageChanged });
     if (!event || (!event.attack && !event.damageOnly) || seen.has(event.id)) return;
     if(deferCast(message,{midiAttack:attackChanged,midiDamage:damageChanged}))return;
@@ -404,15 +738,25 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
     if (!view || view.closed || view.failed || view.windowControls?.collapsed) { pending.clear();liveCards.clear();liveTemplates.clear(); return; }
     const ctx = getContext(), snapshot = projectSnapshot(ctx); prune(snapshot, view);
     if(!template?.id || template.hidden || template.parent?.id!==ctx.canvas.scene?.id
+      || lifetimes.deletedTemplates.has(templateUuid(template)) || withdrawn.has(templateCast(template))
       ||!snapshot.environment?.geometryAllowed || consumed.has(template.id))return;
     lifetimes.templateObserved(template,ctx,snapshot);
     liveTemplates.set(template.id,{template,at:now()});resolveAreas(ctx,snapshot,view);
   }))]);
   registrations.push(["deleteMeasuredTemplate",hooks.on("deleteMeasuredTemplate",safe(template=>{
-    liveTemplates.delete(template.id);const ctx=getContext();lifetimes.templateDeleted(template,ctx,projectSnapshot(ctx));
+    liveTemplates.delete(template.id);
+    const tag=templateCast(template),key=tag && 'message:'+tag;
+    if (key && !lifetimes.casts.has(key)) {
+      const id=key+'/template:'+template.id;
+      if(seen.has(id))getView()?.endCombatEffect?.(id,'native-template-deleted',{immediate:true});
+    }
+    const ctx=getContext();lifetimes.templateDeleted(template,ctx,projectSnapshot(ctx));
   }))]);
   registrations.push(["refreshMeasuredTemplate",hooks.on("refreshMeasuredTemplate",safe(object=>{
     const view=getView();if(!view||view.closed||view.failed||view.windowControls?.collapsed)return;
+    if (object?.isPreview || !object?.document?.id || object.document.hidden ||
+        (!liveTemplates.has(object.document.id) && !object.document.flags?.dnd5e?.origin)) return;
+    if (!lifetimes.casts.size && !liveTemplates.has(object.document.id)) return;
     const ctx=getContext(),snapshot=projectSnapshot(ctx);prune(snapshot,view);lifetimes.sync(ctx,snapshot);
     if(object?.visible===true && liveTemplates.has(object.document?.id))resolveAreas(ctx,snapshot,view);
   }))]);
@@ -428,34 +772,95 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
   registrations.push(["midi-qol.preAbort",hooks.on("midi-qol.preAbort",workflow=>{
     lifetimes.abort(workflow);pending.delete(`message:${workflow?.chatCard?.id}`);
   })]);
-  registrations.push(["deleteChatMessage",hooks.on("deleteChatMessage",message=>{
+  registrations.push(["deleteChatMessage",hooks.on("deleteChatMessage",safe(message=>{
     doorClaims.delete(doorClaim(message)?.nonce);
     pending.delete(`message:${message?.id}`);liveCards.delete(message?.id);waitingCasts.delete(message?.id);
-  })]);
+    if (!message?.id || !message.flags?.dnd5e?.activity?.id) return;
+    const key='message:'+message.id;
+    if(!lifetimes.casts.has(key)) for(const id of seen.keys())
+      if(id===key || id.startsWith(key+'/template:'))getView()?.endCombatEffect?.(id,'native-card-withdrawn',{immediate:true});
+    revoke(message.id);
+    if(pending.get(castKey(message))?.message===message)pending.delete(castKey(message));
+    for(const [key,{message:m}] of waitingCasts) if(m.flags?.dnd5e?.originatingMessage===message.id)waitingCasts.delete(key);
+    for(const [key,{template}] of liveTemplates) if(templateCast(template)===message.id)liveTemplates.delete(key);
+  }))]);
   registrations.push(["dnd5e.postUseActivity",hooks.on("dnd5e.postUseActivity",safe((activity,config,results)=>{
+    cardsByActivity.delete(activity);
+    if(!results?.message?.id || withdrawn.has(results.message.id)) return;
     const ctx=getContext(),snapshot=projectSnapshot(ctx);
-    lifetimes.nativeUse(activity,config,results,ctx,snapshot);
+    if(!config?.workflow && ['damage','heal'].includes(activity.type) && config?.create?.measuredTemplate)
+      nativeRolls.set(activity,results.message);
+    if(!config?.workflow && waitingCasts.has(results.message.id)) {
+      // The casting bridge may still cancel a paid cast (no template, lost
+      // landing, revoked access). Its release must precede any area body.
+      lifetimes.deferUse(activity,config,results,ctx,snapshot);
+      return;
+    }
+    const record=lifetimes.nativeUse(activity,config,results,ctx,snapshot);
+    // placeables can become ready after the create hook, or during an async
+    // native preview. Only re-admit the original, validated live document.
+    if (record?.writer && !record.aborted && !record.ended && snapshot.environment?.geometryAllowed)
+      admitTemplates(record,ctx);
     if(config?.create?.measuredTemplate===true && Array.isArray(results?.templates)&&!results.templates.length)
       pending.delete(`message:${results.message?.id}`);
     const view=getView();if(view&&!view.closed&&!view.failed)resolveAreas(ctx,snapshot,view);
   }))]);
+  registrations.push(['dnd5e.rollDamage',hooks.on('dnd5e.rollDamage',safe((rolls,{subject}={})=>{
+    const card=nativeRolls.get(subject);
+    if(!card || !rolls?.some?.(evaluatedRoll))return;
+    nativeRolls.delete(subject);
+    const ctx=getContext();
+    lifetimes.nativeDamage(card,ctx,projectSnapshot(ctx));
+  }))]);
   registrations.push(["midi-qol.RollComplete",hooks.on("midi-qol.RollComplete",safe(workflow=>{
     const ctx=getContext();lifetimes.midi(workflow,ctx,projectSnapshot(ctx),{complete:true});
   }))]);
+  registrations.push(["updateActiveEffect",hooks.on("updateActiveEffect",safe(effect=>retractBlade(getContext(),effect,false)))]);
   registrations.push(["deleteActiveEffect",hooks.on("deleteActiveEffect",safe(effect=>{
+    retractBlade(getContext(),effect,true);
+    if (!lifetimes.casts.size) return;
     const ctx=getContext();lifetimes.effectDeleted(effect,ctx,projectSnapshot(ctx));
   }))]);
   const sync = snapshot => {
-    if (!lifetimes.casts.size) return;
-    const ctx = getContext();
+    if (!lifetimes.casts.size && !(pending.size && liveTemplates.size)) return;
+    const ctx = getContext(), view=getView();
     const projected = snapshot && snapshot === getView()?.snapshot && ctx.canvas?.ready &&
       ctx.game?.socket?.connected !== false && snapshot.key === `${ctx.game?.world?.id ?? "world"}/${ctx.canvas.scene?.id}`;
-    lifetimes.sync(ctx, projected ? snapshot : projectSnapshot(ctx));
+    const current=projected ? snapshot : projectSnapshot(ctx);
+    if (pending.size && liveTemplates.size && view && !view.closed && !view.failed && !view.parked && !view.windowControls?.collapsed) {
+      prune(current,view);
+      resolveAreas(ctx,current,view);
+    }
+    lifetimes.sync(ctx,current);
   };
-  registrations.push(["createActiveEffect",hooks.on("createActiveEffect",safe(effect=>{
-    if(!lifetimes.casts.size)return;
+  // Three-dimensional Shield reactions consume the slot directly and never
+  // post a usage card. Only the GM-authored, live effect may open the shell.
+  registrations.push(["createActiveEffect",hooks.on("createActiveEffect",safe((effect,options,userId)=>{
+    const flag=effect?.flags?.['fvtt-browser-3d']?.shield;
+    if(!lifetimes.casts.size&&!flag)return;
     const ctx=getContext(),snapshot=projectSnapshot(ctx);
-    lifetimes.wardCreated(effect,ctx,snapshot);lifetimes.sync(ctx,snapshot);
+    if(lifetimes.casts.size){
+      lifetimes.wardCreated(effect,ctx,snapshot);lifetimes.sync(ctx,snapshot);
+    }
+    if(!flag||!Number.isInteger(flag.cycle)||!effect.id||effect.disabled||effect.isSuppressed||!snapshot.key||!snapshot.environment?.geometryAllowed)return;
+    const {game,canvas}=ctx,combat=game.combat,view=getView();
+    if(!canvas.ready||!view||view.closed||view.failed||view.windowControls?.collapsed||game.system?.id!=='dnd5e'
+      ||!userId||userId!==game.users.activeGM?.id||!game.users.get(userId)?.isGM
+      ||!combat?.started||flag.combat!==combat.id||combat.scene?.id!==canvas.scene.id)return;
+    const c=combat.combatants.get(flag.combatant),doc=canvas.scene.tokens.get(c?.tokenId);
+    const actor=doc?.actor,token=snapshot.tokens.find(t=>t.id===doc?.id);
+    if(!actor||!token||c.hidden||doc.hidden||doc.isSecret||actor!==effect.parent||actor.effects.get(effect.id)!==effect
+      ||!game.user.isGM&&!actor.testUserPermission?.(game.user,'OWNER'))return;
+    const item=[...actor.items.values()].find(i=>i.type==='spell'&&i.uuid===effect.origin);
+    if(!item||item.flags?.['fvtt-browser-3d']?.effect||recognizedSpellIdentifier(item,'shield')!=='shield')return;
+    const id='reaction:'+token.key+':'+effect.id;
+    prune(snapshot,view);
+    if(seen.has(id))return;
+    seen.set(id,now());
+    view.update(snapshot);
+    view.playCombatEffect({id,sceneKey:snapshot.key,sourceKey:token.key,source:[...token.position],
+      spatial:true,area:false,selfTarget:true,targets:[],targetKeys:[],effect:'shield',spellId:'shield',
+      motion:null,visualVariant:'shield'});
   }))]);
   for(const name of ["updateWorldTime","updateCombat","deleteCombat","updateActiveEffect","updateMeasuredTemplate"])
     registrations.push([name,hooks.on(name,safe(() => sync()))]);
@@ -463,7 +868,10 @@ export function installCombatBridge({ hooks, getView, getContext, getCastingBrid
   const dispose = () => { for (const [name, id] of registrations) hooks.off(name, id); doorClaims.clear(); seen.clear(); pending.clear(); liveCards.clear();liveTemplates.clear();consumed.clear(); waitingCasts.clear(); castingEffects.clear(); lifetimes.dispose(); };
   dispose.castPhase=safe(castPhase);
   dispose.sync=safe(sync);
-  dispose.finished=safe(event=>{const ctx=getContext();lifetimes.finished(event,ctx,projectSnapshot(ctx));});
+  dispose.finished=safe(event=>{
+    if (!lifetimes.casts.has(event?.castId ?? event?.id?.split('/template:')[0])) return;
+    const ctx=getContext();lifetimes.finished(event,ctx,projectSnapshot(ctx));
+  });
   return dispose;
 }
 

@@ -1,6 +1,8 @@
+import { areaRayWidth, displayVolume, solidInterval, spellBody, spellVolume, volumeContact, zonePoint } from './spell-volume.js';
+
 // Geometric targeting uses scene grid units, with Y vertical (as in Three).
 // Profiles identify native activity shapes; a generic circle is not a sphere.
-// House rule: sphere = upper hemisphere + a radius-deep lower cylinder;
+// Version 1 house rule: sphere = upper hemisphere + a radius-deep lower cylinder;
 // cone = the upper half of a horizontal cone, cut through its axis.
 // Directional solids retain that grounded shape at zero pitch and rotate it
 // about the explicitly positioned native anchor when aimed up or down.
@@ -11,6 +13,19 @@ const EPS = 1e-7;
 export const directionalVolume = kind => ['cone', 'line', 'cube'].includes(kind);
 const kinds = new Set(['sphere', 'cylinder', 'cube', 'cone', 'line']);
 
+// v2 persistent areas use a native circle or a ray. Ignore malformed
+// tags and edits to the dimensions rather than settling a different volume.
+export function areaPoint(doc,grid) {
+  const tag = doc?.flags?.[VOLUME_FLAG]?.volume, shape = tag?.shape;
+  if (tag?.version!==2 || !shape || !['sphere','cylinder','cube','line'].includes(shape.kind)
+    || ![doc.x,doc.y,doc.distance,doc.direction,doc.elevation,tag.pitch].every(finite)
+    || tag.pitch!==0 || shape.directed && shape.kind!=='line' || shape.size!==doc.distance
+    || (shape.kind==='line' ? doc.t!=='ray' || !positive(shape.width) || doc.width!==areaRayWidth(shape) ||
+        !(shape.wall && shape.centered && positive(shape.depth) || shape.directed && shape.self && !shape.centered)
+      : shape.kind==='cube' ? doc.t!=='ray' || !positive(shape.size) || doc.width!==areaRayWidth(shape) || !shape.centered : doc.t!=='circle')) return;
+  return {...zonePoint(shape,doc,grid,true), elevation:doc.elevation, direction:doc.direction, pitch:tag.pitch};
+}
+
 export function activityVolumeProfile(activity, { coneType = 'round', gridTemplates = false } = {}) {
   const kind = activity?.target?.template?.type;
   if (!kinds.has(kind) || gridTemplates) return null;
@@ -18,13 +33,40 @@ export function activityVolumeProfile(activity, { coneType = 'round', gridTempla
   return { version: 1, kind, ...(kind === 'cone' ? { coneType } : {}) };
 }
 
-export function templateVolume(object, { sceneX = 0, sceneY = 0, size = 100, distance = 5, baseElevation = 0 } = {}) {
+// Native aiming and the optional workflow adapter share the v1 geometry.
+// V2 areas use the combat ledger and never drive native user targets.
+export function templateVolume(object, frame = {}) {
+  const d=object?.document, profile=d?.flags?.[VOLUME_FLAG]?.volume;
+  if (profile?.version === 2) {
+    const {sceneX=0,sceneY=0,size=100,distance=5,baseElevation=0}=frame;
+    const point = areaPoint(d,{size,distance});
+    const v = point && spellVolume(profile.shape,point,{size,distance});
+    if (v && profile.shape.panels && /^[01]{10}$/.test(profile.panels)) v.panels=profile.panels;
+    return v && [sceneX,sceneY,baseElevation].every(finite)
+      ? displayVolume(v,{size,distance,sceneX,sceneY,baseElevation}) : null;
+  }
+  return nativeTemplateVolume(object,frame);
+}
+
+export function nativeTemplateVolume(object, { sceneX = 0, sceneY = 0, size = 100, distance = 5, baseElevation = 0 } = {}) {
   const d = object?.document, profile = d?.flags?.[VOLUME_FLAG]?.volume;
   if (profile?.version !== 1 || !kinds.has(profile.kind) || profile.invalidOrigin === true
     || ![d.x, d.y, d.elevation, sceneX, sceneY, baseElevation].every(finite)
     || !positive(size) || !positive(distance) || !positive(d.distance)) return null;
   if (profile.pitch !== undefined && (!finite(profile.pitch) || Math.abs(profile.pitch) > 90)) return null;
   if (profile.anchorElevation !== undefined && !finite(profile.anchorElevation)) return null;
+  if (profile.unified===true) {
+    // The native system owns the document. Reconstruct the same solid used
+    // by the aiming guide, including the half-side offset of a centred cube.
+    const shape=profile.shape, kind=profile.kind;
+    if (shape?.kind!==kind || !finite(d.direction) || !finite(profile.pitch)
+      || shape.size!==d.distance || shape.centered && kind!=='cube' ||
+      (kind==='cone'?d.t!=='cone':kind==='line'||kind==='cube'
+        ? d.t!=='ray' || d.width!==(kind==='cube'?shape.size:shape.width) : d.t!=='circle')) return null;
+    const grid={size,distance};
+    const v=spellVolume(shape,{...zonePoint(shape,d,grid,true),elevation:d.elevation,direction:d.direction,pitch:profile.pitch},grid);
+    return v && displayVolume(v,{size,distance,sceneX,sceneY,baseElevation});
+  }
   const pitch = directionalVolume(profile.kind) ? (profile.pitch ?? 0) * Math.PI / 180 : 0;
   const orientation = pitch ? { pitch, direction: d.direction * Math.PI / 180 } : {};
   if (pitch && !finite(d.direction)) return null;
@@ -44,7 +86,9 @@ export function templateVolume(object, { sceneX = 0, sceneY = 0, size = 100, dis
       coneType: profile.coneType, ...orientation };
   }
   if (!['rect', 'ray'].includes(d.t) || (kind === 'line' && d.t !== 'ray') || !positive(d.width)) return null;
-  const s = object.shape;
+  // Native creation can resolve before the first _refreshShape frame.
+  // Use Foundry's own document-based shape calculation during that gap.
+  const s = object.shape ?? object._computeShape?.();
   let points;
   if (Array.isArray(s?.points) && s.points.length >= 6 && s.points.length <= 128 && s.points.length % 2 === 0)
     points = Array.from({ length: s.points.length / 2 }, (_, i) => [s.points[2 * i], s.points[2 * i + 1]]);
@@ -73,6 +117,11 @@ function inPolygon(points, x, z) {
 // Exact intersection with a vertical line through an occupied native grid
 // centre. This avoids sampling the volume itself or using miniature meshes.
 export function volumeColumnInterval(volume, x, z) {
+  if (volume?.version === 2) return [x,z].every(finite) ? solidInterval(volume,[x,0,z],[0,1,0]) : null;
+  return nativeColumnInterval(volume,x,z);
+}
+
+export function nativeColumnInterval(volume, x, z) {
   if (!volume || ![x, z].every(finite)) return null;
   if (volume.pitch) return pitchedColumnInterval(volume, x, z);
   const [ox, oy, oz] = volume.origin, dx = x - ox, dz = z - oz;
@@ -93,11 +142,18 @@ export function volumeColumnInterval(volume, x, z) {
   return square >= -EPS ? [oy, oy + Math.sqrt(Math.max(0, square))] : null;
 }
 
-// The planar eligibility pass still belongs to Midi. This additional pass
-// checks the same occupied grid centres against the native rules height, then
-// tests three points of the intersecting vertical segment through Levels.
-export function tokenIntersectsVolume(volume, token, { size, distance, blocked }) {
-  const d = token?.document, top = token?.losHeight;
+// Test occupied grid centres against the native rules height, then check
+// three points of the intersecting vertical segment through Levels.
+export function tokenIntersectsVolume(volume, token, grid) {
+  if (volume?.version === 2) {
+    if (typeof grid.blocked!=='function') throw Error('三维遮挡接口未就绪');
+    return volumeContact(volume,spellBody(token,grid),grid,grid.blocked)?.hit === true;
+  }
+  return nativeTokenIntersectsVolume(volume,token,grid);
+}
+export function nativeTokenIntersectsVolume(volume, token, { size, distance, blocked }) {
+  const doc=token?.document,d=doc?._source??doc;
+  const top=d?.elevation+(token?.losHeight-doc?.elevation);
   if (!d || ![d.x, d.y, d.elevation, top].every(finite) || !positive(size) || !positive(distance)
     || !positive(d.width) || !positive(d.height) || d.width > 20 || d.height > 20 || top <= d.elevation
     || typeof blocked !== 'function') throw new Error('无法取得目标的有效占格和规则高度，三维范围未结算。');
@@ -105,7 +161,7 @@ export function tokenIntersectsVolume(volume, token, { size, distance, blocked }
   const firstX = Math.min(.5, d.width / 2), firstZ = Math.min(.5, d.height / 2);
   for (let x = firstX; x < d.width; x++) for (let z = firstZ; z < d.height; z++) {
     const px = d.x / size + x, pz = d.y / size + z;
-    const interval = volumeColumnInterval(volume, px, pz);
+    const interval = nativeColumnInterval(volume, px, pz);
     if (!interval) continue;
     const low = Math.max(bottomY, interval[0]), high = Math.min(topY, interval[1]);
     // Preserve native 2D ground coverage even at a cone's tip/rim or the
@@ -173,7 +229,7 @@ function pitchedColumnInterval(volume, x, z) {
   }
   roots.sort((a, b) => a - b);
   const inside = y => {
-    const interval = volumeColumnInterval(flat, p[0] + q[0] * y, p[2] + q[2] * y);
+    const interval = nativeColumnInterval(flat, p[0] + q[0] * y, p[2] + q[2] * y);
     const height = p[1] + q[1] * y;
     return interval && height >= interval[0] - EPS && height <= interval[1] + EPS;
   };

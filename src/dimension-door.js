@@ -1,4 +1,7 @@
+import { landingPosition, samePosition, landingTurn } from './native-point-targeting.js';
 import { pointDistance, perimeterDistance } from './continuous-range.js';
+import { isScripted } from './combat-compat.js';
+import { cageTransit } from './abilities/forcecage.js';
 // Dimension Door is not Misty Step: no sight, traversable path, or supporting
 // floor prerequisite. Destination occupancy is adjudicated ONLY at commit by
 // a GM; preview never reads walls, private surfaces, or other tokens.
@@ -9,9 +12,6 @@ const finite = values => values.every(Number.isFinite);
 const values = collection => Array.from(collection?.values?.() ?? collection ?? []);
 const versions = new Set(['2014', '2024']);
 const sizes = ['tiny', 'sm', 'med', 'lg', 'huge', 'grg'];
-const combatKey = game => game.combat ? `${game.combat.id}/${game.combat.round}/${game.combat.turn}/${game.combat.started}` : '';
-const position = token => Object.fromEntries(['x', 'y', 'elevation', 'width', 'height'].map(key => [key, token[key]]));
-const samePosition = (token, origin) => Object.keys(origin).every(key => token[key] === origin[key]);
 export const isDimensionDoor = activity => activity?.item?.type === 'spell' && activity.item.system?.identifier === 'dimension-door';
 export const dimensionDoorRulesVersion = activity => versions.has(activity?.item?.system?.source?.rules) ? activity.item.system.source.rules : null;
 
@@ -42,8 +42,7 @@ export function dimensionDoorUnsupported(activity) {
     if (flags?.['midi-qol']?.onUseMacroName?.trim?.() || values(flags?.['midi-qol']?.onUseMacroParts?.items).length
       || flags?.itemacro?.macro?.command || flags?.['advanced-macros'] || flags?.warpgate) return '已有任意门宏，保留原有自动化。';
   }
-  if (activity.macroData?.command?.trim?.() || activity.midiProperties?.triggeredActivityId
-    || activity.midiProperties?.otherActivityId || values(activity.getOnUseMacros?.()?.items).length) return '已有任意门后续活动，保留原有自动化。';
+  if (isScripted(item,activity) || values(activity.getOnUseMacros?.()?.items).length) return '已有任意门后续活动，保留原有自动化。';
   return null;
 }
 
@@ -73,15 +72,15 @@ export function createDimensionDoorTicket(context, activity, { token = context.t
     ready(context, companion);
     if (willing !== true) fail('必须明确确认同行者自愿传送。');
   }
-  return { token, actor, activity, origin: position(token), scene: context.canvas.scene, user: context.game.user.id,
-    combat: combatKey(context.game), rulesVersion, nativeRulesVersion: nativeVersion, companion, companionActor: companion?.actor,
-    companionOrigin: companion ? position(companion) : null, willing, spent: false };
+  return { token, actor, activity, origin: landingPosition(token), scene: context.canvas.scene, user: context.game.user.id,
+    combat: landingTurn(context.game), rulesVersion, nativeRulesVersion: nativeVersion, companion, companionActor: companion?.actor,
+    companionOrigin: companion ? landingPosition(companion) : null, willing, spent: false };
 }
 
 function current(context, ticket) {
   if (!ticket || ticket.spent) fail('本次任意门落点已处理或失效。');
   ready(context, ticket.token);
-  if (context.game.user.id !== ticket.user || context.canvas.scene !== ticket.scene || combatKey(context.game) !== ticket.combat
+  if (context.game.user.id !== ticket.user || context.canvas.scene !== ticket.scene || landingTurn(context.game) !== ticket.combat
     || ticket.token.actor !== ticket.actor || !samePosition(ticket.token, ticket.origin)) fail('施法后角色、回合或棋子位置已改变，请由 GM 核对。');
   const live = ticket.actor.items?.get?.(ticket.activity.item.id)?.system?.activities?.get?.(ticket.activity.id);
   if (live !== ticket.activity) fail('任意门活动已更改或移除。');
@@ -133,6 +132,23 @@ function separation(context, a, pa, b, pb) {
   return distance;
 }
 
+// The player can check the two visible footprints without owning the other
+// token. Only the GM uses a complete ticket to adjudicate and move both.
+export function companionLanding(context, caster, landing, other, point, rulesVersion) {
+  if (!point) fail('请为同行者指定独立落点。');
+  const max = limits(context).adjacent + 1e-7;
+  if (separation(context, caster, caster, other, other) > max) fail('同行者必须在施法者 5 尺内。');
+  const p = destination(context, other, point);
+  if (rulesVersion && separation(context, caster, landing, other, p) > max)
+    fail(rulesVersion === '2024' ? '2024 版同行者落点必须在施法者落点 5 尺内。' : '助手仅处理 5 尺内相邻同行落点，2014 版其他落点安排请由 GM 原生处理。');
+  const size = context.canvas.scene.grid.size;
+  if (landing.elevation === p.elevation
+    && landing.x < p.x + other.width * size && landing.x + caster.width * size > p.x
+    && landing.y < p.y + other.height * size && landing.y + caster.height * size > p.y)
+    fail('施法者与同行者需要不同落点。');
+  return p;
+}
+
 export function validateDimensionDoorDestination(context, ticket, point, { companionPoint = null, rulesVersion = ticket.rulesVersion } = {}, config = globalThis.CONFIG) {
   current(context, ticket);
   if (rulesVersion !== null && !versions.has(rulesVersion)) fail('请选择 2014 或 2024 规则。');
@@ -142,23 +158,12 @@ export function validateDimensionDoorDestination(context, ticket, point, { compa
   if (distance > limit.range + 1e-7) fail('落点超过任意门的 500 尺范围。');
   let companionDestination = null;
   if (ticket.companion) {
-    if (separation(context, ticket.token, ticket.origin, ticket.companion, ticket.companionOrigin) > limit.adjacent + 1e-7) fail('同行者必须在施法者 5 尺内。');
     if (rulesVersion === '2014') {
       const casterSize = sizes.indexOf(ticket.actor.system?.traits?.size), companionSize = sizes.indexOf(ticket.companionActor.system?.traits?.size);
       if (casterSize < 0 || companionSize < 0) fail('无法核对 2014 版同行者体型。');
       if (companionSize > casterSize) fail('2014 版同行者体型不能大于施法者。');
     }
-    if (!companionPoint) fail('请为同行者指定独立落点。');
-    companionDestination = destination(context, ticket.companion, companionPoint);
-    if (rulesVersion && separation(context, ticket.token, landing, ticket.companion, companionDestination) > limit.adjacent + 1e-7)
-      fail(rulesVersion === '2024' ? '2024 版同行者落点必须在施法者落点 5 尺内。' : '助手仅处理 5 尺内相邻同行落点；2014 版其他落点安排请由 GM 原生处理。');
-    // Overlap is visible input geometry, not secret occupancy. Keep adjudication
-    // of other creatures/objects entirely outside this preview.
-    const size = context.canvas.scene.grid.size;
-    if (landing.elevation === companionDestination.elevation
-      && landing.x < companionDestination.x + ticket.companion.width * size && landing.x + ticket.token.width * size > companionDestination.x
-      && landing.y < companionDestination.y + ticket.companion.height * size && landing.y + ticket.token.height * size > companionDestination.y)
-      fail('施法者与同行者需要不同落点。');
+    companionDestination = companionLanding(context, ticket.token, landing, ticket.companion, companionPoint, rulesVersion);
   } else if (companionPoint) fail('本次未选择同行者。');
   const displace = config?.Token?.movement?.actions?.displace;
   if (displace?.teleport !== true || displace.measure !== false || displace.walls !== null) fail('原生传送规则不兼容，请由 GM 处理。');
@@ -189,19 +194,21 @@ export async function commitDimensionDoor(context, ticket, point, { companionPoi
       const unsupported = dimensionDoorUnsupported(ticket.activity); if (unsupported) fail(unsupported);
       if (dimensionDoorRulesVersion(ticket.activity) !== ticket.nativeRulesVersion) fail('任意门原生规则版本已改变。');
       if (context.game.user.id !== ticket.user || context.game.user.isGM !== true || context.canvas.scene !== ticket.scene
-        || combatKey(context.game) !== ticket.combat || token.actor !== (token === ticket.token ? ticket.actor : ticket.companionActor)
+        || landingTurn(context.game) !== ticket.combat || token.actor !== (token === ticket.token ? ticket.actor : ticket.companionActor)
         || !samePosition(token, token === ticket.token ? ticket.origin : ticket.companionOrigin)) fail('移动期间角色、场景或位置已改变。');
-      const result = await token.move({ ...p, action: 'displace', snapped: false, explicit: true, checkpoint: true },
+      const transit = await cageTransit(getContext,token,p,()=>token.move({ ...p, action: 'displace', snapped: false, explicit: true, checkpoint: true },
         { method: 'api', autoRotate: false, showRuler: false,
           // Only correlate the caster's native receipt. No intent, coordinates
           // or companion identity in the presentation metadata.
-          ...(token === ticket.token && doorNonce ? { fvtt3dDoor: doorNonce } : {}) });
+          ...(token === ticket.token && doorNonce ? { fvtt3dDoor: doorNonce } : {}) }));
+      if (transit.denied) return {ok:false,partial:moved.length>0,moved,message:transit.message};
+      const result=transit.moved;
       // A changed local position alone does not prove the native operation
       // succeeded. Recheck authority and scene after the awaited write too.
       context = getContext();
       ready(context, token);
       if (context.game.user.id !== ticket.user || context.game.user.isGM !== true || context.canvas.scene !== ticket.scene
-        || combatKey(context.game) !== ticket.combat || token.actor !== (token === ticket.token ? ticket.actor : ticket.companionActor))
+        || landingTurn(context.game) !== ticket.combat || token.actor !== (token === ticket.token ? ticket.actor : ticket.companionActor))
         fail('移动期间角色、场景或权限已改变。');
       if (result !== true || token.x !== p.x || token.y !== p.y || token.elevation !== p.elevation) fail('原生落点未确认。');
       moved.push(token.id);

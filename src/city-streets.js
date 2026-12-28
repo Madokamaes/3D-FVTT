@@ -1,3 +1,4 @@
+import { silkRoof } from './city-exteriors.js';
 import { blendDetail } from "./distance-coverage.js";
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector3 } from "three";
 
@@ -27,6 +28,12 @@ export function placeStreets(frame, library, reductions) {
       mesh.setMatrixAt(i, matrix.setPosition(x,y,z));
     }
     frame.add(mesh);
+    const fitted=silkRoof(mesh,part);
+    if(fitted){
+      // Only the surveyed house has the fitted roof. Other instances keep
+      // their shared template, including the low-detail representation.
+      mesh.setMatrixAt(fitted.id,matrix.makeScale(0,0,0));
+    }
     const entry={mesh,padding:flexible ? .35 : .03,accent:accents.test(part.name)};
     batches.push(entry);
     // The old distances describe how far the fine carving reads. Keep the

@@ -1,39 +1,85 @@
 import { findNearestReachablePoint } from './path-smoothing.js';
 import { usesTurnMovement, readTokenMovementBudget, evaluatePathBudget } from './movement-budget.js';
-import { TRAVEL_SPEED, STAIR_SPEED, FLIGHT_SPEED } from "./board-scale.js";
+import { TRAVEL_SPEED, STAIR_SPEED, FLIGHT_SPEED, LANDING_SPEED } from "./board-scale.js";
 import { createContinuousMover, flatRoute } from './continuous-movement.js';
-import { aerialMovementModes, aerialMoveDestination, authorizeAerialSubmission, validateNativeFlight } from './aerial-navigation-runtime.js';
-import { flightMode, preferredFlight, flightTogglePoint, stridePoint, flightFloor } from './flight-control.js';
+import { clearDescent, aerialMovementModes, aerialMoveDestination, authorizeAerialSubmission, validateNativeFlight, flightValidationSlice } from './aerial-navigation-runtime.js';
+import { recoveryAllowed, flightMode, preferredFlight, flightTogglePoint, stridePoint, flightFloor, validStride } from './flight-control.js';
 import { previewNativeMove, runPreviewSearch } from "./movement-preview.js";
-import { surfaceMoveDestination, surfaceStandingCheck, usesSurfaceMovement } from "./surface-navigation-runtime.js";
+import { surfaceMoveDestination, surfaceBudgetChecks, usesSurfaceMovement } from "./surface-navigation-runtime.js";
 import {readSurfaceNavigation,nativeSurfacePosition,surfaceLevelStep} from './surface-navigation.js';
+import { matchesCombatPath, possibleReactions, travelInCombat } from './combat-travel.js';
 
 // All operations resolve fresh documents at the instant of the user's action.
 // Never use projected snapshots as permission proof or directly edit _source.
-export const sceneKey = ({ game, canvas }) => canvas?.scene
-  ? `${game?.world?.id ?? "world"}/${canvas.scene.id}` : null;
+import { sceneKey } from './scene-key.js';
+export { sceneKey };
+const recovery = Symbol('vertical descent');
 const localLevelStep = Symbol('local level step');
 const permitted = fn => { try { return fn() === true; } catch { return false; } };
 
-export function tokenCapabilities({ game, canvas, allowMovement = false }, doc, listModes = true) {
+// v13 queues a second full walk on the local 2D canvas, including all of its
+// perception updates, AFTER our view has already travelled each segment.
+// Bound just the matching local replay. Keep core's animation/Region callbacks,
+// all other movement IDs and the normal animation speed on peers intact.
+function limitLocalReplay(context, doc, id, request) {
+  const token = context.canvas.tokens.get(doc.id), key = '_getAnimationDuration';
+  const original = token?.[key];
+  if (!id || !request.display || !request.signal || typeof original !== 'function'
+    || !token.movementAnimationName || !String(context.game.version).startsWith('13.')) return;
+  const descriptor = Object.getOwnPropertyDescriptor(token,key);
+  if (descriptor && !descriptor.configurable) return;
+  function duration(from,to,options) {
+    const ms = original.apply(this,arguments);
+    const movement = doc.movement;
+    if (this !== token || !options?.chain || options.name !== token.movementAnimationName
+      || movement?.id !== id || !movement.user?.isSelf || !movement.updateOptions?.animation?.fvtt3dContinuous
+      || !Number.isFinite(to?.x) || !Number.isFinite(to?.y) || !Number.isFinite(ms)
+      || request.display.usingNative || !permitted(request.display.active)) return ms;
+    // A turn can contain many short edges. Share the local replay budget
+    // across the whole receipt so the 2D animation cannot queue another
+    // full turn behind the one already displayed in 3D.
+    return Math.min(ms,32 / Math.max(1, movement.passed?.waypoints?.length ?? 1));
+  }
+  function restore() {
+    request.signal.removeEventListener('abort',restore);
+    if (Object.getOwnPropertyDescriptor(token,key)?.value !== duration) return;
+    if (descriptor) Object.defineProperty(token,key,descriptor);
+    else delete token[key];
+  }
+  try { Object.defineProperty(token,key,{configurable:true,writable:true,value:duration}); }
+  catch { return; } // A sealed or customized Token keeps native playback.
+  request.signal.addEventListener('abort',restore,{once:true});
+  return restore;
+}
+
+// Both callers supply visibility and ownership checked in this same pass.
+export function movementReason({game,canvas,attacks,allowMovement}, doc, object, owner, attacking = owner && attacks?.blocks(game,doc)) {
+  let moveReason = "";
+  if (!owner || !permitted(() => doc.canUserModify(game.user, "update"))) moveReason = "你没有移动这枚棋子的权限";
+  else if (!allowMovement) moveReason = "GM 尚未在模组设置中开启三维移动";
+  else if (attacking) moveReason = "请等普通攻击结算完成后再移动";
+  else if (attacks?.cannotMove?.(doc,game)) moveReason = "当前状态不允许继续移动";
+  else if (game.paused && !game.user.isGM) moveReason = "游戏已暂停，暂不能移动";
+  else if (![0, 1].includes(canvas.scene.grid?.type)) moveReason = "当前版本支持方格和无网格地图的三维移动";
+  else if (![canvas.scene.grid.size,canvas.scene.grid.distance].every(n=>Number.isFinite(n) && n>0)) moveReason = "当前场景格距或距离比例无效";
+  else if (doc.rendered !== true || !object || object.isPreview || typeof doc.move !== "function") moveReason = "原二维棋盘尚未准备好，请等待场景加载";
+  return moveReason;
+}
+
+export function tokenCapabilities(context, doc, listModes = true) {
+  const {game,canvas,attacks} = context;
   const object = canvas?.tokens?.get?.(doc?.id);
   const ready = game?.ready === true && game.socket?.connected === true && canvas?.ready === true && Boolean(game.user);
   const visible = ready && Boolean(doc) && (game.user.isGM === true ||
     (!doc.hidden && doc.isSecret !== true && object?.isVisible === true && object.visible === true));
   const owner = visible && (game.user.isGM === true || permitted(() => doc.actor.testUserPermission(game.user, "OWNER")));
-  let moveReason = "";
-  if (!visible) moveReason = "棋子暂不可见或连接未就绪";
-  else if (!owner || !permitted(() => doc.canUserModify(game.user, "update"))) moveReason = "你没有移动这枚棋子的权限";
-  else if (!allowMovement) moveReason = "GM 尚未在模组设置中开启三维移动";
-  else if (game.paused && !game.user.isGM) moveReason = "游戏已暂停，暂不能移动";
-  else if (![0, 1].includes(canvas.scene.grid?.type)) moveReason = "当前版本支持方格和无网格地图的三维移动";
-  else if (![canvas.scene.grid.size,canvas.scene.grid.distance].every(n=>Number.isFinite(n) && n>0)) moveReason = "当前场景格距或距离比例无效";
-  else if (doc.rendered !== true || !object || object.isPreview || typeof doc.move !== "function") moveReason = "原二维棋盘尚未准备好，请等待场景加载";
+  const attacking = owner && attacks?.blocks(game, doc);
+  const moveReason = visible ? movementReason(context,doc,object,owner,attacking ?? false) : "棋子暂不可见或连接未就绪";
   return {
     canControl: owner && doc.rendered === true && Boolean(object) && !object.isPreview && typeof object.control === "function",
     canMove: !moveReason, moveReason,
     allowedAerialModes: listModes && !moveReason ? aerialMovementModes({game,canvas},doc) : [],
-    canUseActivities: owner && game.system?.id === "dnd5e" && (!game.paused || game.user.isGM === true),
+    canUseActivities: owner && !attacking && game.system?.id === "dnd5e" && (!game.paused || game.user.isGM === true),
     canOpenSheet: visible && Boolean(doc.actor) && (game.user.isGM === true || permitted(() => doc.actor.testUserPermission(game.user, "LIMITED"))),
     canTarget: visible && Boolean(object) && !object.isPreview && typeof object.setTarget === "function",
     targeted: visible && object?.isTargeted === true
@@ -49,7 +95,7 @@ export function moveDestination(context, doc, point, options = {}) {
   if (surfaceTarget && !aerial && !full && !options[localLevelStep]) throw new Error('当前视野仅允许使用脚下的上下楼连接');
   const layered = surfaceTarget && !aerial ? canvas.scene?.flags?.['fvtt-browser-3d']?.surfaceNavigation : null;
   if (!Array.isArray(point) || ![2,3].includes(point.length) || !point.every(Number.isFinite)
-    || (surfaceTarget && !aerial && (layered?.version !== 2 || layered.enabled !== true))) throw new Error("落点坐标或楼层高程无效");
+    || (surfaceTarget && !aerial && (layered?.version !== 2 && !layered?.district || layered.enabled !== true))) throw new Error("落点坐标或楼层高程无效");
   const { sceneX, sceneY, sceneWidth, sceneHeight } = canvas.dimensions ?? {};
   const size = canvas.scene.grid?.size;
   if (![sceneX, sceneY, sceneWidth, sceneHeight, size, doc.width, doc.height, doc.elevation].every(Number.isFinite)
@@ -62,7 +108,7 @@ export function moveDestination(context, doc, point, options = {}) {
     y: sceneY + (point[1] - doc.height / 2) * size, elevation };
   // Foundry rounds movement waypoints to pixels. A grid round trip such as
   // 411 -> 511.00000000000006 must not look like a native wall stop.
-  if (options.keyboard && (!surfaceTarget || aerial)) {
+  if (options.live || options.keyboard && (!surfaceTarget || aerial)) {
     candidate.x = Math.round(candidate.x);
     candidate.y = Math.round(candidate.y);
   }
@@ -74,7 +120,8 @@ export function moveDestination(context, doc, point, options = {}) {
   if (!fits(candidate)) {
     const excess = Math.max(sceneX-candidate.x,sceneY-candidate.y,
       candidate.x+doc.width*size-sceneX-sceneWidth,candidate.y+doc.height*size-sceneY-sceneHeight);
-    if (!full || aerial || surfaceTarget || excess > 2) throw new Error("落点超出地图边界，请让棋子完整落在地图内");
+    const horizontal = options.directional && aerial && options.origin?.elevation === elevation;
+    if (!full || (aerial || surfaceTarget) && !horizontal || excess > 2 && !options.keyboard) throw new Error("落点超出地图边界，请让棋子完整落在地图内");
     landing = findNearestReachablePoint(options.origin ?? doc._source ?? doc,candidate,fits);
     if (!landing) throw new Error("棋子当前位置超出地图边界");
   }
@@ -83,8 +130,9 @@ export function moveDestination(context, doc, point, options = {}) {
     ...(surfaceTarget ? {surfaceTarget:true} : {}) }, options);
 }
 
-export function createActions({ getContext, externalClock = false, beforeUseActivity = () => {}, runUseActivity = (activity, doc, ...args) => activity.use(...args) }) {
+export function createActions({ getContext, externalClock = false, runUseActivity = (activity, doc, ...args) => activity.use(...args) }) {
   const pending = new Set();
+  const combatTrips = new Map();
   const resolve = (request, listModes = !request.display) => {
     const context = getContext();
     if (!request || request.sceneKey !== sceneKey(context)) throw new Error("场景已经切换，请重新选择棋子");
@@ -105,7 +153,10 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
   };
   let sequence=0;
   async function submit(context,doc,destination,request) {
-    let releaseAerial;
+    let releaseAerial, restoreReplay;
+    // Until doc.move starts we own the entire operation, including any
+    // asynchronous flight validation. An aborted operation must never send.
+    request.watchSubmission?.(() => true);
     // Only positions and requested native actions cross the document boundary.
     // Preview terrain/cost must never become an explicit cost override.
     const waypoint = p => ({x:Math.round(p.x),y:Math.round(p.y),elevation:p.elevation,
@@ -118,51 +169,102 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
       // Reuse only an index maintained by live native hooks. Collision, actor
       // capabilities and tile bounds are still checked on each actual edge.
       const current = context.geometryCache?.stamp ? context : { ...context, geometryCache: { scene: context.canvas.scene } };
+      const slice=flightValidationSlice(context,doc,request,resolve);
       for (const end of destination.surfacePath) {
-        const checked = aerialMoveDestination(current,doc,end,{movementMode:request.movementMode,origin,direct:true});
+        const result = aerialMoveDestination(current,doc,end,{movementMode:request.movementMode,origin,direct:true,flightStats:request.flightStats,slice});
+        const checked = result?.then ? await result : result;
         const last = checked.surfacePath.at(-1);
         if (checked.surfacePath.length !== 1 || !last || ['x','y','elevation'].some(k=>Math.abs(last[k]-end[k])>1e-6))
           throw new Error('飞行通路已变化，请重新选取落点');
         origin = end;
       }
+      slice?.check(true);
     }
     const hooks=context.Hooks ?? globalThis.Hooks;
-    if (destination.nativeFlight && (!hooks?.on || !hooks.off)) throw Error('无法验证原生飞行，请等待场景就绪');
+    request.watchSubmission?.(() => false);
+    if ((destination.nativeFlight || request.combatPass) && (!hooks?.on || !hooks.off)) throw Error('无法验证原生移动，请等待场景就绪');
     const serial=++sequence;
     const {x,y,elevation,width,height,shape}=doc._source ?? doc;
-    // In fog, terrain may only become known to the native movement operation.
-    // Use its already-constrained points at the cancellable hook; never query a
-    // Region or a wall to discover what lies beyond the player's vision.
-    const privateClamp = context.canvas.scene.tokenVision !== false && !(context.game.user.isGM && !context.gmVisionPreview)
-      && usesTurnMovement(context,doc) && context.combatMovementLimit !== 'warn' && request.forceOverLimit !== true;
-    let receipt, guard, movementId, clipped;
+    // The native pixels and terrain cost can differ from prediction, and
+    // the allowance can change while waiting for the previous receipt.
+    // Use only the already-constrained points, including in fog.
+    const clampMove = !request.combatPass && usesTurnMovement(context,doc)
+      && context.combatMovementLimit !== 'warn' && request.forceOverLimit !== true;
+    let receipt, beforeUpdate, applied, guard, movementId, clipped, passedGuard = false;
+    const initiator = context.game.user.id;
     const clearReceipt = () => { if (receipt != null) hooks?.off?.('moveToken',receipt); receipt = null; };
-    function cleanup() {
-      clearReceipt();
-      if (guard != null) hooks?.off?.("preMoveToken",guard);
-      guard = null;
+    function releaseFlight() {
+      request.signal?.removeEventListener('abort',releaseFlight);
       releaseAerial?.();
       releaseAerial = null;
     }
+    function cleanup() {
+      restoreReplay?.();
+      restoreReplay = null;
+      clearReceipt();
+      if (beforeUpdate != null) hooks?.off?.('preUpdateToken',beforeUpdate);
+      if (applied != null) hooks?.off?.('updateToken',applied);
+      beforeUpdate = applied = null;
+      if (guard != null) hooks?.off?.("preMoveToken",guard);
+      guard = null;
+      releaseFlight();
+    }
     if (request.recordedByFoundry && hooks?.on) {
+      const checkReceipt = () => {
+        // v13 applies movement to the TokenDocument before updateToken.
+        // A matching position alone could be another user's operation.
+        if (!passedGuard || !movementId || !initiator || doc.movement?.id !== movementId || doc.movement.user?.id !== initiator) return;
+        request.markMove?.('receipt');
+        request.recordedByFoundry();
+        cleanup();
+      };
+      if (request.markMove) {
+        // These public hooks bracket the document operation, including
+        // other listeners and main-thread scheduling, not just socket RTT.
+        const mark = phase => (moving,_changes,operation,userId)=>{
+          if (moving === doc && operation?.fvtt3dStep === serial && userId === initiator)
+            request.markMove(phase);
+        };
+        beforeUpdate = hooks.on('preUpdateToken',mark('beforeUpdate'));
+      }
+      applied = hooks.on('updateToken',(moving,_changes,operation,userId)=>{
+        if (moving !== doc || operation?.fvtt3dStep !== serial || userId !== initiator) return;
+        request.markMove?.('applied');
+        // Give moveToken first chance so the normal replay lifecycle is unchanged.
+        queueMicrotask(() => { if (applied != null) checkReceipt(); });
+      });
+      request.watchSubmission?.(() => guard != null && !passedGuard && String(context.game.version).startsWith('13.'),checkReceipt);
       receipt = hooks.on('moveToken',(moving,movement,operation,user)=>{
-        if (moving !== doc || operation?.fvtt3dStep !== serial || user?.id !== context.game.user.id
+        if (moving !== doc || operation?.fvtt3dStep !== serial || user?.id !== initiator
           || !movementId || movement.id !== movementId) return;
+        request.markMove?.('receipt');
         request.recordedByFoundry();
         cleanup();
       });
     }
-    guard=(request.display || request.signal || privateClamp || destination.nativeFlight) ? hooks?.on('preMoveToken',(moving,movement,operation)=>{
+    guard=(request.display || request.signal || clampMove || destination.nativeFlight) ? hooks?.on('preMoveToken',(moving,movement,operation)=>{
       if (moving!==doc || operation?.fvtt3dStep!==serial) return;
       try {
+        request.markMove?.('guard');
         const fresh=resolve(request), origin=movement.origin;
         if (request.signal?.aborted || !fresh.caps.canMove || fresh.doc!==doc || (request.display && !request.display.active())
           || !origin || origin.x!==x || origin.y!==y || origin.elevation!==elevation
           || origin.width!==width || origin.height!==height || origin.shape!==shape) return false;
         movementId = movement.id;
+        request.checkTurn?.(fresh.context);
         if (request.keyboard) requireActingMover(fresh.context,doc,request,request.settling);
-        if (destination.nativeFlight && !validateNativeFlight(fresh.context,doc,origin,movement,request.movementMode)) return false;
-        if (privateClamp && movement.passed?.waypoints?.length) {
+        if (destination.nativeFlight && !validateNativeFlight(fresh.context,doc,origin,movement,request.movementMode,
+          !!(request.display && (request.keyboard ? request.direction : request.movementMode==='fly')))) return false;
+        if (request.combatPass) {
+          request.combatPass();
+          const passed = movement.passed?.waypoints;
+          if (!passed?.length || !matchesCombatPath(movement,destination.surfacePath,doc.movementAction)) return false;
+          if (request.limit) {
+            const budget = evaluatePathBudget(fresh.context,doc,origin,passed,{movementMode:request.movementMode,recorded:true});
+            if (!budget?.speed || budget.clamped || !Number.isFinite(budget.cost)) return false;
+          }
+        }
+        if (clampMove && movement.passed?.waypoints?.length) {
           const route = evaluatePathBudget(fresh.context,doc,origin,movement.passed.waypoints,{
             movementMode:request.movementMode,limitMode:fresh.context.combatMovementLimit,recorded:true
           });
@@ -171,24 +273,44 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
             return false;
           }
         }
+        restoreReplay ??= limitLocalReplay(fresh.context,doc,movementId,request);
+        request.markMove?.('ready');
+        passedGuard = true;
       } catch { return false; }
     }) : null;
     try {
       if (destination.aerialRoute) releaseAerial = authorizeAerialSubmission(context,doc,destination,()=>{
         const fresh=resolve(request); return !request.signal?.aborted && fresh.doc===doc && fresh.caps.canMove;
       });
+      if (releaseAerial) request.signal?.addEventListener('abort',releaseFlight,{once:true});
       const animation = {movementSpeed:flying ? FLIGHT_SPEED : destination.stairRoute ? STAIR_SPEED : TRAVEL_SPEED};
+      if (request.display && !request.budgetRetry && request.playbackSeconds > 0 && destination.surfacePath) {
+        // Use the final native pixel path. A 2-cell/s keyboard stride played
+        // at the click-to-move speed left observers idle for ~108 ms per cell.
+        let previous = {x,y}, pixels = 0;
+        for (const point of destination.surfacePath) {
+          pixels += Math.hypot(point.x - previous.x, point.y - previous.y);
+          previous = point;
+        }
+        const speed = pixels / context.canvas.scene.grid.size / request.playbackSeconds;
+        if (speed > 0 && Number.isFinite(speed)) animation.movementSpeed = speed;
+      }
       if (flying) {
         // A presentation hint for other clients, never an authority for a move.
+        if (request.landing && destination.elevation < elevation) animation.movementSpeed = LANDING_SPEED;
         try { animation.fvtt3dAirborne = destination.elevation > flightFloor(context,doc,destination)+1e-6; }
         catch { animation.fvtt3dAirborne = true; }
       }
+      if (request.signal?.aborted) return false;
+      request.markMove?.('native');
       const moved = await doc.move(destination.surfacePath?.map(waypoint) ?? waypoint(destination), {method:'api',autoRotate:false,showRuler:false,
-        ...(request.signal || request.display || privateClamp || destination.nativeFlight ? {fvtt3dStep:serial} : {}),
-        ...(request.display ? {fvtt3dContinuous:true,animation:{...animation,fvtt3dContinuous:true}}
+        ...(request.combatPass ? {fvtt3dCheckedRoute:true} : {}),
+        ...(request.signal || request.display || clampMove || destination.nativeFlight ? {fvtt3dStep:serial} : {}),
+        ...(request.display ? {pan:false,fvtt3dContinuous:true,animation:{...animation,fvtt3dContinuous:true}}
           : request.signal || flying ? {animation} : {}),
         ...releaseAerial?.options, constrainOptions:{ignoreWalls:false,ignoreCost:false},
         ...(destination.action && !flying ? {fvtt3dSurface:true} : {})});
+      if (request.combatPass && !movementId) return false;
       if (moved || !clipped) return moved;
       const current = doc._source ?? doc, fresh = resolve(request);
       if (request.signal?.aborted || !fresh.caps.canMove || fresh.doc !== doc
@@ -203,18 +325,57 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
       return submit(fresh.context,doc,{...destination,...prefix.at(-1),surfacePath:prefix},{...request,budgetRetry:true});
     } finally { cleanup(); }
   }
+  async function combatMove(request,doc,points,enemies,approach=false) {
+    if (combatTrips.has(doc)) throw Error('当前移动仍在确认中');
+    const abort = new AbortController();
+    const check = () => {
+      if (abort.signal.aborted || request.display && !request.display.active()) throw Error('已取消后续移动与攻击');
+      const fresh = resolve(request,false);
+      if (!fresh.caps.canMove || fresh.doc !== doc) throw Error(fresh.caps.moveReason || '人物已变化');
+      if (approach || request.keyboard) requireActingMover(fresh.context,doc,request);
+      request.check?.();
+    };
+    const trip = { abort, landingControl: request.landingControl };
+    combatTrips.set(doc,trip);
+    try {
+      trip.done = travelInCombat({getContext,doc,points,enemies,approach,check,
+        movementMode:request.movementMode,forceOverLimit:request.forceOverLimit,
+        onStatus:request.onStatus ?? request.display?.status,
+        write:async (ctx,path,combatPass,limit) => {
+          const flying = request.movementMode === 'fly';
+          const goal = {...path.at(-1),surfacePath:path,stairRoute:path.some(p=>p.stairId),
+            aerialRoute:flying && (ctx.canvas.scene.tokenVision===false || ctx.game.user.isGM && !ctx.gmVisionPreview),
+            movementMode:request.movementMode};
+          if (flying && !goal.aerialRoute) goal.nativeFlight=true;
+          return travel.submitChecked(ctx,doc,goal,{...request,display:undefined,combatPass,limit},abort,
+            request.onStatus ?? request.display?.status);
+        }});
+      return await trip.done;
+    } finally { combatTrips.delete(doc); }
+  }
   const travel = createContinuousMover({externalClock,submit,
+    react(context,doc,from,points,request) {
+      if (['free','levitate'].includes(request.movementMode)) return;
+      const enemies = possibleReactions(context,doc,from,points);
+      if (enemies) return () => combatMove(request,doc,points,enemies);
+    },
     resolve(request) {
       const live = resolve(request);
       if (request.keyboard) requireSingleControl(live.context, live.doc);
       return live;
     },
-    destinationFor:(context,doc,point,options,request)=>moveDestination(context,doc,point,{...options,keyboard:request.keyboard,stairHeading:request.stairHeading,[localLevelStep]:request[localLevelStep]})});
+    destinationFor:(context,doc,point,options,request)=>moveDestination(context,doc,point,{...options,live:true,keyboard:request.keyboard,directional:!!request.direction,stairHeading:request.stairHeading,[localLevelStep]:request[localLevelStep]})});
   const actions = {
     tick: travel.tick,
-    hasActiveTrips: travel.hasActiveTrips,
-    stopMovement: travel.stop,
-    isMoving: travel.isMoving,
+    hasActiveTrips: () => combatTrips.size>0 || travel.hasActiveTrips(),
+    stopMovement(doc) { combatTrips.get(doc)?.abort.abort(); return travel.stop(doc); },
+    cancelLanding(doc, control) {
+      if (!control) return Promise.resolve({stopped:false});
+      const combat = combatTrips.get(doc);
+      if (combat?.landingControl === control) combat.abort.abort();
+      return travel.stop(doc, control);
+    },
+    isMoving: doc => combatTrips.has(doc) || travel.isMoving(doc),
     movementBudget(request) {
       const {context,doc,caps} = resolve(request);
       if (!usesTurnMovement(context,doc) || (!caps.canControl && !caps.canMove && !caps.canOpenSheet)) return null;
@@ -222,8 +383,17 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
     },
     movementDiagnostics: travel.diagnostics,
     usesTravelDisplay: travel.usesDisplay,
-    settleMovement: doc => travel.settle(doc),
-    cancelTravel: () => travel.cancelAll(),
+    async settleMovement(doc) { if (combatTrips.has(doc)) throw Error('请等待移动反应结算'); await travel.settle(doc); },
+    cancelTravel() { for (const trip of combatTrips.values()) trip.abort.abort(); travel.cancelAll(); },
+    async approach(request) {
+      const {doc} = resolve(request);
+      await actions.settleMovement(doc);
+      const fresh = resolve(request);
+      if (!fresh.caps.canMove || fresh.doc!==doc) throw Error('当前无法移动');
+      requireActingMover(fresh.context,doc,request);
+      const enemies = possibleReactions(fresh.context,doc,doc._source ?? doc,request.points);
+      return combatMove(request,doc,request.points,enemies,true);
+    },
     deleteToken(request) {
       const { context, doc, caps } = resolve(request, false);
       const layer = context.canvas.tokens, token = layer.get(doc.id);
@@ -286,7 +456,7 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
       const destination = moveDestination(context, doc, request.point, { preview: true, movementMode: request.movementMode, runSearch });
       const measure = (ctx, end) => previewNativeMove(ctx, doc, request.point, () => end, {
         movementMode: request.movementMode, forceOverLimit: request.forceOverLimit,
-        canStand: end.surfacePath && !end.aerialRoute ? surfaceStandingCheck(ctx,doc) : null,
+        ...surfaceBudgetChecks(ctx,doc,end),
         pendingCost: publicRoute(ctx) ? travel.pendingCost(doc) : 0
       });
       if (destination?.then) return destination.then(end => { check(); return measure(getContext(), end); });
@@ -309,18 +479,31 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
         requireActingMover(context,doc,request);
       }
       const key = `${request.sceneKey}/${doc.id}`;
-      if (pending.has(key)) throw new Error("这枚棋子的上一次移动仍在处理中");
+      if (pending.has(key) || combatTrips.has(doc)) throw new Error("这枚棋子的上一次移动仍在处理中");
       if (typeof request.display?.show === 'function') return travel.move(request);
       pending.add(key);
       try {
         await travel.settle(doc);
         const fresh = resolve(request);
         if (fresh.doc !== doc || !fresh.caps.canMove) throw new Error('当前不能移动此棋子');
-        let destination = moveDestination(fresh.context, doc, request.point, {keyboard:request.keyboard,movementMode:request.movementMode,[localLevelStep]:request[localLevelStep]});
+        let destination;
+        if (request[recovery]) {
+          const p=doc._source ?? doc;
+          const {x,y,elevation}=request[recovery];
+          if (x!==p.x || y!==p.y || elevation!==p.elevation ||
+              !recoveryAllowed(fresh.context,doc,aerialMovementModes(fresh.context,doc)))
+            throw Error('当前高度或移动能力已变化，请重新确认');
+          const canvas=fresh.context.canvas;
+          if (!readSurfaceNavigation(canvas.scene,canvas.dimensions,fresh.context.geometryCache))
+            throw Error('没有可确认的支撑面，请 GM 核对');
+          const floor=flightTogglePoint(fresh.context,doc,p,true)[2];
+          clearDescent(fresh.context,doc,p,floor);
+          destination={x,y,elevation:floor,action:'walk'};
+        } else destination = moveDestination(fresh.context, doc, request.point, {keyboard:request.keyboard,movementMode:request.movementMode,[localLevelStep]:request[localLevelStep]});
         const source = {x:doc._source?.x ?? doc.x,y:doc._source?.y ?? doc.y,elevation:doc._source?.elevation ?? doc.elevation};
         const budget = evaluatePathBudget(fresh.context,doc,source,destination.surfacePath ?? [destination],{
           movementMode:request.movementMode,limitMode:fresh.context.combatMovementLimit,forceOverLimit:request.forceOverLimit,
-          canStand:destination.surfacePath && !destination.aerialRoute && !destination.nativeFlight ? surfaceStandingCheck(fresh.context,doc) : null
+          ...surfaceBudgetChecks(fresh.context,doc,destination)
         });
         if (request.display?.route) {
           request.display.route(budget);
@@ -332,6 +515,9 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
           const last = {...budget.path.at(-1),...budget.nativeEnd};
           destination = {...destination,...last,...(destination.surfacePath ? {surfacePath:[...budget.path.slice(0,-1),last]} : {})};
         }
+        const path = destination.surfacePath ?? [destination];
+        const enemies = !['free','levitate'].includes(request.movementMode) && possibleReactions(fresh.context,doc,source,path);
+        if (enemies) return await combatMove(request,doc,path,enemies);
         let nativeWarning;
         const moved = await submit(fresh.context,doc,destination,{...request,display:undefined,onBudgetStop:()=>{nativeWarning='已按本回合剩余移动力截停';}});
         return {ok:moved===true,message:moved?(nativeWarning || budget?.warning || (destination.truncated ? '通路受阻，已停在最近合法落点' : 'FVTT 已处理移动')):'FVTT 未允许此次移动',...(budget ? {routeInfo:budget} : {})};
@@ -341,9 +527,7 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
       const { context, doc, caps } = resolve(request);
       if (!caps.canMove) throw new Error(caps.moveReason);
       const direction = request.direction;
-      if (!Array.isArray(direction) || (direction.length !== 2 && !(direction.length===3 && flightMode(request.movementMode)))
-        || !direction.every(value => Number.isInteger(value) && Math.abs(value) <= 1)
-        || direction.every(value => value === 0)) throw new Error("键盘移动方向无效");
+      if (!validStride(request,direction)) throw new Error("键盘移动方向无效");
       const source = request.display?.current?.() ?? doc._source ?? doc, { sceneX, sceneY } = context.canvas.dimensions ?? {};
       const size = context.canvas.scene.grid?.size;
       if (![source.x, source.y, sceneX, sceneY, size].every(Number.isFinite) || size <= 0)
@@ -356,6 +540,10 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
       if(!caps.canMove)throw Error(caps.moveReason);
       requireActingMover(context,doc,request);
       const mode = preferredFlight(caps.allowedAerialModes);
+      if (!mode && request.landing===true && recoveryAllowed(context,doc,caps.allowedAerialModes)) {
+        const {x,y,elevation}=doc._source ?? doc;
+        return actions.move({sceneKey:request.sceneKey,tokenId:doc.id,keyboard:true,[recovery]:{x,y,elevation}});
+      }
       if (!mode) throw Error('人物当前没有飞行速度，请先在角色卡上确认飞行能力或生效的飞行术');
       if (request.movementMode && request.movementMode!==mode) throw Error('飞行能力已变化，请重新确认起降');
       const source = doc._source ?? doc;
@@ -424,7 +612,6 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
       const key = `activity/${doc.actor.uuid ?? doc.actor.id ?? `${request.sceneKey}/${doc.id}`}`;
       if (pending.has(key)) throw new Error("该角色的上一次动作仍在处理中");
       pending.add(key);
-      let releaseUse;
       try {
         await travel.settle(doc);
         const fresh = resolve(request);
@@ -434,14 +621,13 @@ export function createActions({ getContext, externalClock = false, beforeUseActi
         // Explicit action selects the native source Token. Target selection is
         // independent and remains in game.user.targets, just like the sheet.
         if (object.control({ releaseOthers: true }) === false) throw new Error("FVTT 未允许控制此棋子");
-        releaseUse = beforeUseActivity(activity);
         const result = await runUseActivity(activity, doc, {}, {}, { data: { speaker: {
           scene: context.canvas.scene.id, actor: doc.actor.id, token: doc.id, alias: doc.name
         } } });
         return { ok: Boolean(result), message: result
           ? "已交给 FVTT 处理，请继续原生掷骰窗口或聊天卡中的操作"
           : "动作已取消或被 FVTT 阻止，未在三维视图中额外结算" };
-      } finally { try { if (typeof releaseUse === "function") releaseUse(); } finally { pending.delete(key); } }
+      } finally { pending.delete(key); }
     }
   };
   return actions;

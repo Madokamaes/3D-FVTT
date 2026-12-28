@@ -1,3 +1,4 @@
+import { publicSpellVisual } from './combat-events.js';
 import { projectSnapshot } from './state.js';
 
 const NS = 'fvtt-browser-3d', PATH = `flags.${NS}.castPhase`;
@@ -36,12 +37,12 @@ export function installCastPhaseSync({ hooks, getContext, getView, onTransition 
   }
   const safe = fn => { try { return fn(); } catch (e) { try { onError(e); } catch {} } };
   const listen = (name, fn) => registrations.push([name, hooks.on(name, (...args) => { safe(() => fn(...args)); })]);
-  function authority(message, p) {
+  function authority(message, p, readSnapshot = snapshot) {
     try {
     const ctx = getContext(), view = getView(), author = ctx.game?.users?.get?.(authorId(message));
     if (!view || view.closed || view.failed || view.windowControls?.collapsed || !ctx.canvas?.ready || message?.flags?.dnd5e?.messageType !== 'usage' || !publicCard(message) || !validMarker(p) || !author || author.active === false
       || p.scene !== ctx.canvas.scene?.id || message.speaker?.scene !== p.scene || message.speaker?.token !== p.token) return null;
-    const projected = snapshot(ctx);
+    const projected = readSnapshot(ctx);
     if (!projected.tokens?.some(t => t.id === p.token)) return null;
     const token = ctx.canvas.scene.tokens?.get?.(p.token);
     if (!token?.actor || !(author.isGM === true || token.actor.testUserPermission?.(author, 'OWNER') === true)) return null;
@@ -135,10 +136,19 @@ export function installCastPhaseSync({ hooks, getContext, getView, onTransition 
     if (message.blind === true || !Array.isArray(message.whisper) || message.whisper.length) return;
     const p = { id: l.id, scene: l.scene, token: l.token, phase: 'holding', revision: 0 };
     message.updateSource({ [PATH]: p });
+    const a=l.record.activity;
+    if (a && !l.record.token.hidden && !l.record.token.isSecret && a.uuid===l.record.activityUuid) {
+      const visual=publicSpellVisual(a.item,a);
+      if (visual) message.updateSource({[`flags.${NS}.spellVisual`]:visual});
+    }
   });
   function sync() {
     if (disposed) return;
-    for (const r of observed.values()) if (!r.dead && (!authority(r.message, marker(r.message))
+    // All cards in one synchronous hook see the same native visibility.
+    // Never project the whole board once per spell on every refreshToken.
+    let projection;
+    const read = ctx => projection ??= snapshot(ctx);
+    for (const r of observed.values()) if (!r.dead && (!authority(r.message, marker(r.message), read)
       || (r.phase === 'holding' && now() - r.seen > leaseMs))) cancel(r);
     for (const l of local.values()) if (l.phase === 'holding' && l.message && !l.queued && !observed.get(l.message.id)?.dead && now() - l.lastWrite >= heartbeatMs) {
       l.lastWrite = now(); enqueue(l, 'holding');

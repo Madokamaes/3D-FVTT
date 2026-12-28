@@ -1,3 +1,5 @@
+import { stoppedTime,clockVerified } from './abilities/time-stop.js';
+import { attackTurn,poseStamp } from './basic-attack.js';
 import { projectNativeSceneLights } from './scene-atmosphere.js';
 // Pure read-only projection. Never serialize Actor documents or private flags.
 import { expressionId } from "./expression-presets.js";
@@ -103,19 +105,33 @@ export function emptySnapshot(status = "请先打开一个场景") {
 // Keep native turn identity private. A stale HUD button must not advance a
 // new turn, even when a GM can act for both combatants.
 const turns = new WeakMap();
+function clockPhase(combat) {
+  const m=stoppedTime(combat);
+  return m ? [m.cast,m.index,m.count].join('/') : '';
+}
 export function endProjectedTurn(snapshot, context) {
   const { game } = context;
   const old = turns.get(snapshot?.combat), combat = game.combat;
+  if (context.attacks?.blocks(game))
+    throw new Error('普通攻击尚未结清，请等待或由 GM 核对次数');
   if (!old || !game.ready || game.socket?.connected !== true || old.user !== game.user
       || old.combat !== combat || old.round !== combat?.round || old.turn !== combat?.turn
-      || old.combatant !== combat?.combatant) throw new Error("回合或连接已变化，请确认当前行动者");
+      || old.combatant !== combat?.combatant || old.clock!==clockPhase(combat)) throw new Error("回合或连接已变化，请确认当前行动者");
   const latest = projectSnapshot(context);
   if (latest.key !== snapshot.key || !latest.combat?.canEndTurn || typeof combat.nextTurn !== "function")
     throw new Error("当前不能结束此回合，请确认战斗状态和权限");
+  const clock=latest.combat.extraTurn;
+  if (clock) {
+    const turn=attackTurn(context);
+    if (!turn || !context.attacks?.submit) throw new Error('请由 GM 核对时间停止的额外回合');
+    const pose=poseStamp(turn.source);
+    return context.attacks.submit({kind:'tactic',key:clock.index<clock.count?'time-next':'time-end',
+      turn:turn.stamp,previous:turn.previous?.id??'',actor:pose,position:pose,target:turn.source.id});
+  }
   return combat.nextTurn();
 }
 
-export function projectSnapshot({ game, canvas, allowMovement = false, targetSelector, targetPolicy, visionReader, gmVisionPreview = false, geometryCache }) {
+export function projectSnapshot({ game, canvas, attacks, allowMovement = false, targetSelector, targetPolicy, visionReader, gmVisionPreview = false, geometryCache }) {
   if (game.socket?.connected === false) { visionReader?.clear(); return emptySnapshot("连接已断开，等待 FVTT 重新同步"); }
   if (!canvas?.ready || !canvas.scene || !game.user) { visionReader?.clear(); return emptySnapshot(); }
   const scene = canvas.scene;
@@ -166,7 +182,7 @@ export function projectSnapshot({ game, canvas, allowMovement = false, targetSel
     const pose = projectCharacterPose(actor, { allowEffects: owner });
     const elevation = number(transform.elevation), elevationDelta = elevation - environment.baseElevation;
     const displayNameMode = displayMode(doc.displayName), displayBarsMode = displayMode(doc.displayBars);
-    const actions = tokenCapabilities({ game, canvas, allowMovement }, doc);
+    const actions = tokenCapabilities({ game, canvas, attacks, allowMovement }, doc);
     const token = {
       key: `${key}/${doc.id}`,
       id: doc.id,
@@ -204,7 +220,7 @@ export function projectSnapshot({ game, canvas, allowMovement = false, targetSel
       portrait: projectActorPortrait(actor, game.user),
       model: characterModel(game, doc),
       expression: expressionId(doc.flags?.[MODULE_ID]?.expression),
-      equipment: game.system?.id === 'dnd5e' ? projectWeaponEquipment(actor,{allowed:owner}) : null,
+      equipment: game.system?.id === 'dnd5e' ? projectWeaponEquipment(actor,{allowed:owner,game,tokenId:doc.id}) : null,
       // Public visible status posture is a single display boolean. Private
       // effect names/origins are not projected for non-owned actors.
       pose: owner ? pose : {down:pose.down,reason:null},
@@ -228,8 +244,16 @@ export function projectSnapshot({ game, canvas, allowMovement = false, targetSel
     tokens.push(token);
   }
   const order = projectCombatOrder(combat, tokens, { sceneId: scene.id, gm });
-  if (order) order.canEndTurn = sameCombat && (gm || tokens.some(token => token.active && token.owner));
-  if (order?.canEndTurn) turns.set(order, { user:game.user, combat, round:combat.round, turn:combat.turn, combatant:combat.combatant });
+  if (order) order.canEndTurn = sameCombat && !attacks?.blocks(game) && (gm || tokens.some(token => token.active && token.owner));
+  if (order?.canEndTurn) {
+    const m=stoppedTime(combat);
+    if (m && tokens.some(t=>t.active)) {
+      const turn=attackTurn({game,canvas});
+      if (turn && !turn.commanded && !turn.lethargic && !turn.current.defeated &&
+          (!gm || clockVerified(game,turn,m))) order.extraTurn={index:m.index,count:m.count};
+    }
+  }
+  if (order?.canEndTurn) turns.set(order, { user:game.user, combat, round:combat.round, turn:combat.turn, combatant:combat.combatant, clock:clockPhase(combat) });
   return {
     key, status: gm ? "GM 视图 · 含隐藏棋子" : "玩家视图 · 跟随 FVTT 可见性",
     width: Math.max(1, number(dimensions.sceneWidth, scene.width ?? 2000) / gridSize),

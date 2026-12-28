@@ -3,6 +3,15 @@
 // Wall Height 7.0.8 otherwise reads the live document's elevation for every
 // future waypoint. Its b/t writes land on a local facade in this adapter.
 const installed=new WeakMap();
+// Our own submission scope can open and close between planning slices.
+// Only unwrap the exact live adapter. A foreign replacement revokes the edge.
+export function watchAerialBackend(context){
+  const get=ctx=>(ctx.CONFIG??globalThis.CONFIG)?.Canvas?.polygonBackends?.move;
+  const backend=get(context), original=installed.get(backend)?.original??backend?.testCollision;
+  return ctx=>get(ctx)===backend && typeof original==='function' &&
+    (installed.has(backend) ? installed.get(backend).wrapper===backend.testCollision && installed.get(backend).original===original
+      : backend.testCollision===original);
+}
 const onSegment=(point,a,b)=>{
   const v=[b.x-a.x,b.y-a.y,b.elevation-a.elevation],p=[point.x-a.x,point.y-a.y,point.elevation-a.elevation];
   const axis=v.reduce((best,n,i)=>Math.abs(n)>Math.abs(v[best])?i:best,0);

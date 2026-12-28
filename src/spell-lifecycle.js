@@ -1,4 +1,5 @@
 import {attachedIds} from './spell-themes.js';
+import {chained} from './combat-compat.js';
 import {libraryIdentity,onCaster,spellLibrary} from './spell-library.js';
 import {featureArt} from './class-performances.js';
 import {combatNatureSpellId} from './vfx-combat-nature-spells.js';
@@ -16,6 +17,9 @@ const values = collection => collection?.values ? [...collection.values()] : Arr
 export const documentUserId = value => typeof value === 'string' ? value : value?.id;
 export const castKey = message => message?.id ? `message:${message.flags?.dnd5e?.originatingMessage ?? message.id}` : null;
 export const templateUuid = template => template?.uuid ?? (template?.parent?.id && template?.id ? `Scene.${template.parent.id}.MeasuredTemplate.${template.id}` : null);
+// Public presentation edge only. A flag on a broadcast template cannot
+// grant ownership, a completion signal or permission to delete a document.
+export const templateCast = template => template?.flags?.['fvtt-browser-3d']?.nativeCast;
 const normalizedIdentifier = item => String(item?.system?.identifier ?? '').replace(/^-/, '');
 const liveView = view => view && !view.closed && !view.failed && !view.windowControls?.collapsed && globalThis.document?.hidden !== true;
 const canReadActor = (actor, user) => !!actor && !!user && (user.isGM === true || actor.testUserPermission?.(user, 'OWNER') === true);
@@ -128,10 +132,9 @@ export class NativeSpellLifetimes {
       notices:new Set(),suspended:new Set(),rejectedVisuals:new Set(),ended:false,view:null};
     this.casts.set(key,record); this.readConcentration(record,actor,ctx);
     this.bindBroadcastTemplates(record,ctx,snapshot);
-    // 未知时长的非范围演出，要等本轮首次播放返回才允许回收空记录。
-    // view.update 内会同步调用 sync；不能在 played 之前丢掉晚确认所需的关联。
-    // 此保护仅持续当前同步窗口，异常中断也在微任务中清理，不引入宽松的TTL。
-    if (forPlayback && !event.area && record.lifetime.mode==='unknown' && liveView(this.getView())) {
+    // view.update synchronously calls sync before played(). An empty record at
+    // that point is still needed for the following template and native result.
+    if (forPlayback && liveView(this.getView())) {
       record.pendingPresentation=true;
       queueMicrotask(()=>{
         record.pendingPresentation=false;
@@ -143,6 +146,7 @@ export class NativeSpellLifetimes {
       this.pendingUses.delete(key);
       this.nativeUse(delayed.activity,delayed.config,delayed.results,ctx,snapshot,{duration:delayed.duration});
       if (delayed.completed) this.midi(delayed.config.workflow,ctx,snapshot,{complete:true});
+      if (delayed.damageComplete) this.nativeDamage(delayed.results.message,ctx,snapshot);
     }
     return record;
   }
@@ -188,7 +192,14 @@ export class NativeSpellLifetimes {
   }
   played(event) {
     const record=this.casts.get(event.castId ?? event.id.split('/template:')[0]);
-    if (record) { record.pendingPresentation=false;record.events.set(event.id,event); record.view=this.getView(); }
+    if (record) {
+      // An early native binding can be observed before the held cast releases.
+      // Once the actual visual starts it must await its own finish signal.
+      record.pendingPresentation=false;
+      record.discarded.delete(event.id);
+      record.events.set(event.id,event);
+      record.view=this.getView();
+    }
   }
   discarded(event) {
     const record=this.casts.get(event?.castId ?? event?.id?.split('/template:')[0]);
@@ -204,7 +215,9 @@ export class NativeSpellLifetimes {
     // the visual binding or its controlling effects. Only this same local
     // workflow may finish its native bindings, and these lock at RollComplete.
     if (record.writer && (!grant || record.authorityLocked)) return false;
+    const tag=templateCast(template);
     if (!uuid || this.deletedTemplates.has(uuid) || !snapshot.environment?.geometryAllowed
+      || tag!=null && ('message:'+tag!==record.key || template.flags?.dnd5e?.item!==record.itemUuid)
       || template.parent?.id!==record.sceneId || template.hidden
       || documentUserId(template.author ?? template.user)!==record.authorId
       || template.flags?.dnd5e?.origin!==record.activityUuid
@@ -230,6 +243,9 @@ export class NativeSpellLifetimes {
   }
   nativeUse(activity,config,results,ctx,snapshot,{duration}={}) {
     const message=results?.message,key=castKey(message);
+    // dnd5e pushes each drawPreview result, which can itself be the array
+    // returned by createEmbeddedDocuments. Midi flattens it only AFTER this hook.
+    const templates=Array.isArray(results?.templates) ? results.templates.flat() : [];
     if (this.localUseKeys.has(key)) return this.casts.get(key)??null;
     if(documentUserId(message?.author)===ctx.game.user?.id) {
       // Provisional reader state may have ended before the real local use
@@ -247,11 +263,14 @@ export class NativeSpellLifetimes {
       || !this.source(record,ctx,snapshot)) return null;
     // This method is invoked ONLY from the local postUseActivity hook, never chat broadcasts.
     if (record.writer) return record;
-    record.writer=true; record.message=results.message;
+    record.writer=true; record.usageMessage=message;
+    // Native attacks/damage are child roll cards. Keep the evaluated card
+    // for re-projection, not the usage message that preceded the roll.
+    if (!record.event.attack && !record.event.damageOnly) record.message=message;
     this.localUseKeys.add(key);if(this.localUseKeys.size>512)this.localUseKeys.delete(this.localUseKeys.values().next().value);
     // A provisional broadcast association is presentation-only. The native
     // use result replaces it before any lifecycle control or delete grant.
-    const exact=new Set((Array.isArray(results.templates)?results.templates:[]).map(templateUuid));
+    const exact=new Set(templates.map(templateUuid));
     for (const event of record.events.values()) if (event.templateId && !exact.has(event.templateUuid))
       this.getView()?.endCombatEffect?.(event.id,'native-binding-refined',{immediate:true});
     record.templates.clear();record.effects.clear();record.templateDependencies.clear();
@@ -260,12 +279,30 @@ export class NativeSpellLifetimes {
     // This local completion is an actual native-use observation. Remote chat
     // arrival time is never treated as a trustworthy spell start timestamp.
     record.lifetime=next;record.externalTemplate=false;
-    record.nativeWorkflow=config?.workflow;record.cleanupUnsupported=!config?.workflow;
-    record.workflowComplete=false;
-    if (!config?.workflow) this.notice(record,'workflow-unconfirmed','尚未取得本次法术的完整结算完成信号；三维会按原生持续时间结束，但模板将交由原生规则或手动清理。');
+    record.nativeWorkflow=config?.workflow;
     const actor=this.source(record,ctx,snapshot).actor;
     this.readConcentration(record,actor,ctx);
-    for (const template of Array.isArray(results.templates)?results.templates:[]) this.bindTemplate(record,template,ctx,snapshot,{grant:true});
+    for (const template of templates) this.bindTemplate(record,template,ctx,snapshot,{grant:true});
+    if (!config?.workflow) {
+      record.authorityLocked=true;
+      // A native use has no RollComplete. The local 5.2.5 result contains
+      // updates and the actual placed documents. Never treat postUse as
+      // confirmation of a later attack, damage roll or manual save.
+      const exact=config?.create?.measuredTemplate===true && results.updates && message.flags?.dnd5e?.messageType==='usage'
+        && message.flags.dnd5e.activity?.uuid===record.activityUuid && message.flags.dnd5e.item?.uuid===record.itemUuid
+        && activity.actor===actor && activity.item?.uuid===record.itemUuid && !config.cause
+        && !chained(activity)
+        && templates.length>0 && record.writableTemplates.size===templates.length &&
+        templates.every(t=>t.flags?.dnd5e?.item===record.itemUuid && ctx.canvas.scene.templates?.get?.(t.id)===t);
+      record.nativeResult=!!exact;
+      record.workflowComplete=!!exact && (next.mode==='persistent' || record.effects.size>0 ||
+        activity.type==='utility' && !activity.effects?.length && !activity.effects?.size);
+      const waitRoll=exact && !record.workflowComplete && config.subsequentActions!==false &&
+        ['damage','heal'].includes(activity.type);
+      record.cleanupUnsupported=!record.workflowComplete && !waitRoll;
+      if (record.cleanupUnsupported && record.writableTemplates.size)
+        this.notice(record,'workflow-unconfirmed','尚未取得本次法术的完整结算完成信号；三维会按原生持续时间结束，但模板将交由原生规则或手动清理。');
+    }
     if (record.lifetime.mode==='unknown' && !record.effects.size && !record.externalTemplate && !record.ward)
       this.notice(record,'unknown','此能力没有可核实的原生持续时间或结束关联，暂只播放短时演出；不会自动删除未确定归属的模板。');
     if(typeof record.concentrationId==='string' && !actor.effects?.get?.(record.concentrationId))
@@ -283,9 +320,31 @@ export class NativeSpellLifetimes {
     if (!canReadActor(actor,ctx.game.user)) return;
     const item=actor.items?.get(message.flags?.dnd5e?.item?.id);
     if (!actor.uuid || !item || item.system?.activities?.get(message.flags?.dnd5e?.activity?.id)?.uuid!==activity?.uuid) return;
-    this.pendingUses.set(key,{activity,config:{workflow:config?.workflow},results:{message,templates:[...(results.templates??[])]},
+    this.pendingUses.set(key,{activity,config:{workflow:config?.workflow,create:{measuredTemplate:config?.create?.measuredTemplate},
+      subsequentActions:config?.subsequentActions,cause:!!config?.cause},results:{message,updates:!!results.updates,templates:[...(results.templates??[])]},
       duration:nativeSpellDuration(activity,ctx),actorUuid:actor.uuid,completed:false});
     while(this.pendingUses.size>this.maxCasts)this.pendingUses.delete(this.pendingUses.keys().next().value);
+  }
+  nativeDamage(message,ctx,snapshot) {
+    const key=castKey(message), record=this.casts.get(key);
+    const delayed=this.pendingUses.get(key);
+    if (!record && delayed?.results.message===message && !delayed.config.workflow) delayed.damageComplete=true;
+    if (!record?.nativeResult || record.usageMessage!==message || record.nativeWorkflow ||
+      record.aborted || record.cleanupUnsupported || record.workflowComplete) return;
+    record.workflowComplete=true;
+    this.cleanup(record,ctx,snapshot);this.retire(record);
+  }
+  withdraw(id,ended) {
+    const key='message:'+id;
+    this.pendingUses.delete(key);
+    this.retiredKeys.add(key);
+    if(this.retiredKeys.size>512)this.retiredKeys.delete(this.retiredKeys.values().next().value);
+    for(const record of this.casts.values()) if(record.key===key || record.message.id===id) {
+      record.aborted=true;record.writer=false;record.ended=true;
+      this.casts.delete(record.key);
+      for(const event of record.events.values()) if(!ended?.has(event.id))
+        this.getView()?.endCombatEffect?.(event.id,'native-card-withdrawn',{immediate:true});
+    }
   }
   midi(workflow,ctx,snapshot,{complete=false}={}) {
     const key=castKey(workflow?.chatCard),record=this.casts.get(key);
@@ -330,7 +389,8 @@ export class NativeSpellLifetimes {
     const refs=flags?.templateUuids ?? (flags?.templateUuid?[flags.templateUuid]:[]);
     for (const template of values(ctx.canvas.scene.templates)) {
       const dependency=template.hidden ? null : template.flags?.dnd5e?.dependentOn;
-      if (Array.isArray(refs) && refs.includes(templateUuid(template)) || dependency && record.effects.has(dependency))
+      if (templateCast(template)!=null && 'message:'+templateCast(template)===record.key ||
+        Array.isArray(refs) && refs.includes(templateUuid(template)) || dependency && record.effects.has(dependency))
         this.bindTemplate(record,template,ctx,snapshot);
     }
   }
@@ -339,9 +399,25 @@ export class NativeSpellLifetimes {
   }
   chatUpdated(message,ctx,snapshot) {
     const record=this.casts.get(castKey(message)); if (!record) return;
+    // A later saving throw or damage card may point back to the usage card.
+    // It cannot replace the exact document that authorized the area.
+    if (record.event.area && record.message.id!==message.id) return;
     record.message=message;this.bindBroadcastTemplates(record,ctx,snapshot);this.sync(ctx,snapshot);
   }
   templateRefs(key) { return [...(this.casts.get(key)?.templates.keys()??[])]; }
+  // Midi may add the glyph's dependency after the template is drawn without
+  // publishing template UUIDs on the card. A viewer can follow an already
+  // matched glyph's own effect, never acquire a write grant from that edge.
+  followGlyph(key,template,ctx,snapshot) {
+    const record=this.casts.get(key), flags=template.flags?.dnd5e;
+    if (!record || record.event.spellId!=='glyph-of-warding' || record.writer || record.ended ||
+      !flags?.dependentOn || !record.itemUuid || flags.item!==record.itemUuid ||
+      ctx.canvas.scene.templates?.get?.(template.id)!==template) return;
+    const source=this.source(record,ctx,snapshot);
+    if (source && values(source.actor.effects).some(effect=>effect.uuid===flags.dependentOn &&
+        effect.parent===source.actor && effect.origin===record.itemUuid))
+      this.bindTemplate(record,template,ctx,snapshot);
+  }
   playRefreshed(record,event,view) {
     // 安全拒绝的新轮廓不代表法术结束；保留恢复标记，但相同参数不逐帧重试。
     if(view.playCombatEffect?.(event)===false) {
@@ -494,7 +570,7 @@ export class NativeSpellLifetimes {
   templateDeleted(template,ctx,snapshot) {
     const uuid=templateUuid(template); if (!uuid) return;
     this.deletedTemplates.add(uuid); if (this.deletedTemplates.size>512) this.deletedTemplates.delete(this.deletedTemplates.values().next().value);
-    for (const record of this.casts.values()) if (record.templates.has(uuid)) {
+    for (const record of this.casts.values()) if (record.templates.get(uuid)===template) {
       record.templates.delete(uuid);record.writableTemplates.delete(uuid);
       record.endingAwait.delete(`${record.key}/template:${template.id}`);
       this.getView()?.endCombatEffect?.(`${record.key}/template:${template.id}`,'native-template-deleted',
@@ -526,6 +602,14 @@ export class NativeSpellLifetimes {
       // A late or unresolved native parent cannot inherit this locked grant,
       // even after fallback expiry. Recheck only the public edge, not new AEs.
       if (!current || current!==template || templateUuid(current)!==uuid || current.parent?.id!==record.sceneId || current.hidden
+        || (templateCast(current)!=null && 'message:'+templateCast(current)!==record.key)
+        || (record.nativeResult && (current.flags?.dnd5e?.item!==record.itemUuid ||
+          ctx.game.messages?.get?.(record.usageMessage.id)!==record.usageMessage ||
+          record.usageMessage.speaker?.token!==record.tokenId || record.usageMessage.speaker.scene!==record.sceneId ||
+          documentUserId(record.usageMessage.author)!==record.authorId ||
+          record.usageMessage.flags?.dnd5e?.activity?.uuid!==record.activityUuid ||
+          record.usageMessage.flags.dnd5e.item?.uuid!==record.itemUuid ||
+          record.usageMessage.visible===false || record.usageMessage.isContentVisible!==true))
         || documentUserId(current.author ?? current.user)!==record.authorId || current.flags?.dnd5e?.origin!==record.activityUuid
         || (current.flags?.dnd5e?.item && current.flags.dnd5e.item!==record.itemUuid)
         || ((current.flags?.dnd5e?.dependentOn || record.templateDependencies.has(uuid))
@@ -565,6 +649,12 @@ export class NativeSpellLifetimes {
         record.view=null;
       }
       if (!source) continue;
+      if (!record.writer && !record.ended && record.event.spellId==='glyph-of-warding' && !record.effects.size) {
+        for (const event of record.events.values()) if (event.templateUuid && !record.discarded.has(event.id)) {
+          const template=ctx.canvas.scene.templates?.get?.(event.templateId);
+          if (template && templateUuid(template)===event.templateUuid) this.followGlyph(record.key,template,ctx,snapshot);
+        }
+      }
       const ward=record.ward?.effect;
       if(ward && !canReadActor(ward.parent,ctx.game.user)){
         this.getView()?.endCombatEffect?.(record.key,'native-visibility-withdrawn',{immediate:true});
@@ -590,7 +680,8 @@ export class NativeSpellLifetimes {
     // There can never be a natural-visual-finish signal for that short cast;
     // release its bookkeeping without pretending it finished or deleting it.
     // Existing sustained casts, controlling AEs and real native endings stay.
-    if (!record.events.size && short && !record.ended) {
+    if (!record.events.size && short && !record.ended && !(record.writer && record.event.area &&
+      (record.nativeWorkflow && !record.workflowComplete || record.nativeResult && record.writableTemplates.size) && liveView(this.getView()))) {
       this.casts.delete(record.key);this.retiredKeys.add(record.key);
       if(this.retiredKeys.size>512)this.retiredKeys.delete(this.retiredKeys.values().next().value);
       return;

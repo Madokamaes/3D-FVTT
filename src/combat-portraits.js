@@ -87,6 +87,11 @@ export function createCombatPortraits(stage, { onFocus, onFocusDouble } = {}) {
   const remove = (key, entry) => {
     win.clearTimeout(entry.clickTimer);
     entry.button.onclick = entry.button.ondblclick = entry.button.onkeydown = entry.button.onfocus = null;
+    entry.button.removeAttribute('title');
+    entry.button.removeAttribute('aria-label');
+    entry.vital.hidden = true;
+    entry.vital.textContent = '';
+    delete entry.vital.dataset.state;
     clearImage(entry);
     entry.button.remove();
     entries.delete(key);
@@ -117,8 +122,10 @@ export function createCombatPortraits(stage, { onFocus, onFocusDouble } = {}) {
         fallback.textContent = '♟'; fallback.setAttribute('aria-hidden', 'true');
         const turn = doc.createElement('span'); turn.className = 'fvtt3d-portrait-turn'; turn.textContent = '当前';
         turn.setAttribute('aria-hidden', 'true');
-        frame.append(fallback, turn); button.append(frame);
-        entry = { button, frame, turn, image: null, url: null, signature: null };
+        const vital = doc.createElement('span'); vital.className = 'fvtt3d-portrait-vital';
+        vital.setAttribute('aria-hidden', 'true');
+        frame.append(fallback, turn, vital); button.append(frame);
+        entry = { button, frame, turn, vital, image: null, url: null, signature: null };
         entries.set(key, entry);
         button.onclick = event => {
           event.stopPropagation();
@@ -139,10 +146,15 @@ export function createCombatPortraits(stage, { onFocus, onFocusDouble } = {}) {
         button.onfocus = () => { if (!disposed && entries.get(key) === entry) reveal(button); };
       }
       const url = localImageUrl(token.portrait, doc.baseURI);
-      const signature = JSON.stringify([token.name, token.active, token.owner, token.hidden, url]);
+      const vital = token.owner && token.vital;
+      const signature = JSON.stringify([token.name, token.active, token.owner, token.hidden, url, vital]);
       if (signature !== entry.signature) {
         entry.signature = signature;
-        const label = `${token.name}${token.hidden ? '（隐藏）' : ''}${token.active ? ' · 当前回合' : ''}；点击定位镜头`;
+        entry.vital.hidden = !vital;
+        entry.vital.textContent = vital?.label ?? '';
+        entry.vital.dataset.state = vital?.key ?? '';
+        const label = [token.name+(token.hidden?'（隐藏）':''),token.active && '当前回合',
+          vital?.detail ?? vital?.label,'点击定位镜头'].filter(Boolean).join(' · ');
         entry.button.title = label;
         entry.button.setAttribute('aria-label', label);
         entry.button.classList.toggle('active', token.active === true);

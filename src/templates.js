@@ -8,6 +8,8 @@ export function templateElevation(object, {distance=5,baseElevation=0}={}) {
   return ((Number.isFinite(elevation)?elevation:baseElevation)-baseElevation)/distance;
 }
 
+const circle = Array.from({length:64},(_,i)=>[Math.cos(i*Math.PI/32),Math.sin(i*Math.PI/32)]);
+
 // Project the native PIXI shape and any explicitly tagged volume. Display
 // meshes never select targets; the volume bridge supplements native targeting.
 export function templateFootprint(object, {sceneX=0,sceneY=0,size=100,distance=5,baseElevation=0}={}) {
@@ -17,11 +19,11 @@ export function templateFootprint(object, {sceneX=0,sceneY=0,size=100,distance=5
   if(Array.isArray(s.points)&&s.points.length>=6&&s.points.length<=2048&&s.points.length%2===0) {
     points=Array.from({length:s.points.length/2},(_,i)=>[s.points[i*2],s.points[i*2+1]]);
   } else if([s.x,s.y,s.radius].every(Number.isFinite)&&s.radius>0) {
-    points=Array.from({length:64},(_,i)=>{const a=i*Math.PI/32;return [s.x+Math.cos(a)*s.radius,s.y+Math.sin(a)*s.radius];});
+    points=circle.map(([x,y])=>[s.x+x*s.radius,s.y+y*s.radius]);
   } else if([s.x,s.y,s.width,s.height].every(Number.isFinite)&&s.width>0&&s.height>0) {
     points=[[s.x,s.y],[s.x+s.width,s.y],[s.x+s.width,s.y+s.height],[s.x,s.y+s.height]];
   } else return null;
-  if(!points.flat().every(Number.isFinite))return null;
+  if(!points.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)))return null;
   const volume=templateVolume(object,{sceneX,sceneY,size,distance,baseElevation});
   return {id:d.id??"preview",points:points.map(([x,y])=>[(d.x+x-sceneX)/size,(d.y+y-sceneY)/size]),
     elevation:templateElevation(object,{distance,baseElevation}),...(volume?{volume}:{})};
@@ -130,7 +132,33 @@ export function createTemplatePlacement({template,toPoint,isCurrent,onError=()=>
   };
 }
 
+export function spellMeasurement(doc) {
+  const flags=doc?.flags, volume=flags?.[VOLUME_FLAG]?.volume;
+  return !!(flags?.dnd5e?.origin || volume?.unified || volume?.cast);
+}
+
 export function installTemplateBridge({hooks,getView,getContext}) {
+  // Only suppress the local PIXI drawing. Midi still needs visible, shape,
+  // document and author, and an ongoing area may outlive the caster's turn.
+  const muted=new WeakMap();
+  function syncDrawing(object) {
+    if (!object || object.isPreview || !object.document?.id) return;
+    const canvas=getContext()?.canvas;
+    if (object.document.parent!==canvas?.scene) return;
+    const mute=spellMeasurement(object.document) && canvas.templates?.active!==true;
+    for (const part of [object,canvas.interface?.grid?.getHighlightLayer?.(object.highlightId)]) {
+      if (!part) continue;
+      if (mute) {
+        if (!muted.has(part)) muted.set(part,part.renderable);
+        part.renderable=false;
+      } else if (muted.has(part)) {
+        part.renderable=muted.get(part);muted.delete(part);
+      }
+    }
+  }
+  const syncLayer=()=>{for (const object of getContext()?.canvas?.templates?.placeables??[]) syncDrawing(object);};
+  const drawings=['refreshMeasuredTemplate','drawMeasuredTemplate','activateCanvasLayer','deactivateTemplateLayer','canvasReady']
+    .map(name=>[name,hooks.on(name,name.endsWith('MeasuredTemplate')?syncDrawing:syncLayer)]);
   const patched=new WeakSet();
   const id=hooks.on("dnd5e.createActivityTemplate",(_activity,templates)=>{
     for(const template of templates??[]) {
@@ -144,5 +172,11 @@ export function installTemplateBridge({hooks,getView,getContext}) {
       };
     }
   });
-  return ()=>hooks.off("dnd5e.createActivityTemplate",id);
+  return ()=>{
+    hooks.off("dnd5e.createActivityTemplate",id);
+    for(const [name,key] of drawings)hooks.off(name,key);
+    const canvas=getContext()?.canvas;
+    for(const t of canvas?.templates?.placeables??[])for(const part of [t,canvas.interface?.grid?.getHighlightLayer?.(t.highlightId)])
+      if(muted.has(part))part.renderable=muted.get(part);
+  };
 }

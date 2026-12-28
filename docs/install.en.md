@@ -6,7 +6,9 @@
 
 The DM or server administrator installs the module once. Players join the world using a desktop browser with WebGL 2. The module interface in this release is in Chinese. The steps below include the labels to look for.
 
-**Upgrading from 0.86.0** — Update the module and reload the clients. Existing standard imports resolve the new city without reimporting or rewriting world documents. Keep custom maps outside the module directory. For other rulesets, see the [community map guide](community-maps.md).
+**Upgrading from 0.86.0 / 0.87.0** — Update the module and reload the clients. Existing standard imports resolve the new city without reimporting or rewriting world documents. Keep custom maps outside the module directory. For other rulesets, see the [community map guide](community-maps.md).
+
+**Before starting combat**, read [automation and NPC turns](combat.md#english). Eligible NPCs move, spend resources, apply damage and end turns by default. Disable default NPC control for manual encounters.
 
 ## Install with the manifest
 
@@ -18,10 +20,10 @@ https://github.com/Madokamaes/3D-FVTT/releases/latest/download/module.json
 
 1. In Foundry Setup, open **Add-on Modules → Install Module**. Paste the URL into **Manifest URL** and click **Install**.
 2. Enter your world, open **Manage Modules**, check **3DFVTT · 三维棋盘**, and save. Reload when prompted.
-3. As GM, open **Configure Settings**, select 3DFVTT, and enable **允许三维移动** (Allow 3D movement). This world setting is off by default.
+3. As GM, open **Configure Settings**, select 3DFVTT, and enable **允许三维移动** (Allow 3D movement). This defaults to on. Check for a saved override when upgrading.
 4. Open a scene and click the cube icon under Token Controls on the left. To use the included maps, follow the import steps below.
 
-For a manual installation, download **fvtt-browser-3d.zip** from the [latest release](https://github.com/Madokamaes/3D-FVTT/releases/latest). Extract it under your Foundry user data directory so that the manifest is at `Data/modules/fvtt-browser-3d/module.json`. The full download is about 695 MiB and takes about 1,014 MiB on disk. GitHub’s automatically generated source archives are for development.
+For a manual installation, download **fvtt-browser-3d.zip** from the [latest release](https://github.com/Madokamaes/3D-FVTT/releases/latest). Extract it under your Foundry user data directory so that the manifest is at `Data/modules/fvtt-browser-3d/module.json`. The full download is about 705 MiB and takes about 1,024 MiB on disk. GitHub’s automatically generated source archives are for development.
 
 ## Import the included scenes
 
@@ -50,12 +52,12 @@ The main entrance and two side entrances use Foundry Regions to connect the scen
 | Spells and features from the character sheet | dnd5e 5.x Activities. Matching chat cards, templates, and workflow events trigger different stages of the effects. |
 | Flight, hovering, and 3D collision | Levels 6.x and Wall Height 7.x. The character also needs the relevant ability. |
 | *Misty Step* between elevations or floors | Levels 6.x obstruction checks. Configure floor surfaces and wall heights for the scene. |
-| Automatic targeting within 3D spell areas | Midi QOL 13.x, Levels 6.x, and Wall Height (7.x recommended). Enable **三维法术范围显示与目标规则（实验性）** (experimental 3D spell areas and targeting). 3DFVTT defers targeting when Levels Volumetric Templates or Walled Templates is active. |
+| Automatic targeting within 3D spell areas | Levels 6.x and Wall Height (7.x recommended). Enable **三维法术范围显示与目标规则（实验性）** (experimental 3D spell areas and targeting). 3DFVTT defers targeting when Levels Volumetric Templates or Walled Templates is active. |
 | 3D range in Midi QOL and clearing targets after an action | Enable Midi QOL and its version-specific dependencies. The adapter uses libWrapper when available. |
-| Automated hit checks, saves, damage rolls, and HP changes | Configure dnd5e Activities and Midi QOL. Rolling and applying damage are separate settings. |
+| Automated hit checks, saves, damage rolls, and HP changes | Built into the 3D action bar with dnd5e 5.x. Configure other sheet workflows separately. |
 | Action bars and animated dice | Use BG3 HUD Core with its dnd5e extension, or Token Action HUD Core with its dnd5e extension and socketlib. Dice So Nice adds dice animations. |
 
-Start by moving a token and casting a spell from the character sheet. Once both work, enable automation one feature at a time. If several modules can select targets within an area, decide which one should handle targeting.
+Start by moving a token and casting a spell from the character sheet. Once both work, adjust automation to suit your table. If several modules can select targets within an area, decide which one should handle targeting.
 
 ## Troubleshooting
 
